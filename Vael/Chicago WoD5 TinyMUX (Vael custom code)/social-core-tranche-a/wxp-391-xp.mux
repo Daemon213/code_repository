@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #391
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 from checkpoint-tranchea-final (post-Tranche A). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 XP <wxp> | PURPOSE: experience commands (COMMAND-SUITE-SPEC 1.3): +xp display, +xp/spend (approval-gated spend requests, priced from xp.costs on <wdd> #12, held as spend.<dbref> records here and surfaced by +queue on <wsj>), +xp/award (staff; the single write path for all XP balances). Balances/log live on characters as xp.balance/xp.spent/xp.log, written via Writer #20. | SPEC: COMMAND-SUITE-SPEC.md 1.3 | BUILT: Tranche A 2026-11-28 | COMMANDS: +xp +xp/spend +xp/award | OWNER (Shape 1, 2026-11-28): Code-BC #312
 @@ NOTE   : 4 attribute(s) were stored with a non-default attribute owner

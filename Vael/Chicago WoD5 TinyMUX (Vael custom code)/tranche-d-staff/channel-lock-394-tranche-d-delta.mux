@@ -1,0 +1,27 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : Channel Lock - Staff (#394)
+@@ Tranche D (Staff / game layer) - the channel-lock audit fix.
+@@ This object is a comsys lock holder (owned by Channel Master #321); it
+@@ was not part of the base export, so this file is the complete record
+@@ of the Tranche D change to it. Source: diff of checkpoint-tranched-final
+@@ vs checkpoint-tranchec-final (offline unload, 2026-11-28).
+@@ ------------------------------------------------------------------------
+@@ THE FIX: the Staff channel's locks previously pointed at God (#1)
+@@ only - the lock expressions (basic @lock, ENTER lock, USE lock) were
+@@ all "(#1)", which locked storyteller-flagged staff out of the Staff
+@@ channel. Tranche D step zero replaced all three lock expressions with
+@@ a call to a new gate function stored on the lock object itself:
+@@
+@@   @lock       Channel Lock - Staff=FN.STAFFGATE/1
+@@   @lock/enter Channel Lock - Staff=FN.STAFFGATE/1
+@@   @lock/use   Channel Lock - Staff=FN.STAFFGATE/1
+@@
+@@ FN.STAFFGATE (below) admits wizard-flagged accounts and holders of
+@@ the storyteller flag - the two staff markers on 4203. Verified both
+@@ directions in Tranche D with real test characters (see
+@@ TRANCHE-D-FINDINGS.md). The Wizard channel's lock object (#395) was
+@@ audited in the same pass and needed no change.
+@@ ========================================================================
+&FN.STAFFGATE Channel Lock - Staff=[or(hasflag(%#,wizard),hasflag(%#,storyteller))]
+&OBJ.HEADER Channel Lock - Staff=SYSTEM: Comsys channel lock object | PURPOSE: channel object for the Channel Lock - Staff comsys channel; its LOCK (join), LUSE (transmit) and LENTER (receive) gate the channel per comsys test_*_access. | OWNER (Shape 1): Channel Master #321 | BUILT: Tranche A 2026-11-28 | ALTERED (Tranche D, BUILD-BRIEF 15): LOCK/LUSE/LENTER are evaluation locks FN.STAFFGATE/1 - fn.staffgate returns 1 for wizard or storyteller flag, so storyteller staff can join Staff; flag atoms do not parse as lock keys on TinyMUX 2.12.

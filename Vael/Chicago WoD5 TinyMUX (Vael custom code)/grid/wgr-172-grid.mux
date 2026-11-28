@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #172
 @@ Owner  : Grid-BC (#314)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 from checkpoint-tranchea-final (post-Tranche A). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Grid <wgr> | PURPOSE: the Chicago grid map display. rooms.list holds the 87 public rooms (91 grid rooms total; 4 staff-gated rooms are unlinked and excluded). Zone/room line helpers: f.zone, f.roomline. | SPEC: GRID-PLAN.md; PHASE2-TRANCHE1/2-FINDINGS.md | BUILT: Phase 2 2026-11-27/28 | COMMANDS: +map, +map <zone> | OWNER (Shape 1, 2026-11-28): Grid-BC #314
 @@ NOTE   : 1 attribute(s) were stored with a non-default attribute owner

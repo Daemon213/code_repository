@@ -4,10 +4,10 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #12
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 from checkpoint-tranchea-final (post-Tranche A). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Data Dictionary <wdd> | PURPOSE: shared data tables for every template - trait lists (attributes, skills, disciplines), clans, predator types, age bands; W5 tribes, auspices, Renown, Gifts (126), Rites (43), forms; H5 creeds, drives, Edges. Read-only data; no code writes here. | SPEC: WOD5-SYSTEM-SPEC.md; W5H5-DATA-PACK.md (W5/H5 tables UNVERIFIED, pending core books) | BUILT: Phase 1 2026-11-27; W5/H5 tables Phase 3 2026-11-28 | COMMANDS: none (data only) | OWNER (Shape 1, 2026-11-28): Code-BC #312 XP cost table xp.costs for +xp/spend (Tranche A 2026-11-28, COMMAND-SUITE-SPEC 1.3).
-@@ NOTE   : 2 attribute(s) were stored with a non-default attribute owner
+@@ NOTE   : 80 attribute(s) were stored with a non-default attribute owner
 @@          (set by God #1 during build passes; the flatfile encodes this inline).
 @@          The prefix is stripped here; reinstalling assigns them to the installer.
 @@ ========================================================================
@@ -339,3 +339,81 @@
 &EDGE.ARTIFACT WoD5 Data Dictionary <wdd>=Artifact|Endowments|Intelligence + Occult or Science|A rare relic granting +1 die to a single Skill associated with it, if lost, it requires a long ordeal to regain
 &EDGE.ARTIFACT.PERKS WoD5 Data Dictionary <wdd>=Empower|Attraction|Detection|Shield
 &XP.COSTS WoD5 Data Dictionary <wdd>=attribute=5|skill=3|specialty=3|clandisc=5|otherdisc=7|caitiffdisc=6|advantage=3|bloodpotency=10
+&BP.0 WoD5 Data Dictionary <wdd>=0|1|0|0|0|0|0|0
+&BP.1 WoD5 Data Dictionary <wdd>=1|1|0|1|1|0|0|0
+&BP.2 WoD5 Data Dictionary <wdd>=1|2|1|1|1|1|0|0
+&BP.3 WoD5 Data Dictionary <wdd>=2|2|1|2|2|2|0|0
+&BP.4 WoD5 Data Dictionary <wdd>=2|3|2|2|2|2|1|0
+&BP.5 WoD5 Data Dictionary <wdd>=3|3|2|3|3|2|1|2
+&BP.6 WoD5 Data Dictionary <wdd>=3|3|3|3|3|2|0|0
+&BP.7 WoD5 Data Dictionary <wdd>=4|3|3|4|4|2|2|2
+&BP.8 WoD5 Data Dictionary <wdd>=4|4|4|4|4|2|0|0
+&BP.9 WoD5 Data Dictionary <wdd>=5|4|4|5|5|2|2|3
+&BP.10 WoD5 Data Dictionary <wdd>=5|5|5|5|5|2|3|3
+&BP.FIELDS WoD5 Data Dictionary <wdd>=surge|mend|discbonus|rerollmax|bane|animalmode|humanless|killfloor (book p.216; animalmode 0=full 1=halved-floor 2=none)
+&FEED.ANIMALS-SMALL WoD5 Data Dictionary <wdd>=1|animal|one scene
+&FEED.ANIMAL-MEDIUM WoD5 Data Dictionary <wdd>=1|animal|one turn
+&FEED.ANIMAL-LARGE WoD5 Data Dictionary <wdd>=2|animal|one scene
+&FEED.BAG WoD5 Data Dictionary <wdd>=1|animal|one turn
+&FEED.SIP WoD5 Data Dictionary <wdd>=1|human|three turns
+&FEED.DRINK WoD5 Data Dictionary <wdd>=2|human|one scene
+&FEED.DRAIN WoD5 Data Dictionary <wdd>=5|human|five turns
+&FEED.SOURCES WoD5 Data Dictionary <wdd>=animals-small animal-medium animal-large bag sip drink harmful drain
+&PROV.KEYS.HUNGER WoD5 Data Dictionary <wdd>=sight taste rousefail
+&PROV.HUNGER.SIGHT WoD5 Data Dictionary <wdd>=2|Sight of open wound or overpowering smell of blood (at Hunger 4+)
+&PROV.HUNGER.TASTE WoD5 Data Dictionary <wdd>=3|Taste of blood (at Hunger 4+)
+&PROV.HUNGER.ROUSEFAIL WoD5 Data Dictionary <wdd>=4|Failed Rouse Check at Hunger 5 (forced Rouse)
+&PROV.KEYS.FURY WoD5 Data Dictionary <wdd>=friendkilled provoked insulted humiliated loverhurt loverkilled
+&PROV.FURY.FRIENDKILLED WoD5 Data Dictionary <wdd>=2|Friend killed
+&PROV.FURY.PROVOKED WoD5 Data Dictionary <wdd>=2|Physical provocation or harassment
+&PROV.FURY.INSULTED WoD5 Data Dictionary <wdd>=2|Insulted by an inferior
+&PROV.FURY.HUMILIATED WoD5 Data Dictionary <wdd>=2|Public humiliation
+&PROV.FURY.LOVERHURT WoD5 Data Dictionary <wdd>=3|Lover or Touchstone hurt
+&PROV.FURY.LOVERKILLED WoD5 Data Dictionary <wdd>=4|Lover or Touchstone killed
+&PROV.KEYS.TERROR WoD5 Data Dictionary <wdd>=bonfire burned burningbuilding sunlightobscured sunlight
+&PROV.TERROR.BONFIRE WoD5 Data Dictionary <wdd>=2|Bonfire
+&PROV.TERROR.BURNED WoD5 Data Dictionary <wdd>=2|Being burned
+&PROV.TERROR.BURNINGBUILDING WoD5 Data Dictionary <wdd>=3|Inside a burning building
+&PROV.TERROR.SUNLIGHTOBSCURED WoD5 Data Dictionary <wdd>=3|Obscured sunlight (through a window etc.)
+&PROV.TERROR.SUNLIGHT WoD5 Data Dictionary <wdd>=4|Fully exposed to direct sunlight
+&TORPOR.LEN.9 WoD5 Data Dictionary <wdd>=Three days
+&TORPOR.DAYS.9 WoD5 Data Dictionary <wdd>=3
+&TORPOR.LEN.8 WoD5 Data Dictionary <wdd>=One week
+&TORPOR.DAYS.8 WoD5 Data Dictionary <wdd>=7
+&TORPOR.LEN.7 WoD5 Data Dictionary <wdd>=Two weeks
+&TORPOR.DAYS.7 WoD5 Data Dictionary <wdd>=14
+&TORPOR.LEN.6 WoD5 Data Dictionary <wdd>=One month
+&TORPOR.DAYS.6 WoD5 Data Dictionary <wdd>=30
+&TORPOR.LEN.5 WoD5 Data Dictionary <wdd>=One year
+&TORPOR.DAYS.5 WoD5 Data Dictionary <wdd>=365
+&TORPOR.LEN.4 WoD5 Data Dictionary <wdd>=One decade
+&TORPOR.DAYS.4 WoD5 Data Dictionary <wdd>=3650
+&TORPOR.LEN.3 WoD5 Data Dictionary <wdd>=Five decades
+&TORPOR.DAYS.3 WoD5 Data Dictionary <wdd>=18250
+&TORPOR.LEN.2 WoD5 Data Dictionary <wdd>=One century
+&TORPOR.DAYS.2 WoD5 Data Dictionary <wdd>=36500
+&TORPOR.LEN.1 WoD5 Data Dictionary <wdd>=Five centuries
+&TORPOR.DAYS.1 WoD5 Data Dictionary <wdd>=182500
+&TORPOR.NOTE WoD5 Data Dictionary <wdd>=Book p.241 (PDF p.243) visually verified 2026-11-28: the printed H5 row is mislabelled Humanity 7 in the book itself; One year / 1 die is Humanity 5 by sequence and dice column. No H10 row exists in the book.
+&COMP.GENERAL WoD5 Data Dictionary <wdd>=Hunger Dominance Harm Paranoia Obsession
+&COMP.TEXT.HUNGER WoD5 Data Dictionary <wdd>=The archetypal Compulsion: the vampire will do anything to slake Hunger; any action not conducive to feeding takes a two-dice penalty. Ends when the vampire slakes at least 1 Hunger. (p. 208)
+&COMP.TEXT.DOMINANCE WoD5 Data Dictionary <wdd>=The vampire must establish and revel in dominance, turning every interaction into a contest; actions not asserting superiority take a two-dice penalty. Ends when dominance is established for the scene. (p. 208)
+&COMP.TEXT.HARM WoD5 Data Dictionary <wdd>=The vampire is driven to cause harm for its own sake; the Compulsion ends once harm is done, or after an hour spent somewhere safe. (p. 208)
+&COMP.TEXT.PARANOIA WoD5 Data Dictionary <wdd>=The vampire grows convinced of plots, watchers and betrayal, and acts on that suspicion; the Compulsion fades when the perceived threat is confronted or the scene ends. (p. 208)
+&COMP.TEXT.OBSESSION WoD5 Data Dictionary <wdd>=The vampire fixates on a single goal, object or idea to the exclusion of all else; unrelated actions take a two-dice penalty until the fixation is satisfied or the scene ends. (p. 208)
+&COMP.BRUJAH WoD5 Data Dictionary <wdd>=Rebellion: the vampire takes a stand against whoever or whatever represents the status quo; until they defy orders or expectations, or force someone to change their mind, all rolls take a two-dice penalty. (core p. 209)
+&COMP.GANGREL WoD5 Data Dictionary <wdd>=Feral Impulses: the vampire regresses to an animalistic state - speech is hard, arguments are settled with teeth and claws; three-dice penalty to all rolls for one scene. (core p. 209)
+&COMP.MALKAVIAN WoD5 Data Dictionary <wdd>=Unnamed in the core (p. 209): extrasensory gifts run wild - portents and figments drown the senses; two-dice penalty to Dexterity, Manipulation, Composure and Wits pools and to resisting terror frenzy, for one scene.
+&COMP.NOSFERATU WoD5 Data Dictionary <wdd>=Cryptophilia: a hunger for secrets as strong as that for blood; all actions not spent learning a secret take a two-dice penalty, and secrets are shared only in trade for greater ones. Ends when a useful secret is learned. (core p. 209)
+&COMP.TOREADOR WoD5 Data Dictionary <wdd>=Obsession: enraptured by a single beautiful thing - a person, a song, an artwork, a sunrise; any other action takes a two-dice penalty until the vampire can no longer perceive it, or the scene ends. (core p. 209)
+&COMP.TREMERE WoD5 Data Dictionary <wdd>=Perfectionism: nothing but the best satisfies; until the vampire scores a critical win on a Skill roll or the scene ends, all pools take a two-dice penalty (one die for a repeated action, none on a second repeat). (core p. 210)
+&COMP.VENTRUE WoD5 Data Dictionary <wdd>=Arrogance: the need to rule rears its head; someone must obey an order from the vampire (not supernaturally enforced). Any action not tied to leadership takes a two-dice penalty until an order is obeyed. (core p. 210)
+&COMP.LASOMBRA WoD5 Data Dictionary <wdd>=Ruthlessness: failure is not an option; after any failed action, all rolls take a two-dice penalty until a future attempt at the same action succeeds. (Chicago by Night V5, p. 292)
+&COMP.BANUHAQIM WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.HECATA WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.MINISTRY WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.RAVNOS WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.SALUBRI WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.TZIMISCE WoD5 Data Dictionary <wdd>=NOT IN THE BOOKS ON HAND - staff assign this clan Compulsion per story.
+&COMP.CAITIFF WoD5 Data Dictionary <wdd>=Caitiff and thin-bloods take the general Compulsions; on a Clan Compulsion result, re-roll. (core p. 208)
+&SET.FIELDS WoD5 Data Dictionary <wdd>=concept clan tribe auspice creed drive sire domitor domitorclan ghoulpower predator ageband status ambition desire cell pack template

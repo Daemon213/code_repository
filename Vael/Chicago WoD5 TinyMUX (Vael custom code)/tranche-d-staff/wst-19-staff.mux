@@ -1,0 +1,32 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ Object : WoD5 Staff <wst>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #19
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
+@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (object built in Tranche D). See README.md.
+@@ NOTE   : dbref #19 was recycled - it held the scratch player ProofOne until
+@@          Tranche D purged it; this object was created fresh in Tranche D.
+@@          The source object also carries the server-internal NEWOBJS array
+@@          (A_NEWOBJS), omitted here as server bookkeeping, not code.
+@@ ---- object header (OBJ.HEADER attr, also installed below) ----
+@@ SYSTEM: WoD5 Staff <wst> | PURPOSE: staff suite - +set, +npc family, +bring/+goto, +theme/list (COMMAND-SUITE-SPEC S6) | OWNER (Shape 1): Code-BC #312 | BUILT: Tranche D 2026-11-28
+@@ NOTE   : 12 attribute(s) were stored with a non-default attribute owner
+@@          (set by God #1 during build passes; the flatfile encodes this inline).
+@@          The prefix is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create WoD5 Staff <wst>
+@set WoD5 Staff <wst>=INHERIT SAFE
+@tel WoD5 Staff <wst>=#2
+&OBJ.HEADER WoD5 Staff <wst>=SYSTEM: WoD5 Staff <wst> | PURPOSE: staff suite - +set, +npc family, +bring/+goto, +theme/list (COMMAND-SUITE-SPEC S6) | OWNER (Shape 1): Code-BC #312 | BUILT: Tranche D 2026-11-28
+&F.STAFF WoD5 Staff <wst>=[or(orflags(%0,WZ),hasflag(%0,storyteller))]
+&CMD.SET WoD5 Staff <wst>=$+set *=*:@switch [setq(t,pmatch(before(%0,/)))][setq(f,lcstr(after(%0,/)))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character: [before(%0,/)]},ifelse(not(member(get(#12/set.fields),%qf)),{field '[after(%0,/)]' is not staff-settable - see +help +set for the field list},))))][strmatch(%qe,)]=1,{&stage #20=%1;@trigger #20/tr.setstage=%qt,bio.%qf;@pemit %#=SET: [name(%qt)] bio.%qf = %1},{@pemit %#=ERROR: %qe}
+&CMD.NPCCREATE WoD5 Staff <wst>=$+npc/create *:@switch [setq(w,strcat(npc,add(10000,rand(89999))))][setq(t,pmatch(%0))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(not(strmatch(%qt,#-1*)),{something named '%0' already exists},)))][strmatch(%qe,)]=1,{@pcreate %0=%qw;@wait 1={@trigger #20/tr.set=[pmatch(%0)],bio.status,npc;@tel [pmatch(%0)]=%l;@trigger #20/tr.set=%!,npc.list,[ifelse(get(%!/npc.list),strcat(get(%!/npc.list),%b,[pmatch(%0)]),[pmatch(%0)])];@pemit %#=NPC created: %0 [pmatch(%0)] - placed here in [name(%l)]. Password (shown once): %qw - log in as the NPC with it, pose with +npc/pose, or speak with +npc/emit. Give it stats with the usual staff setters.}},{@pemit %#=ERROR: %qe}
+&CMD.NPCLIST WoD5 Staff <wst>=$+npc/list:@switch [setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},))][strmatch(%qe,)]=1,{@pemit %#=NPCs on file (staff):[ifelse(get(%!/npc.list),iter(get(%!/npc.list),%r%b [name(##)] ## - in [name(loc(##))] - bio.status [ifelse(get(##/bio.status),get(##/bio.status),?)],%b,%r),%r%b (none - create one with +npc/create <name>))]},{@pemit %#=ERROR: %qe}
+&CMD.NPCEMIT WoD5 Staff <wst>=$+npc/emit *=*:@switch [setq(t,pmatch(%0))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character: %0},ifelse(not(strmatch(get(%qt/bio.status),npc)),{%0 is not an NPC on file (bio.status is not npc)},))))][strmatch(%qe,)]=1,{@force %qt=say %1;@pemit %#=(NPC [name(%qt)] speaks in [name(loc(%qt))].)},{@pemit %#=ERROR: %qe}
+&CMD.NPCPOSE WoD5 Staff <wst>=$+npc/pose *=*:@switch [setq(t,pmatch(%0))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character: %0},ifelse(not(strmatch(get(%qt/bio.status),npc)),{%0 is not an NPC on file (bio.status is not npc)},))))][strmatch(%qe,)]=1,{@force %qt=pose %1;@pemit %#=(NPC [name(%qt)] poses in [name(loc(%qt))].)},{@pemit %#=ERROR: %qe}
+&CMD.BRING WoD5 Staff <wst>=$+bring *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character: %0},)))][strmatch(%qe,)]=1,{@tel %qt=%l;@cemit Staff=[name(%#)] brought [name(%qt)] to [name(%l)].;@pemit %#=Brought [name(%qt)] to [name(%l)].},{@pemit %#=ERROR: %qe}
+&CMD.GOTO WoD5 Staff <wst>=$+goto *:@switch [setq(t,pmatch(%0))][setq(d,ifelse(not(strmatch(%qt,#-1*)),loc(%qt),ifelse(strmatch(%0,#*),%0,)))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(not(%qd),{name a player, or give a room dbref like #39},ifelse(not(strmatch(lcstr(type(%qd)),room)),{destination '[name(%qd)]' is not a room},))))][strmatch(%qe,)]=1,{@tel %#=%qd;@cemit Staff=[name(%#)] went to [name(%qd)].;@pemit %#=You arrive in [name(%qd)].},{@pemit %#=ERROR: %qe}
+&CMD.THEMELIST WoD5 Staff <wst>=$+theme/list:@switch [setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},))][strmatch(%qe,)]=1,{@pemit %#=THEME / HELP-COVERAGE AUDIT%rGame +help topics on file:[iter(get(%!/theme.help),%r%b ##,|,%b)]%r%rNEWS topics on file:[iter(get(%!/theme.news),%r%b ##,|,%b)]%r%rEvery command in the suite must appear above (or in the server 'help' files) - a missing topic is an unfinished command. Lists are loaded from the text files at build time; staff refresh them when topics change.},{@pemit %#=ERROR: %qe}
+&THEME.HELP WoD5 Staff <wst>=help|backgrounds|+beginner|+cnotes|CREDITS|+finger|+finger-setup|+glance|+ic|+info|+info-setup|+knock|mp|mutter|mutter2|OOC|places|places-config|places-options|plook|@register|+selfboot|+shout|+staff|+staff/all|+timestamp|+timestop|+uptime|+view|+view-setup|+warn|+3who|+lwho|+who|+where|jobs|job|myjobs|request|bboard|+idle|+afk|+watch|+xp|+reroll|+vs|+scene|+pose|+queue|+time|+home|+haven|+mail|channels|+bb|+rouse|+surge|+blush|+mend|+feed|+frenzy|+compulsion|+stain|+remorse|+wake|+torpor|+disc|+roll|+recover|+treat|+dying|+willpower|+drink|+ghoul|+bond|+defy|+bio|+sheet|+hurt|+map|+touchstone|+hunger|+sleep|+shift|+rage|+howl|+gift|+rite|+renown|+regen|+harano|+edge|+desperation|+danger|+despair|+drive|+cell|+cg|+setstat|+set|+npc|+bring|+scene/moderate|+theme
+&THEME.NEWS WoD5 Staff <wst>=SETTING|CHICAGO|COURT|DOMAINS|ELYSIA|SECTS|RACES|HOUSE RULES|CHARGEN|STAFF
