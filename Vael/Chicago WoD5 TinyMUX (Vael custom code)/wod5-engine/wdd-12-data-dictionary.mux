@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #12
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Data Dictionary <wdd> | PURPOSE: shared data tables for every template - trait lists (attributes, skills, disciplines), clans, predator types, age bands; W5 tribes, auspices, Renown, Gifts (126), Rites (43), forms; H5 creeds, drives, Edges. Read-only data; no code writes here. | SPEC: WOD5-SYSTEM-SPEC.md; W5H5-DATA-PACK.md (W5/H5 tables UNVERIFIED, pending core books) | BUILT: Phase 1 2026-11-27; W5/H5 tables Phase 3 2026-11-28 | COMMANDS: none (data only) | OWNER (Shape 1, 2026-11-28): Code-BC #312 XP cost table xp.costs for +xp/spend (Tranche A 2026-11-28, COMMAND-SUITE-SPEC 1.3).
 @@ NOTE   : 80 attribute(s) were stored with a non-default attribute owner
@@ -85,6 +85,7 @@
 &AGEBAND.CHILDER.BP WoD5 Data Dictionary <wdd>=0
 &AGEBAND.NEONATE.BP WoD5 Data Dictionary <wdd>=1
 &AGEBAND.ANCILLA.BP WoD5 Data Dictionary <wdd>=2
+&GIFT.HARESLEAP WoD5 Data Dictionary <wdd>=Hare's Leap|Glory|Strength + Glory|1 Rage check|Leap 3 metres per success, horizontal or vertical
 &LISTS.TRIBES WoD5 Data Dictionary <wdd>=blackfuries bonegnawers childrenofgaia galestalkers ghostcouncil glasswalkers hartwardens redtalons shadowlords silentstriders silverfangs
 &LISTS.AUSPICES WoD5 Data Dictionary <wdd>=ragabash theurge philodox galliard ahroun
 &LISTS.RENOWN WoD5 Data Dictionary <wdd>=glory honor wisdom
@@ -111,7 +112,6 @@
 &AUSPICE.AHROUN WoD5 Data Dictionary <wdd>=Ahroun|Full|Warrior: war-leader, first into the fight, their Gifts are Claw Gifts
 &GIFT.CATFEET WoD5 Data Dictionary <wdd>=Catfeet|Honor|-|1 Willpower|Keep balance automatically on any surface that can hold your weight
 &GIFT.EYESOFTHEOWL WoD5 Data Dictionary <wdd>=Eyes of the Owl|Wisdom|-|1 Willpower|See in complete darkness for a scene
-&GIFT.HARESLEAP WoD5 Data Dictionary <wdd>=Hare's Leap|Glory|Strength + Glory|1 Rage check|Leap 3 metres per success, horizontal or vertical
 &GIFT.PENUMBRALSENSES WoD5 Data Dictionary <wdd>=Penumbral Senses|Wisdom|Intelligence + Wisdom|1 Willpower|Perceive the physical world and the Umbra at once for a scene (test vs Gauntlet Difficulty)
 &GIFT.RAGINGSTRIKE WoD5 Data Dictionary <wdd>=Raging Strike|Glory|- (modifier)|1 Rage check|Add Glory in dice to a single Brawl attack
 &GIFT.STAREDOWN WoD5 Data Dictionary <wdd>=Staredown|Honor|Charisma + Honor vs Composure + Resolve|1 Rage check|A single human or animal cowers and gets out of your way

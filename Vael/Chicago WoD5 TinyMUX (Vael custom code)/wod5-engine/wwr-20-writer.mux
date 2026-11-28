@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #20
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Writer <wwr> | PURPOSE: the single write path for all character stats. Code-BC-owned, INHERIT SAFE, in the Master Room. Global commands validate and read, then @trigger tr.set (token values), tr.setstage (free text staged via the stage attr) or tr.wipe (attribute patterns) here; the triggered code executes as Code-BC (WIZARD) so it can write any character. Restart-safe: no @function registration. | SPEC: PHASE1-FINDINGS.md section 2 | BUILT: Phase 1 2026-11-27 | COMMANDS: none (tr.set, tr.setstage, tr.wipe are internal) | OWNER (Shape 1, 2026-11-28): Code-BC #312
 @@ NOTE   : 1 attribute(s) were stored with a non-default attribute owner
@@ -18,4 +18,4 @@
 &TR.SET WoD5 Writer <wwr>=&%1 %0=%2
 &TR.SETSTAGE WoD5 Writer <wwr>=think [set(%0,%1:[get(%!/stage)])]
 &TR.WIPE WoD5 Writer <wwr>=@wipe %0/%1
-&STAGE WoD5 Writer <wwr>=VampProof poses for the end test.
+&STAGE WoD5 Writer <wwr>=1795882299|#3|chantry|-3|-2|staff set - Daemon

@@ -1,0 +1,279 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ Object : WoD5 Reputation <wrep>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #450
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
+@@ Object built in REP-1 (2026-11-28): the Reputation + Notoriety system - 11 factions, label/band/Fame tables, event tables, door gates, camera sweep. Full object. Runtime state attrs stored on the object (PLAYERS.LIST index, HEAT.* zone heat, CAM.NEXT sweep pointer) appear as stored, as in the base files. Dbref #450 was recycled from a purged E-F test fixture.
+@@ ---- object header (OBJ.HEADER attr, also installed below) ----
+@@ SYSTEM: WoD5 Reputation <wrep> | PURPOSE: reputation (per-faction standing -5..+5), Fame (mortal/kindred scopes 0..5) and Notoriety (city heat 0..10) per REP-NOTORIETY-SPEC.md, section 6 decisions Q1-Q7 as delegated (BUILD-BRIEF 12). One system = one object (BUILD-BRIEF 5); all meter writes route through tr.apply and the Writer <wwr> #20; every change appends a rep.log record on the character. Commands: +rep, +rep/who, +rep/faction, +notoriety/+heat, +rep/report (players); +rep/award, +rep/set, +rep/event, +rep/breach, +rep/clear, +rep/decay, +rep/audit (staff). | OWNER (Shape 1): Code-BC #312 | BUILT: REP-1 2026-11-28
+@@ NOTE   : 258 attribute(s) were stored with a non-default attribute owner
+@@          (set by God #1 during build passes; the flatfile encodes this inline).
+@@          The prefix is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create WoD5 Reputation <wrep>
+@set WoD5 Reputation <wrep>=INHERIT SAFE
+@tel WoD5 Reputation <wrep>=#2
+&OBJ.HEADER WoD5 Reputation <wrep>=SYSTEM: WoD5 Reputation <wrep> | PURPOSE: reputation (per-faction standing -5..+5), Fame (mortal/kindred scopes 0..5) and Notoriety (city heat 0..10) per REP-NOTORIETY-SPEC.md, section 6 decisions Q1-Q7 as delegated (BUILD-BRIEF 12). One system = one object (BUILD-BRIEF 5); all meter writes route through tr.apply and the Writer <wwr> #20; every change appends a rep.log record on the character. Commands: +rep, +rep/who, +rep/faction, +notoriety/+heat, +rep/report (players); +rep/award, +rep/set, +rep/event, +rep/breach, +rep/clear, +rep/decay, +rep/audit (staff). | OWNER (Shape 1): Code-BC #312 | BUILT: REP-1 2026-11-28
+&F.DICE WoD5 Reputation <wrep>=switch(1,gte(%0,3),{+1 die},eq(%0,-1),{-1 die},lte(%0,-2),{-2 dice},{no dice effect})
+&F.STAFF WoD5 Reputation <wrep>=u(#19/f.staff,%0)
+&CMD.SET WoD5 Reputation <wrep>=$+rep/set *=*:@switch [setq(t,pmatch(%0))][setq(m,lcstr(before(%1,/)))][setq(v,after(%1,/))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},ifelse(not(or(gt(member(get(%!/fac.list),%qm),0),gt(member(fame-m fame-k notoriety notoriety-floor,%qm),0),strmatch(%qm,vouch-*))),{unknown meter - a faction key, fame-m, fame-k, notoriety, notoriety-floor or vouch-<faction>},)))))][strmatch(%qe,)]=1,{@switch [strmatch(%qm,vouch-*)]=1,{@switch [setq(f,after(%qm,vouch-))][strmatch(%qv,clear)]=1,{@trigger #20/tr.wipe=%qt,rep.vouch.%qf;@trigger %!/tr.logwrite=%qt,%#,vouch-%qf,1,0,{vouch cleared by staff set};@pemit %#={Vouch in [get(%!/fac.%qf.name)] cleared for [name(%qt)].}};@switch [setq(u,pmatch(%qv))][setq(g,ifelse(strmatch(%qu,#-1*),{voucher: no such character},ifelse(lt(u(%!/f.rep,%qu,%qf),4),{the voucher must stand at +4 or better in that faction},)))][strmatch(%qg,)]=1,{@trigger #20/tr.set=%qt,rep.vouch.%qf,%qu;@trigger %!/tr.logwrite=%qt,%#,vouch-%qf,0,1,{vouched by [name(%qu)]};@pemit %#={[name(%qt)] is now vouched in [get(%!/fac.%qf.name)] by [name(%qu)].};@pemit %qu={[name(%#)] recorded your vouch for [name(%qt)] in [get(%!/fac.%qf.name)]. It holds while their standing does.}},{@pemit %#=+rep/set vouch: %qg}};@switch [not(strmatch(%qm,vouch-*))]=1,{@switch [setq(g,ifelse(not(isint(%qv)),{value must be a number},))][strmatch(%qg,)]=1,{@trigger %!/tr.apply=%qt,%qm,set,%qv,{staff set - [name(%#)]},%#,override},{@pemit %#=+rep/set: %qg}}},{@pemit %#=+rep/set: %qe}
+&FAC.LIST WoD5 Reputation <wrep>=court anarch lasombra ministry hecata chantry street cpd cityhall media faith
+&FAC.MORTAL WoD5 Reputation <wrep>=street cpd cityhall media faith
+&FAC.KINDRED WoD5 Reputation <wrep>=court anarch lasombra ministry hecata chantry
+&FAC.COURT.NAME WoD5 Reputation <wrep>=The Court of Prince Jackson
+&FAC.COURT.BLURB WoD5 Reputation <wrep>=Prince Kevin Jackson, the Primogen Council and the officeholders of the domain. The Status home faction: service, Elysium conduct and honoured boons are its currency.
+&FAC.COURT.HOLDERS WoD5 Reputation <wrep>=Prince Kevin Jackson; Seneschal Alan Sovereign; Sheriff Damien; the Primogen Council
+&FAC.COURT.EARNS WoD5 Reputation <wrep>=Service to the domain; Elysium conduct; boons honoured; offices held
+&FAC.COURT.BURNS WoD5 Reputation <wrep>=Tradition breaches; Elysium violations; boon default; public defiance of the Prince
+&FAC.ANARCH.NAME WoD5 Reputation <wrep>=The Anarch Movement
+&FAC.ANARCH.BLURB WoD5 Reputation <wrep>=Maldavis network and the unbound of the South and West sides and the Gary fringe. Standing here is connection and contribution, not office.
+&FAC.ANARCH.HOLDERS WoD5 Reputation <wrep>=Carol (Maldavis) Davis; the Anarch Center coterie; Juggler of Gary (claimed)
+&FAC.ANARCH.EARNS WoD5 Reputation <wrep>=Striking Camarilla assets; sheltering the unbound; contributions to the Movement
+&FAC.ANARCH.BURNS WoD5 Reputation <wrep>=Working for the Court against Anarchs; informing; breaking truces the Movement relies on
+&FAC.LASOMBRA.NAME WoD5 Reputation <wrep>=The Lasombra Petition
+&FAC.LASOMBRA.BLURB WoD5 Reputation <wrep>=Sierra Van Burrace, Talley and the defectors seeking admission to the Camarilla - the live political question of the domain.
+&FAC.LASOMBRA.HOLDERS WoD5 Reputation <wrep>=Sierra Van Burrace; Talley
+&FAC.LASOMBRA.EARNS WoD5 Reputation <wrep>=Aiding the petition; vouching; protecting defectors in transit; discretion about Oblivion
+&FAC.LASOMBRA.BURNS WoD5 Reputation <wrep>=Exposing petitioners to the SI or the Sabbat they fled; sabotaging the admission bid
+&FAC.MINISTRY.NAME WoD5 Reputation <wrep>=The Ministry
+&FAC.MINISTRY.BLURB WoD5 Reputation <wrep>=Marcel, Thea Noel-MacCrain and Aluc Romas de Leon - the cult-and-vice network that trades in favours and secrets.
+&FAC.MINISTRY.HOLDERS WoD5 Reputation <wrep>=Marcel; Thea Noel-MacCrain; Aluc Romas de Leon
+&FAC.MINISTRY.EARNS WoD5 Reputation <wrep>=Favours traded and kept; congregations protected; secrets respected
+&FAC.MINISTRY.BURNS WoD5 Reputation <wrep>=Raiding their operations; exposing their cults; welching on a deal
+&FAC.HECATA.NAME WoD5 Reputation <wrep>=The Hecata
+&FAC.HECATA.BLURB WoD5 Reputation <wrep>=The necromantic family that jumped ship from the city old arrangements. Death-work and privacy are what they value.
+&FAC.HECATA.HOLDERS WoD5 Reputation <wrep>=The Family Chicago kin (staff-run)
+&FAC.HECATA.EARNS WoD5 Reputation <wrep>=Death-work done well; obligations to the dead honoured; the Family privacy kept
+&FAC.HECATA.BURNS WoD5 Reputation <wrep>=Grave offences, literal ones; betraying their havens or their dead
+&FAC.CHANTRY.NAME WoD5 Reputation <wrep>=The Chantry
+&FAC.CHANTRY.BLURB WoD5 Reputation <wrep>=The Tremere of the Hyde Park chantry house - a coterie-power in the politics of the city, not merely a clan address.
+&FAC.CHANTRY.HOLDERS WoD5 Reputation <wrep>=Abraham DuSable; Erichtho (Tracy Graves)
+&FAC.CHANTRY.EARNS WoD5 Reputation <wrep>=Lore, artefacts and thaumaturgic service delivered; chantry security respected
+&FAC.CHANTRY.BURNS WoD5 Reputation <wrep>=Theft from the chantry; lore sold onward; the Fanum prohibition flouted
+&FAC.STREET.NAME WoD5 Reputation <wrep>=The Street and the Underworld
+&FAC.STREET.BLURB WoD5 Reputation <wrep>=Gangs, fixers and the Capone Gang legacy networks. Debts, turf and silence are the whole law here.
+&FAC.STREET.HOLDERS WoD5 Reputation <wrep>=Fixers and gang leadership across the city (staff-run)
+&FAC.STREET.EARNS WoD5 Reputation <wrep>=Debts paid; turf respected; muscle or product delivered; silence kept
+&FAC.STREET.BURNS WoD5 Reputation <wrep>=Snitching; unpaid debts; violence on the wrong block
+&FAC.CPD.NAME WoD5 Reputation <wrep>=The Chicago Police Department
+&FAC.CPD.BLURB WoD5 Reputation <wrep>=The mortal law - dispatchers, lieutenants and the Blue Box camera grid that watches Kindred-known corners.
+&FAC.CPD.HOLDERS WoD5 Reputation <wrep>=CPD command and the officers SPCs cultivate (staff-run)
+&FAC.CPD.EARNS WoD5 Reputation <wrep>=Tips that pan out; problems made to go away quietly; officers cultivated
+&FAC.CPD.BURNS WoD5 Reputation <wrep>=Cop-killing; spectacular public crime; being identifiable at scenes
+&FAC.CITYHALL.NAME WoD5 Reputation <wrep>=City Hall and Ballard Industries
+&FAC.CITYHALL.BLURB WoD5 Reputation <wrep>=The civic-corporate machine: permits, demolitions, development money. Horatio Ballard conglomerate is its Kindred face.
+&FAC.CITYHALL.HOLDERS WoD5 Reputation <wrep>=Horatio Ballard; Ballard Industries; city officials (staff-run)
+&FAC.CITYHALL.EARNS WoD5 Reputation <wrep>=Contracts honoured; developments smoothed; embarrassments buried
+&FAC.CITYHALL.BURNS WoD5 Reputation <wrep>=Paper trails; public scandal touching a Ballard asset; zoning wars lost loudly
+&FAC.MEDIA.NAME WoD5 Reputation <wrep>=The Press and the Feed
+&FAC.MEDIA.BLURB WoD5 Reputation <wrep>=Chicago newsrooms, stringers and social feeds. Everyone is one bad night from being the story.
+&FAC.MEDIA.HOLDERS WoD5 Reputation <wrep>=Editors, stringers and influencers across the city (staff-run)
+&FAC.MEDIA.EARNS WoD5 Reputation <wrep>=Stories fed; access granted; a narrative protected
+&FAC.MEDIA.BURNS WoD5 Reputation <wrep>=Being the story; a frenzy with cameras in it
+&FAC.FAITH.NAME WoD5 Reputation <wrep>=The Faithful
+&FAC.FAITH.BLURB WoD5 Reputation <wrep>=The city congregations and clergy, Holy Name Cathedral at their head - mortal trust, tracked apart from the Leopoldines hidden among the clergy.
+&FAC.FAITH.HOLDERS WoD5 Reputation <wrep>=Clergy and congregations city-wide (staff-run)
+&FAC.FAITH.EARNS WoD5 Reputation <wrep>=Congregations served; sanctuaries respected; the desperate sheltered
+&FAC.FAITH.BURNS WoD5 Reputation <wrep>=Desecration; predation on the flock; scandal in a house of God
+&LABEL.P5 WoD5 Reputation <wrep>=Luminary
+&LABEL.P4 WoD5 Reputation <wrep>=Powerful
+&LABEL.P3 WoD5 Reputation <wrep>=Influential
+&LABEL.P2 WoD5 Reputation <wrep>=Respected
+&LABEL.P1 WoD5 Reputation <wrep>=Known
+&LABEL.0 WoD5 Reputation <wrep>=Nobody
+&LABEL.N1 WoD5 Reputation <wrep>=Disliked
+&LABEL.N2 WoD5 Reputation <wrep>=Suspect
+&LABEL.N3 WoD5 Reputation <wrep>=Shunned
+&LABEL.N4 WoD5 Reputation <wrep>=Despised
+&LABEL.N5 WoD5 Reputation <wrep>=Outlaw
+&BAND.0 WoD5 Reputation <wrep>=Clean
+&BAND.1 WoD5 Reputation <wrep>=Noticed
+&BAND.2 WoD5 Reputation <wrep>=Noticed
+&BAND.3 WoD5 Reputation <wrep>=Watched
+&BAND.4 WoD5 Reputation <wrep>=Watched
+&BAND.5 WoD5 Reputation <wrep>=Flagged
+&BAND.6 WoD5 Reputation <wrep>=Flagged
+&BAND.7 WoD5 Reputation <wrep>=Priority
+&BAND.8 WoD5 Reputation <wrep>=Priority
+&BAND.9 WoD5 Reputation <wrep>=Burned
+&BAND.10 WoD5 Reputation <wrep>=Burned
+&FAME.0 WoD5 Reputation <wrep>=unknown
+&FAME.1 WoD5 Reputation <wrep>=a select subculture knows the name
+&FAME.2 WoD5 Reputation <wrep>=a wider circle knows the name
+&FAME.3 WoD5 Reputation <wrep>=a mainstream local figure
+&FAME.4 WoD5 Reputation <wrep>=famous well beyond the city
+&FAME.5 WoD5 Reputation <wrep>=mass national or global fame
+&EVT.ELYSIUM-SERVICE.FAC WoD5 Reputation <wrep>=court=1
+&EVT.ELYSIUM-SERVICE.NOT WoD5 Reputation <wrep>=0
+&EVT.ELYSIUM-SERVICE.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.ELYSIUM-SERVICE.CAP WoD5 Reputation <wrep>=1
+&EVT.ELYSIUM-SERVICE.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.ELYSIUM-SERVICE.DESC WoD5 Reputation <wrep>=Service rendered at Elysium or to the Court.
+&EVT.COURT-AUDIENCE.FAC WoD5 Reputation <wrep>=court=1
+&EVT.COURT-AUDIENCE.NOT WoD5 Reputation <wrep>=0
+&EVT.COURT-AUDIENCE.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.COURT-AUDIENCE.CAP WoD5 Reputation <wrep>=1
+&EVT.COURT-AUDIENCE.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.COURT-AUDIENCE.DESC WoD5 Reputation <wrep>=A boon-worthy favour for an officeholder, short of a boon.
+&EVT.BOON-HONOURED.NOT WoD5 Reputation <wrep>=0
+&EVT.BOON-HONOURED.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BOON-HONOURED.CAP WoD5 Reputation <wrep>=0
+&EVT.BOON-HONOURED.FACMODE WoD5 Reputation <wrep>=creditor
+&EVT.BOON-HONOURED.DESC WoD5 Reputation <wrep>=A registered boon closed as satisfied. Applies to the named CREDITOR, in their primary faction.
+&EVT.BOON-DEFAULT.FAC WoD5 Reputation <wrep>=court=-2
+&EVT.BOON-DEFAULT.NOT WoD5 Reputation <wrep>=0
+&EVT.BOON-DEFAULT.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BOON-DEFAULT.CAP WoD5 Reputation <wrep>=0
+&EVT.BOON-DEFAULT.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.BOON-DEFAULT.DESC WoD5 Reputation <wrep>=A registered boon defaulted or weaseled. (The creditor-faction -1 is staff +rep/award in the same job.)
+&EVT.SECT-SERVICE.NOT WoD5 Reputation <wrep>=0
+&EVT.SECT-SERVICE.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.SECT-SERVICE.CAP WoD5 Reputation <wrep>=1
+&EVT.SECT-SERVICE.FACMODE WoD5 Reputation <wrep>=param
+&EVT.SECT-SERVICE.DESC WoD5 Reputation <wrep>=Service to a bloc or sect faction: +1 in the slash-parameter faction.
+&EVT.BLOC-FAVOUR.NOT WoD5 Reputation <wrep>=0
+&EVT.BLOC-FAVOUR.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BLOC-FAVOUR.CAP WoD5 Reputation <wrep>=1
+&EVT.BLOC-FAVOUR.FACMODE WoD5 Reputation <wrep>=param
+&EVT.BLOC-FAVOUR.DESC WoD5 Reputation <wrep>=A favour for Lasombra, Ministry, Hecata or Chantry interests: +1 in the slash-parameter faction.
+&EVT.MORTAL-FAVOUR.NOT WoD5 Reputation <wrep>=0
+&EVT.MORTAL-FAVOUR.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.MORTAL-FAVOUR.CAP WoD5 Reputation <wrep>=1
+&EVT.MORTAL-FAVOUR.FACMODE WoD5 Reputation <wrep>=param
+&EVT.MORTAL-FAVOUR.DESC WoD5 Reputation <wrep>=A favour inside a mortal faction: +1 in the slash-parameter faction.
+&EVT.MORTAL-OFFENCE.NOT WoD5 Reputation <wrep>=1
+&EVT.MORTAL-OFFENCE.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.MORTAL-OFFENCE.CAP WoD5 Reputation <wrep>=0
+&EVT.MORTAL-OFFENCE.FACMODE WoD5 Reputation <wrep>=param
+&EVT.MORTAL-OFFENCE.DESC WoD5 Reputation <wrep>=A faction wronged, short of violence: -1 in the slash-parameter faction. Add /public after the faction for the +1 Notoriety.
+&EVT.BETRAYAL.NOT WoD5 Reputation <wrep>=0
+&EVT.BETRAYAL.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BETRAYAL.CAP WoD5 Reputation <wrep>=0
+&EVT.BETRAYAL.FACMODE WoD5 Reputation <wrep>=param
+&EVT.BETRAYAL.DESC WoD5 Reputation <wrep>=Proven informing or oath-breaking against a faction: -2 in the slash-parameter faction. Staff judgement only.
+&EVT.PUBLIC-VIOLENCE.FAC WoD5 Reputation <wrep>=cpd=-1
+&EVT.PUBLIC-VIOLENCE.NOT WoD5 Reputation <wrep>=2
+&EVT.PUBLIC-VIOLENCE.PUBLIC WoD5 Reputation <wrep>=1
+&EVT.PUBLIC-VIOLENCE.CAP WoD5 Reputation <wrep>=0
+&EVT.PUBLIC-VIOLENCE.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.PUBLIC-VIOLENCE.DESC WoD5 Reputation <wrep>=Witnessed violence, no supernatural element.
+&EVT.BREACH-1.NOT WoD5 Reputation <wrep>=2
+&EVT.BREACH-1.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BREACH-1.CAP WoD5 Reputation <wrep>=0
+&EVT.BREACH-1.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.BREACH-1.DESC WoD5 Reputation <wrep>=Witnessed breach, deniable or ambiguous. (Canonical door: +rep/breach.)
+&EVT.BREACH-2.FAC WoD5 Reputation <wrep>=court=-1
+&EVT.BREACH-2.NOT WoD5 Reputation <wrep>=4
+&EVT.BREACH-2.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BREACH-2.CAP WoD5 Reputation <wrep>=0
+&EVT.BREACH-2.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.BREACH-2.DESC WoD5 Reputation <wrep>=Witnessed breach, provable. (Canonical door: +rep/breach.)
+&EVT.BREACH-3.FAC WoD5 Reputation <wrep>=court=-1 media=-1
+&EVT.BREACH-3.NOT WoD5 Reputation <wrep>=6
+&EVT.BREACH-3.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.BREACH-3.CAP WoD5 Reputation <wrep>=0
+&EVT.BREACH-3.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.BREACH-3.DESC WoD5 Reputation <wrep>=Witnessed breach, undeniable and identified. (Canonical door: +rep/breach.)
+&EVT.MEDIA-EVENT.NOT WoD5 Reputation <wrep>=1
+&EVT.MEDIA-EVENT.PUBLIC WoD5 Reputation <wrep>=1
+&EVT.MEDIA-EVENT.CAP WoD5 Reputation <wrep>=0
+&EVT.MEDIA-EVENT.FACMODE WoD5 Reputation <wrep>=sign
+&EVT.MEDIA-EVENT.DESC WoD5 Reputation <wrep>=Named coverage. Sign as slash parameter: media-event/+ or media-event/-. Notoriety +1 (plus Fame coupling) when negative.
+&EVT.SI-CONTACT.NOT WoD5 Reputation <wrep>=2
+&EVT.SI-CONTACT.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.SI-CONTACT.CAP WoD5 Reputation <wrep>=0
+&EVT.SI-CONTACT.FACMODE WoD5 Reputation <wrep>=fixed
+&EVT.SI-CONTACT.DESC WoD5 Reputation <wrep>=Survived or documented FIRSTLIGHT contact short of capture.
+&EVT.GOOD-COVER.NOT WoD5 Reputation <wrep>=0
+&EVT.GOOD-COVER.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.GOOD-COVER.CAP WoD5 Reputation <wrep>=0
+&EVT.GOOD-COVER.FACMODE WoD5 Reputation <wrep>=refuse
+&EVT.GOOD-COVER.DESC WoD5 Reputation <wrep>=A cover story planted. NOT an event: apply via +rep/clear with this key as the reason.
+&EVT.AREAHEAT.NOT WoD5 Reputation <wrep>=0
+&EVT.AREAHEAT.PUBLIC WoD5 Reputation <wrep>=0
+&EVT.AREAHEAT.CAP WoD5 Reputation <wrep>=0
+&EVT.AREAHEAT.FACMODE WoD5 Reputation <wrep>=zone
+&EVT.AREAHEAT.DESC WoD5 Reputation <wrep>=Unidentified supernatural event in a zone: +rep/event areaheat/<zone> [severity].
+&EVT.LIST WoD5 Reputation <wrep>=elysium-service court-audience boon-honoured boon-default sect-service bloc-favour mortal-favour mortal-offence betrayal public-violence breach-1 breach-2 breach-3 media-event si-contact good-cover areaheat
+&EVT.PDELTA.PARAM WoD5 Reputation <wrep>=sect-service=1 bloc-favour=1 mortal-favour=1 mortal-offence=-1 betrayal=-2
+&ZONE.LIST WoD5 Reputation <wrep>=downtown north south west east labyrinth
+&ZONE.DOWNTOWN.NAME WoD5 Reputation <wrep>=Downtown - The Loop
+&ZONE.NORTH.NAME WoD5 Reputation <wrep>=North Side
+&ZONE.SOUTH.NAME WoD5 Reputation <wrep>=South Side
+&ZONE.WEST.NAME WoD5 Reputation <wrep>=West Side
+&ZONE.EAST.NAME WoD5 Reputation <wrep>=East Side, Lakefront and the Collar
+&ZONE.LABYRINTH.NAME WoD5 Reputation <wrep>=The Underground - The Labyrinth
+&GATE.53 WoD5 Reputation <wrep>=elysium
+&GATE.54 WoD5 Reputation <wrep>=vip
+&GATE.77 WoD5 Reputation <wrep>=elysium
+&GATE.68 WoD5 Reputation <wrep>=seat
+&ROOMFAC.53 WoD5 Reputation <wrep>=court
+&ROOMFAC.54 WoD5 Reputation <wrep>=court
+&ROOMFAC.77 WoD5 Reputation <wrep>=court
+&ROOMFAC.68 WoD5 Reputation <wrep>=chantry
+&SCAN.MAX WoD5 Reputation <wrep>=600
+&F.APPROVED WoD5 Reputation <wrep>=strmatch(get(%0/bio.status),approved)
+&F.REP WoD5 Reputation <wrep>=ifelse(%1,ifelse(t(get(%0/rep.%1)),get(%0/rep.%1),0),0)
+&F.FAME WoD5 Reputation <wrep>=ifelse(t(get(%0/rep.fame.%1)),get(%0/rep.fame.%1),0)
+&F.FLOOR WoD5 Reputation <wrep>=ifelse(t(get(%0/notoriety.floor)),get(%0/notoriety.floor),0)
+&F.NOTO WoD5 Reputation <wrep>=[setq(n,ifelse(t(get(%0/notoriety)),get(%0/notoriety),0))][setq(f,u(%!/f.floor,%0))][setq(u,ifelse(t(get(%0/notoriety.updated)),get(%0/notoriety.updated),secs()))][setq(w,idiv(sub(secs(),%qu),604800))][setq(e,max(%qf,ifelse(gte(u(%!/f.fame,%0,mortal),3),2,0)))][ifelse(gt(%qn,%qe),max(%qe,sub(%qn,%qw)),%qn)]
+&F.BAND WoD5 Reputation <wrep>=get(%!/band.[min(10,max(0,%0))])
+&F.LABEL WoD5 Reputation <wrep>=get(%!/label.[ifelse(lt(%0,0),n[abs(%0)],ifelse(gt(%0,0),p%0,0))])
+&F.DICEN WoD5 Reputation <wrep>=switch(1,gte(%0,3),1,eq(%0,-1),-1,lte(%0,-2),-2,0)
+&F.EFFREP WoD5 Reputation <wrep>=[setq(v,get(%0/rep.vouch.%1))][ifelse(and(t(%qv),strmatch(get(%qv/bio.status),approved),gte(u(#450/f.rep,%qv,%1),3)),min(5,add(u(#450/f.rep,%0,%1),1)),u(#450/f.rep,%0,%1))]
+&F.ZONEHEAT WoD5 Reputation <wrep>=[setq(h,ifelse(t(get(%!/heat.%0)),get(%!/heat.%0),0))][setq(u,ifelse(t(get(%!/heat.updated.%0)),get(%!/heat.updated.%0),secs()))][max(0,sub(%qh,idiv(sub(secs(),%qu),86400)))]
+&F.ROOMFAC WoD5 Reputation <wrep>=ifelse(t(get(#450/roomfac.[after(%0,#)])),get(#450/roomfac.[after(%0,#)]),[setq(h,lcstr(get(%0/canon.holder)))][switch(1,strmatch(%qh,*tremere*),chantry,strmatch(%qh,*chantry*),chantry,strmatch(%qh,*lasombra*),lasombra,strmatch(%qh,*ministry*),ministry,strmatch(%qh,*hecata*),hecata,strmatch(%qh,*leopold*),faith,strmatch(%qh,*cathedral*),faith,strmatch(%qh,*clergy*),faith,strmatch(%qh,*ballard*),cityhall,strmatch(%qh,*anarch*),anarch,strmatch(%qh,*baron*),anarch,strmatch(%qh,*prince*),court,strmatch(%qh,*primogen*),court,strmatch(%qh,*camarilla*),court,strmatch(%qh,*elysium*),court,strmatch(%qh,*helena*),court,)])
+&F.DOOROK WoD5 Reputation <wrep>=[setq(g,get(#450/gate.[after(%1,#)]))][setq(f,u(#450/f.roomfac,%1))][switch(%qg,vip,ifelse(gte(u(#450/f.effrep,%0,%qf),3),1,0),elysium,ifelse(gt(u(#450/f.effrep,%0,%qf),-3),1,0),seat,ifelse(gt(u(#450/f.effrep,%0,%qf),-3),1,0),1)]
+&F.PRIMARYFAC WoD5 Reputation <wrep>=[setq(b,)][setq(s,-6)][setq(z,iter(get(%!/fac.list),[setq(v,u(%!/f.rep,%0,##))][ifelse(gt(%qv,%qs),[setq(s,%qv)][setq(b,##)],)],%b,))][ifelse(%qb,%qb,court)]
+&F.SOCIAL WoD5 Reputation <wrep>=[setq(t,edit(lcstr(%0),+,%b))][setq(r,0)][setq(z,iter(%qt,[ifelse(gt(member(strcat(get(#12/lists.skills.social),%b,get(#12/lists.attributes.social)),first(##)),0),[setq(r,1)],)],%b,))][%qr]
+&F.REMIND WoD5 Reputation <wrep>=[setq(f,u(%!/f.roomfac,%2))][ifelse(%qf,[setq(s,u(%!/f.rep,%0,%qf))][ifelse(cand(lte(%qs,-2),u(%!/f.social,%1)),{Standing reminder: [name(%0)] stands [u(%!/f.label,%qs)] ([%qs]) with [get(%!/fac.%qf.name)] - the book -2 dice for Social tests involving that faction is in play if declared (staff confirm).},)],)]
+&F.LASTNOTO WoD5 Reputation <wrep>=[setq(c,ifelse(t(get(%0/rep.logcount)),get(%0/rep.logcount),0))][setq(r,)][setq(z,iter(lnum(1,%qc),[ifelse(strmatch(extract(get(%0/rep.log.##),3,1,|),notoriety),[setq(r,get(%0/rep.log.##))],)],%b,))][ifelse(%qr,{[timefmt($Y-$m-$d,extract(%qr,1,1,|))]: [extract(%qr,6,1,|)]},never)]
+&F.ZONEKEY WoD5 Reputation <wrep>=extract(iter(get(%!/zone.list),ifelse(strmatch(get(%0/grid.zone),get(%!/zone.##.name)),##,),%b,),1,1)
+&F.SEEDADV WoD5 Reputation <wrep>=ifelse(eq(%2,0),,switch(1,strmatch(%1,status),[switch(1,strmatch(%3,vampire),ifelse(strmatch(%4,caitiff),caitiff,strcat(rep.court=,%2)),strmatch(%3,ghoul),{flag:Status bought by a ghoul does not seed - the domitor shadow rule governs a ghoul standing},{flag:Status with no named community does not seed for this template - staff map it with +rep/set if the story gives them one})],strmatch(%1,status-court),[switch(1,strmatch(%3,vampire),ifelse(strmatch(%4,caitiff),caitiff,strcat(rep.court=,%2)),strmatch(%3,ghoul),{flag:Status bought by a ghoul does not seed - the domitor shadow rule governs a ghoul standing},{flag:Status with no named community does not seed for this template - staff map it with +rep/set if the story gives them one})],strmatch(%1,status-*),[setq(j,after(%1,status-))][switch(1,not(gt(member(get(%!/fac.list),%qj),0)),{flag:Status names no Chicago faction - not seeded},cand(gt(member(get(%!/fac.kindred),%qj),0),not(strmatch(%3,vampire))),{flag:Kindred-political Status does not seed for this template - staff award only},cand(strmatch(%qj,court),strmatch(%4,caitiff),strmatch(%3,vampire)),caitiff,strcat(rep.,%qj,=,%2))],strmatch(%1,fame),strcat(rep.fame.mortal=,%2),strmatch(%1,fame-kindred),strcat(rep.fame.kindred=,%2),strmatch(%1,influence),{flag:Influence with no named group cannot seed - staff map it with +rep/set},strmatch(%1,influence-*),[setq(j,after(%1,influence-))][switch(1,gt(member(get(%!/fac.mortal),%qj),0),strcat(rep.,%qj,=,min(3,%2)),gt(member(get(%!/fac.kindred),%qj),0),{flag:Influence names a Kindred body - Influence is a mortal-group trait in the book - staff map it with +rep/set},{flag:Influence names no Chicago faction - not seeded})],))
+&F.SEEDFLAW WoD5 Reputation <wrep>=ifelse(eq(%2,0),,switch(1,strmatch(%1,infamy),strcat(infamy:,%2),strmatch(%1,darksecret),darksecret,strmatch(%1,suspect-*),[setq(j,after(%1,-))][ifelse(gt(member(get(%!/fac.list),%qj),0),strcat(rep.,%qj,=,-2),{flag:A standing flaw names no Chicago faction - not seeded})],strmatch(%1,shunned-*),[setq(j,after(%1,-))][ifelse(gt(member(get(%!/fac.list),%qj),0),strcat(rep.,%qj,=,-3),{flag:A standing flaw names no Chicago faction - not seeded})],strmatch(%1,disliked-*),[setq(j,after(%1,-))][ifelse(gt(member(get(%!/fac.list),%qj),0),strcat(rep.,%qj,=,-1),{flag:A standing flaw names no Chicago faction - not seeded})],strmatch(%1,despised-*),[setq(j,after(%1,-))][ifelse(gt(member(get(%!/fac.list),%qj),0),strcat(rep.,%qj,=,-4),{flag:A standing flaw names no Chicago faction - not seeded})],strmatch(%1,suspect),{flag:Suspect with no named faction does not seed - staff map it with +rep/set},strmatch(%1,shunned),{flag:Shunned with no named faction does not seed - staff map it with +rep/set},strmatch(%1,disliked),{flag:Disliked with no named group does not seed - staff map it with +rep/set},strmatch(%1,despised),{flag:Despised with no named group does not seed - staff map it with +rep/set},))
+&F.SEEDTAKE WoD5 Reputation <wrep>=ifelse(not(%0),,ifelse(strmatch(%0,caitiff),[setq(x,1)],ifelse(strmatch(%0,infamy:*),[setq(i,after(%0,infamy:))],ifelse(strmatch(%0,darksecret),[setq(g,1)],ifelse(strmatch(%0,flag:*),[setq(f,strcat(%qf,ifelse(%qf,|,),after(%0,flag:)))],[setq(p,strcat(%qp,ifelse(%qp,%b,),%0))])))))
+&F.SEEDPLAN WoD5 Reputation <wrep>=[setq(t,%0)][setq(m,get(%qt/bio.template))][setq(c,get(%qt/bio.clan))][setq(p,)][setq(f,)][setq(i,0)][setq(x,0)][setq(g,0)][setq(z,iter(lattr(%qt/adv.*),[setq(k,after(lcstr(##),adv.))][setq(d,get(%qt/##))][setq(r,u(%!/f.seedadv,%qt,%qk,%qd,%qm,%qc))][setq(y,u(%!/f.seedtake,%qr))],%b,))][setq(z,iter(lattr(%qt/flaw.*),[setq(k,after(lcstr(##),flaw.))][setq(d,get(%qt/##))][setq(r,u(%!/f.seedflaw,%qt,%qk,%qd,%qm,%qc))][setq(y,u(%!/f.seedtake,%qr))],%b,))][ifelse(%qx,[setq(p,strcat(%qp,ifelse(%qp,%b,),rep.court=-2))][setq(f,strcat(%qf,ifelse(%qf,|,),{Caitiff - positive Status refused at seed (core p. 194) - court seeded at -2 (Suspect)}))],)][ifelse(strmatch(%qm,ghoul),[setq(o,get(%qt/bio.domitor))][ifelse(%qo,[setq(s,0)][setq(z,iter(strcat(court,%b,get(%!/fac.list)),[ifelse(cand(not(%qs),gte(u(%!/f.rep,%qo,##),3),not(strmatch(%qp,*rep.##=*))),[setq(p,strcat(%qp,ifelse(%qp,%b,),rep.##=1))][setq(s,1)][setq(f,strcat(%qf,ifelse(%qf,|,),{Domitor shadow - recognised through the domitor in [##] - seeded at 1 (Known)}))],)],%b,))],)],)][setq(n,max(ifelse(%qi,mul(2,%qi),0),ifelse(%qg,1,0)))][ifelse(gt(%qn,0),[setq(p,strcat(%qp,ifelse(%qp,%b,),notoriety=%qn))],)][ifelse(%qi,[setq(p,strcat(%qp,ifelse(%qp,%b,),notoriety.floor=%qi))],)][strcat(%qp,^,%qf)]
+&F.CAPPED WoD5 Reputation <wrep>=[setq(c,ifelse(t(get(%0/rep.logcount)),get(%0/rep.logcount),0))][setq(h,0)][setq(z,iter(lnum(max(1,sub(%qc,59)),%qc),[ifelse(cand(strmatch(extract(get(%0/rep.log.##),6,1,|),event:%1),gte(extract(get(%0/rep.log.##),1,1,|),sub(secs(),604800))),[setq(h,extract(get(%0/rep.log.##),1,1,|))],)],%b,))][%qh]
+&TR.LOGWRITE WoD5 Reputation <wrep>=&stage #20=[secs()]|%1|%2|%3|%4|%5;@trigger #20/tr.setstage=%0,rep.log.[add(ifelse(t(get(%0/rep.logcount)),get(%0/rep.logcount),0),1)];@trigger #20/tr.set=%0,rep.logcount,[add(ifelse(t(get(%0/rep.logcount)),get(%0/rep.logcount),0),1)]
+&TR.SEED WoD5 Reputation <wrep>=@switch [setq(t,%0)][setq(e,ifelse(get(%qt/rep.seeded),{already seeded},))][strmatch(%qe,)]=1,{@switch [setq(p,u(%!/f.seedplan,%qt))][setq(r,before(%qp,^))][setq(f,after(%qp,^))][1]=1,{@dolist %qr={@trigger #20/tr.set=%0,[before(##,=)],[after(##,=)];@trigger %!/tr.logwrite=%0,chargen,[before(##,=)],0,[after(##,=)],{seeded at approval (chargen)}};@trigger #20/tr.set=%0,rep.seeded,1;@switch [not(gt(member(get(%!/players.list),%0),0))]=1,{@trigger #20/tr.set=%!,players.list,[trim(strcat(get(%!/players.list),%b,%0))]};@switch [strmatch(%qr,*notoriety=*)]=1,{@trigger #20/tr.set=%0,notoriety.updated,[secs()]};@pemit %#={REP SEED for [name(%0)]: [ifelse(%qr,{applied: [edit(%qr,%b,{, })]},{no standing purchases found})]};@switch [t(%qf)]=1,{@pemit %#={REP SEED FLAGS for [name(%0)]: [edit(%qf,|,{%r - })]}};@pemit %0={Your standing in Chicago has been recorded from your background. +rep shows it.}}},{@pemit %#=REP SEED: [name(%qt)] %qe - no changes.}
+&TR.DECAYONE WoD5 Reputation <wrep>=@switch [setq(b,get(%0/notoriety))][setq(n,u(%!/f.noto,%0))][cand(isint(%qb),gt(%qb,%qn))]=1,{@trigger #20/tr.set=%0,notoriety,%qn;@trigger #20/tr.set=%0,notoriety.updated,[secs()];@trigger %!/tr.logwrite=%0,decay,notoriety,%qb,%qn,{routine cooling - one point per quiet IC week};@pemit %1={[name(%0)] cooled: Notoriety %qb -> %qn ([u(%!/f.band,%qn)])}}
+&TR.DECAY WoD5 Reputation <wrep>=@switch [strmatch(%0,)]=1,{@dolist [get(%!/players.list)]={@trigger %!/tr.decayone=##,%1}},{@trigger %!/tr.decayone=%0,%1}
+&TR.SIGHT WoD5 Reputation <wrep>=@switch [setq(n,u(%!/f.noto,%0))][cand(gte(%qn,3),t(get(%1/grid.cameras)))]=1,{@trigger #20/tr.set=%!,sight.[u(%!/f.zonekey,%1)],[secs()]|[name(%0)] (%0) at [name(%1)] (%1) - Notoriety [u(%!/f.band,%qn)]}
+&TR.APPLY WoD5 Reputation <wrep>=@switch [setq(t,%0)][setq(m,%1)][setq(d,%2)][setq(v,%3)][setq(a,%5)][setq(o,%6)][setq(k,after(grab(%qo,capkey=*,%b),=))][setq(e,ifelse(not(u(%!/f.approved,%qt)),{target not approved},ifelse(not(isint(%qv)),{value is not an integer},ifelse(not(or(gt(member(get(%!/fac.list),%qm),0),gt(member(fame-m fame-k notoriety notoriety-floor,%qm),0))),{bad meter: %qm},ifelse(cand(t(%qk),u(%!/f.capped,%qt,%qk)),{event %qk already applied to this character within the last IC week (weekly cap) - last on [timefmt($Y-$m-$d,u(%!/f.capped,%qt,%qk))]},)))))][strmatch(%qe,)]=1,{@switch [gt(member(get(%!/fac.list),%qm),0)]=1,{@switch [setq(b,u(%!/f.rep,%qt,%qm))][setq(n,ifelse(strmatch(%qd,set),%qv,add(%qb,%qv)))][setq(p,)][ifelse(cand(strmatch(%qd,delta),gt(%qv,0),gt(member(court anarch,%qm),0),not(gt(member(%qo,override),0))),[setq(h,ifelse(strmatch(%qm,court),anarch,court))][ifelse(gte(u(%!/f.rep,%qt,%qh),3),[setq(n,min(%qn,max(%qb,2)))][setq(p,{ - SOFT CAP applied: [capstr(%qh)] stands at +3 or better - a +rep/set override is the only way past +2})],)],)][setq(n,min(5,max(-5,%qn)))][not(eq(%qn,%qb))]=1,{@trigger #20/tr.set=%qt,rep.%qm,%qn;@trigger %!/tr.logwrite=%qt,%qa,%qm,%qb,%qn,%4;@pemit %qa={[name(%qt)] - [get(%!/fac.%qm.name)]: %qb -> %qn ([u(%!/f.label,%qb)] -> [u(%!/f.label,%qn)]) - %4%qp}};@switch [cand(lt(%qn,%qb),t(get(%qt/rep.vouch.%qm)),not(gt(member(%qo,nodrop),0)))]=1,{@trigger %!/tr.apply=[get(%qt/rep.vouch.%qm)],%qm,delta,-1,{vouch called in - [name(%qt)] fell in [get(%!/fac.%qm.name)]},%qa,nodrop};@switch [cand(lt(%qn,%qb),t(get(%qt/rep.vouch.%qm)))]=1,{@trigger #20/tr.wipe=%qt,rep.vouch.%qm;@pemit %qa={[name(%qt)] vouch in [get(%!/fac.%qm.name)] is spent.}};@switch [eq(%qn,%qb)]=1,{@pemit %qa={[name(%qt)] - [get(%!/fac.%qm.name)]: no change ([%qb])%qp}}};@switch [strmatch(%qm,notoriety)]=1,{@switch [setq(b,u(%!/f.noto,%qt))][setq(s,ifelse(t(get(%qt/notoriety)),get(%qt/notoriety),0))][setq(n,ifelse(strmatch(%qd,set),%qv,add(%qb,%qv)))][setq(l,u(%!/f.floor,%qt))][ifelse(not(gt(member(%qo,floorok),0)),[setq(n,max(%qn,%ql))],)][setq(n,min(10,max(0,%qn)))][or(not(eq(%qn,%qs)),not(eq(%qn,%qb)))]=1,{@trigger #20/tr.set=%qt,notoriety,%qn;@trigger #20/tr.set=%qt,notoriety.updated,[secs()];@switch [not(eq(%qn,%qb))]=1,{@trigger %!/tr.logwrite=%qt,%qa,notoriety,%qb,%qn,%4};@pemit %qa={[name(%qt)] - Notoriety: %qb -> %qn ([u(%!/f.band,%qb)] -> [u(%!/f.band,%qn)]) - %4}};@switch [cand(eq(%qn,%qs),eq(%qn,%qb))]=1,{@pemit %qa={[name(%qt)] - Notoriety: no change ([%qb])}}};@switch [gt(member(fame-m fame-k,%qm),0)]=1,{@switch [setq(j,ifelse(strmatch(%qm,fame-m),rep.fame.mortal,rep.fame.kindred))][setq(b,u(%!/f.fame,%qt,ifelse(strmatch(%qm,fame-m),mortal,kindred)))][setq(n,min(5,max(0,ifelse(strmatch(%qd,set),%qv,add(%qb,%qv)))))][not(eq(%qn,%qb))]=1,{@trigger #20/tr.set=%qt,%qj,%qn;@trigger %!/tr.logwrite=%qt,%qa,%qm,%qb,%qn,%4;@pemit %qa={[name(%qt)] - Fame ([ifelse(strmatch(%qm,fame-m),mortal,kindred)]): %qb -> %qn - %4}};@switch [eq(%qn,%qb)]=1,{@pemit %qa={[name(%qt)] - Fame: no change ([%qb])}}};@switch [strmatch(%qm,notoriety-floor)]=1,{@switch [setq(b,u(%!/f.floor,%qt))][setq(n,min(10,max(0,%qv)))][not(eq(%qn,%qb))]=1,{@trigger #20/tr.set=%qt,notoriety.floor,%qn;@trigger %!/tr.logwrite=%qt,%qa,notoriety-floor,%qb,%qn,%4;@pemit %qa={[name(%qt)] - Notoriety floor: %qb -> %qn - %4}};@switch [eq(%qn,%qb)]=1,{@pemit %qa={[name(%qt)] - Notoriety floor: no change ([%qb])}}}},{@pemit %qa={REP APPLY REFUSED ([name(%qt)] / %qm): %qe}}
+&TR.EVENTONE WoD5 Reputation <wrep>=@switch [setq(t,pmatch(%0))][setq(e,ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{not approved},)))][strmatch(%qe,)]=1,{@switch [strmatch(get(%!/evt.%1.facmode),creditor)]=1,{@trigger %!/tr.apply=%qt,[u(%!/f.primaryfac,%qt)],delta,1,event:%1,%3,[ifelse(get(%!/evt.%1.cap),capkey=%1,)]};@switch [strmatch(get(%!/evt.%1.facmode),param)]=1,{@trigger %!/tr.apply=%qt,[before(%2,/)],delta,[after(grab(get(%!/evt.pdelta.param),%1=*,%b),=)],event:%1,%3,[ifelse(get(%!/evt.%1.cap),capkey=%1,)]};@switch [strmatch(get(%!/evt.%1.facmode),sign)]=1,{@trigger %!/tr.apply=%qt,media,delta,[ifelse(strmatch(%2,-),-1,1)],event:%1,%3,};@switch [strmatch(get(%!/evt.%1.facmode),fixed)]=1,{@dolist [get(%!/evt.%1.fac)]={@trigger %!/tr.apply=%qt,[before(##,=)],delta,[after(##,=)],event:%1,%3,[ifelse(get(%!/evt.%1.cap),capkey=%1,)]}};@switch [setq(n,get(%!/evt.%1.not))][setq(g,switch(get(%!/evt.%1.facmode),sign,strmatch(%2,-),param,strmatch(after(%2,/),public),1))][setq(p,ifelse(or(get(%!/evt.%1.public),cand(strmatch(get(%!/evt.%1.facmode),param),strmatch(after(%2,/),public))),u(%!/f.fame,%qt,mortal),0))][cand(%qn,%qg)]=1,{@trigger %!/tr.apply=%qt,notoriety,delta,[add(%qn,%qp)],event:%1,%3,}},{@pemit %3={+rep/event %1: cannot apply to %0 (%qe)}}
+&F.REPLINE WoD5 Reputation <wrep>=strcat(get(%!/fac.%1.name),strcat(ifelse(1,{:},),%b),ifelse(gt(u(%!/f.rep,%0,%1),0),ifelse(1,{+},),),u(%!/f.rep,%0,%1),strcat(%b,ifelse(1,{-},),%b),u(%!/f.label,u(%!/f.rep,%0,%1)),strcat(%b,ifelse(1,{-},),%b),u(%!/f.dice,u(%!/f.rep,%0,%1)))
+&F.REPLINEI WoD5 Reputation <wrep>=ifelse(u(%!/f.rep,%0,%1),strcat(get(%!/fac.%1.name),strcat(ifelse(1,{:},),%b),u(%!/f.label,u(%!/f.rep,%0,%1))),)
+&F.NOTOIMP WoD5 Reputation <wrep>=ifelse(eq(%0,0),{Clean - no file anyone has seen},ifelse(lte(%0,2),{Noticed - a name in a notebook somewhere},ifelse(lte(%0,4),{Watched - the police know that face},ifelse(lte(%0,6),{Flagged - that face is in a file downtown},ifelse(lte(%0,8),{Priority - that face is on a wall at Blacksite 24},{Burned - that face is on every wall in the city})))))
+&F.REPSHOW WoD5 Reputation <wrep>=[setq(s,u(%!/f.staff,%1))][setq(x,or(%qs,strmatch(%0,%1)))][setq(o,)][setq(z,iter(get(%!/fac.list),[ifelse(eq(u(%!/f.rep,%0,##),-5),[setq(o,strcat(%qo,ifelse(%qo,%b,),##))],)],%b,))][setq(a,)][ifelse(%qx,[setq(z,iter(get(%!/fac.list),[setq(a,strcat(%qa,%r,%b,-,%b,u(%!/f.repline,%0,##)))],%b,))],[setq(z,iter(get(%!/fac.list),[ifelse(u(%!/f.replinei,%0,##),[setq(a,strcat(%qa,%r,%b,-,%b,u(%!/f.replinei,%0,##)))],)],%b,))])][ifelse(not(%qa),[setq(a,%r - No faction in the city claims to know this face)],)][setq(v,)][ifelse(%qx,[setq(z,iter(get(%!/fac.list),[ifelse(get(%0/rep.vouch.##),[setq(v,strcat(%qv,%r,%b,-,%b,ifelse(1,{Vouched in},),%b,get(%!/fac.##.name),%b,ifelse(1,{by},),%b,name(get(%0/rep.vouch.##)),%b,ifelse(1,{- doors read one rung kinder},)))],)],%b,))],)]strcat(strcat(ifelse(1,{== REPUTATION -},),%b),name(%0),strcat(%b,ifelse(1,{==},),%b),ifelse(%qx,ifelse(1,{(exact figures)},),ifelse(1,{(impressions only)},)),%r,ifelse(1,{FACTIONS},),%qa,ifelse(%qv,strcat(%r,ifelse(1,{VOUCHES},),%qv),),%r,ifelse(1,{FAME},),ifelse(%qx,strcat(%r,strcat(%b,ifelse(1,{- Mortal fame:},)),%b,u(%!/f.fame,%0,mortal),strcat(%b,ifelse(1,{-},),%b),get(%!/fame.[u(%!/f.fame,%0,mortal)]),%r,strcat(%b,ifelse(1,{- Kindred fame:},)),%b,u(%!/f.fame,%0,kindred),strcat(%b,ifelse(1,{-},),%b),get(%!/fame.[u(%!/f.fame,%0,kindred)])),ifelse(or(u(%!/f.fame,%0,mortal),u(%!/f.fame,%0,kindred)),strcat(ifelse(u(%!/f.fame,%0,mortal),strcat(%r,strcat(%b,ifelse(1,{- Mortal:},),%b),get(%!/fame.[u(%!/f.fame,%0,mortal)])),),ifelse(u(%!/f.fame,%0,kindred),strcat(%r,strcat(%b,ifelse(1,{- Kindred:},),%b),get(%!/fame.[u(%!/f.fame,%0,kindred)])),)),ifelse(1,{%r - Nobody, in either world},))),%r,ifelse(1,{NOTORIETY},),ifelse(%qx,strcat(%r,strcat(%b,ifelse(1,{- Heat:},)),%b,u(%!/f.noto,%0),strcat(ifelse(1,{/10 -},),%b),u(%!/f.band,u(%!/f.noto,%0)),strcat(%b,ifelse(1,{- floor},),%b),u(%!/f.floor,%0),%r,strcat(%b,ifelse(1,{- Last change:},),%b),u(%!/f.lastnoto,%0)),strcat(%r,strcat(%b,ifelse(1,{-},),%b),u(%!/f.notoimp,u(%!/f.noto,%0)))),ifelse(%qo,strcat(%r,strcat(ifelse(1,{STANDING WARNING: OUTLAW in},),%b),iter(%qo,get(%!/fac.##.name),%b, - and ),strcat(%b,ifelse(1,{- kill-on-sight standing there},))),),%r,ifelse(1,{+rep/faction <key> explains any one faction in full.},))
+&F.NOTOSHOW WoD5 Reputation <wrep>=[setq(s,u(%!/f.staff,%1))][setq(x,or(%qs,strmatch(%0,%1)))][setq(a,)][ifelse(%qs,[setq(z,iter(get(%!/zone.list),[ifelse(get(%!/sight.##),[setq(a,strcat(%qa,%r,%b,-,%b,ifelse(1,{Last sighting -},),%b,get(%!/zone.##.name),:,%b,get(%!/sight.##)))],)],%b,))],)]strcat(strcat(ifelse(1,{== NOTORIETY -},),%b),name(%0),strcat(%b,ifelse(1,{==},)),%r,ifelse(1,{CITY HEAT},),ifelse(%qx,strcat(%r,strcat(%b,ifelse(1,{- Heat:},)),%b,u(%!/f.noto,%0),strcat(ifelse(1,{/10 -},),%b),u(%!/f.band,u(%!/f.noto,%0)),strcat(%b,ifelse(1,{- floor},),%b),u(%!/f.floor,%0),%r,strcat(%b,ifelse(1,{- Last change:},),%b),u(%!/f.lastnoto,%0),%r,strcat(%b,ifelse(1,{- Cooling: one point per quiet IC week, down to the floor. A famous face draws +Fame on public trouble.},))),strcat(%r,strcat(%b,ifelse(1,{-},),%b),u(%!/f.notoimp,u(%!/f.noto,%0)),%r,strcat(%b,ifelse(1,{- It cools one point per quiet IC week. Cameras downtown read it; so do the Blacksite watch lists.},)))),%r,ifelse(1,{ZONE HEAT - the city itself, right now},),iter(get(%!/zone.list),strcat(%r,%b,-,%b,get(%!/zone.##.name),:,%b,u(%!/f.zoneheat,##),/5),%b,),ifelse(%qs,ifelse(%qa,strcat(%r,ifelse(1,{CAMERA SIGHTINGS - staff only},),%qa),ifelse(1,{%rNo camera sightings on record.},)),))
+&F.FACTIONCARD WoD5 Reputation <wrep>=strcat(strcat(ifelse(1,{==},),%b),get(%!/fac.%0.name),strcat(%b,ifelse(1,{==},)),%r,get(%!/fac.%0.blurb),%r,ifelse(1,{Holders and doors:},),%b,get(%!/fac.%0.holders),%r,ifelse(1,{Standing is earned:},),%b,get(%!/fac.%0.earns),%r,ifelse(1,{Standing burns:},),%b,get(%!/fac.%0.burns),%r,strcat(ifelse(1,{Scale: +5},),%b),get(%!/label.p5),strcat(%b,ifelse(1,{/ +3},),%b),get(%!/label.p3),strcat(%b,ifelse(1,{/ 0},),%b),get(%!/label.0),strcat(%b,ifelse(1,{/ -3},),%b),get(%!/label.n3),strcat(%b,ifelse(1,{/ -5},),%b),get(%!/label.n5),ifelse(1,{. Social rolls with them: +1 die at Respected or better, -1 at Disliked, -2 at Suspect or worse.},))
+&F.WHORUNG WoD5 Reputation <wrep>=[setq(a,)][setq(z,iter(get(%!/players.list),[ifelse(eq(u(%!/f.rep,##,%0),%1),[setq(a,strcat(%qa,ifelse(%qa,{, },),name(##)))],)],%b,))][%qa]
+&F.WHOFAC WoD5 Reputation <wrep>=strcat(strcat(ifelse(1,{== WHO STANDS -},),%b),get(%!/fac.%0.name),strcat(%b,ifelse(1,{==},)),ifelse(u(%!/f.whorung,%0,5),strcat(%r,get(%!/label.p5),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,5)),),ifelse(u(%!/f.whorung,%0,4),strcat(%r,get(%!/label.p4),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,4)),),ifelse(u(%!/f.whorung,%0,3),strcat(%r,get(%!/label.p3),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,3)),),ifelse(u(%!/f.whorung,%0,2),strcat(%r,get(%!/label.p2),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,2)),),ifelse(u(%!/f.whorung,%0,1),strcat(%r,get(%!/label.p1),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,1)),),ifelse(u(%!/f.whorung,%0,-1),strcat(%r,get(%!/label.n1),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,-1)),),ifelse(u(%!/f.whorung,%0,-2),strcat(%r,get(%!/label.n2),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,-2)),),ifelse(u(%!/f.whorung,%0,-3),strcat(%r,get(%!/label.n3),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,-3)),),ifelse(u(%!/f.whorung,%0,-4),strcat(%r,get(%!/label.n4),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,-4)),),ifelse(u(%!/f.whorung,%0,-5),strcat(%r,get(%!/label.n5),strcat(ifelse(1,{:},),%b),u(%!/f.whorung,%0,-5)),),%r,ifelse(1,{Labels only - the city does not publish its arithmetic.},))
+&F.AUDIT WoD5 Reputation <wrep>=[setq(c,ifelse(t(get(%0/rep.logcount)),get(%0/rep.logcount),0))][setq(a,)][setq(n,0)][setq(z,iter(lnum(max(1,add(sub(%qc,%1),1)),%qc),[ifelse(hasattr(%0,rep.log.##),[setq(n,add(%qn,1))][setq(a,strcat(%qa,%r,%b,-,%b,timefmt($Y-$m-$d,extract(get(%0/rep.log.##),1,1,|)),%b,ifelse(strmatch(extract(get(%0/rep.log.##),2,1,|),#*),name(extract(get(%0/rep.log.##),2,1,|)),extract(get(%0/rep.log.##),2,1,|)),%b,-,%b,extract(get(%0/rep.log.##),3,1,|),:,%b,extract(get(%0/rep.log.##),4,1,|),%b,ifelse(1,{to},),%b,extract(get(%0/rep.log.##),5,1,|),%b,-,%b,extract(get(%0/rep.log.##),6,1,|)))],)],%b,))][strcat(ifelse(1,{== REP AUDIT -},),%b,name(%0),%b,ifelse(1,{- last},),%b,min(%1,%qc),%b,ifelse(1,{of},),%b,%qc,%b,ifelse(1,{record(s) ==},),ifelse(%qa,%qa,ifelse(1,{%rNo records.},)),ifelse(lt(%qn,min(%1,%qc)),strcat(%r,ifelse(1,{WARNING:},),%b,sub(min(%1,%qc),%qn),%b,ifelse(1,{record(s) missing inside the scanned window - an append-only log should have none. Report this.},)),),%r,ifelse(1,{The log is append-only. Entries are never edited or deleted.},))]
+&F.SHEETBLOCK WoD5 Reputation <wrep>=[setq(s,u(%!/f.staff,%1))][setq(x,or(%qs,strmatch(%0,%1)))][setq(a,)][setq(z,iter(get(%!/fac.list),[ifelse(gte(abs(u(%!/f.rep,%0,##)),1),[setq(a,strcat(%qa,%r,%b,-,%b,get(%!/fac.##.name),:,%b,u(%!/f.label,u(%!/f.rep,%0,##)),ifelse(%qx,strcat(%b,ifelse(gt(u(%!/f.rep,%0,##),0),+,),u(%!/f.rep,%0,##)),)))],)],%b,))][setq(g,strcat(ifelse(u(%!/f.fame,%0,mortal),strcat(%r,%b,-,%b,ifelse(1,{Fame - mortal:},),%b,get(%!/fame.[u(%!/f.fame,%0,mortal)]),ifelse(%qx,strcat(%b,u(%!/f.fame,%0,mortal),/5),)),),ifelse(u(%!/f.fame,%0,kindred),strcat(%r,%b,-,%b,ifelse(1,{Fame - kindred:},),%b,get(%!/fame.[u(%!/f.fame,%0,kindred)]),ifelse(%qx,strcat(%b,u(%!/f.fame,%0,kindred),/5),)),)))][setq(j,ifelse(or(u(%!/f.noto,%0),u(%!/f.floor,%0)),strcat(%r,%b,-,%b,ifelse(1,{Notoriety:},),%b,u(%!/f.band,u(%!/f.noto,%0)),ifelse(%qx,strcat(%b,u(%!/f.noto,%0),/10),)),))][ifelse(or(t(%qa),t(%qg),t(%qj)),strcat(STANDING,%qa,%qg,%qj),)]
+&CMD.REP WoD5 Reputation <wrep>=$+rep:@pemit %#=[u(%!/f.repshow,%#,%#)]
+&CMD.WHO WoD5 Reputation <wrep>=$+rep/who *:@switch [setq(k,lcstr(%0))][setq(e,ifelse(not(gt(member(get(%!/fac.list),%qk),0)),{unknown faction - +rep/faction lists the keys},))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.whofac,%qk)]},{@pemit %#=+rep/who: %qe}
+&CMD.FACTION WoD5 Reputation <wrep>=$+rep/faction *:@switch [setq(k,lcstr(%0))][setq(e,ifelse(not(gt(member(get(%!/fac.list),%qk),0)),{unknown faction - keys are court anarch lasombra ministry hecata chantry street cpd cityhall media faith},))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.factioncard,%qk)]},{@pemit %#=+rep/faction: %qe}
+&CMD.NOTO WoD5 Reputation <wrep>=$+notoriety:@pemit %#=[u(%!/f.notoshow,%#,%#)]
+&CMD.REPORT WoD5 Reputation <wrep>=$+rep/report *=*:@switch [setq(t,pmatch(%0))][setq(e,ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},ifelse(not(u(%!/f.approved,%#)),{you are not approved},))))][strmatch(%qe,)]=1,{@trigger #329/trig_create=%#,[u(#329/fn_find-bucket,REP)],2,[u(#329/fn_strtrunc,[ifelse(gte(u(%!/f.effrep,%#,court),3),{PRIORITY: },)]Reputation report - [name(%qt)],30)],{Filed by [name(%#)] (%#) about [name(%qt)] (%qt).%r%r%1%r%rStanding is staff-moved only. Review the account and interview as needed, then move meters with +rep/award, +rep/set or +rep/event citing this job, and close it with +job/approve or +job/deny - the closing comment is the record.},,,2;@wait 1={@pemit %#={Report filed. Standing moves only on staff action; the outcome posts to the Job Tracker board when the job closes.};@switch [setq(s,u(#392/f.openscene,[loc(%#)]))][cand(%qs,not(get(#392/scene.%qs.rep)))]=1,{@trigger #20/tr.set=#392,scene.%qs.rep,1;@pemit [get(#392/scene.%qs.owner)]={A reputation report was filed from your open scene - if it touches the scene, be ready to talk to staff.}}}},{@pemit %#=+rep/report: %qe}
+&CMD.AWARD WoD5 Reputation <wrep>=$+rep/award *=*:@switch [setq(t,pmatch(%0))][setq(k,lcstr(before(%1,/)))][setq(a,before(after(%1,/),/))][setq(r,after(after(%1,/),/))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},ifelse(not(gt(member(get(%!/fac.list),%qk),0)),{unknown faction - +rep/faction lists the keys},ifelse(not(isint(%qa)),{amount must be a signed number - form: <faction>/<signed amount>/<reason>},ifelse(or(eq(%qa,0),gt(abs(%qa),5)),{amount must be 1 to 5, signed},ifelse(not(t(%qr)),{a reason is required},))))))))][strmatch(%qe,)]=1,{@trigger %!/tr.apply=%qt,%qk,delta,%qa,[edit(edit(%qr,[chr(44)],{ -}),|,{ -})] - staff award by [name(%#)],%#,},{@pemit %#=+rep/award: %qe}
+&CMD.EVENT WoD5 Reputation <wrep>=$+rep/event *=*:@switch [setq(k,before(%1,/))][setq(p,after(%1,/))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(not(gt(member(get(%!/evt.list),%qk),0)),{unknown event key - see +shelp +rep for the table},ifelse(strmatch(%qk,good-cover),{good-cover moves nothing by itself - clear the record with +rep/clear and say why},ifelse(and(strmatch(get(%!/evt.%qk.facmode),param),not(%qp)),{this event needs a /<parameter> - see +shelp +rep},ifelse(and(strmatch(get(%!/evt.%qk.facmode),sign),not(or(strmatch(%qp,+),strmatch(%qp,-)))),{media-event takes /+ or /-},))))))][strmatch(%qe,)]=1,{@switch [strmatch(%qk,areaheat)]=1,{@switch [setq(z,ifelse(gt(member(get(%!/zone.list),%qp),0),%qp,))][t(%qz)]=1,{@trigger #20/tr.set=%!,heat.%qz,[min(5,add(u(%!/f.zoneheat,%qz),1))];@trigger #20/tr.set=%!,heat.updated.%qz,[secs()];@pemit %#={Zone heat: [get(%!/zone.%qz.name)] now [u(%!/f.zoneheat,%qz)]/5.}},{@pemit %#=+rep/event: areaheat needs a zone key - downtown north south west east labyrinth}};@dolist [edit(%0,%b,%b)]={@trigger %!/tr.eventone=##,%qk,%qp,%#};@pemit %#={Event [get(%!/evt.%qk.desc)] applied to: %0.}},{@pemit %#=+rep/event: %qe}
+&CMD.DECAY WoD5 Reputation <wrep>=$+rep/decay:@switch [setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},))][strmatch(%qe,)]=1,{@trigger %!/tr.decay=,%#;@dolist [get(%!/zone.list)]={@switch [setq(d,u(%!/f.zoneheat,##))][not(eq(%qd,ifelse(t(get(%!/heat.##)),get(%!/heat.##),0)))]=1,{@trigger #20/tr.set=%!,heat.##,%qd;@trigger #20/tr.set=%!,heat.updated.##,[secs()]}};@pemit %#={Decay pass complete: cooled Notoriety materialised and logged per character; zone heat settled to today.}},{@pemit %#=+rep/decay: %qe}
+&CMD.AUDIT WoD5 Reputation <wrep>=$+rep/audit *:@switch [setq(t,pmatch(before(%0,=)))][setq(n,ifelse(after(%0,=),after(%0,=),10))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(isint(%qn)),{count must be a number},))))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.audit,%qt,%qn)]},{@pemit %#=+rep/audit: %qe}
+&PLAYERS.LIST WoD5 Reputation <wrep>=#21 #22 #310 #311 #407
+&CMD.REP1 WoD5 Reputation <wrep>=$+rep *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},)))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.repshow,%qt,%#)]},{@pemit %#=+rep: %qe}
+&CMD.NOTO1 WoD5 Reputation <wrep>=$+notoriety *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},)))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.notoshow,%qt,%#)]},{@pemit %#=+notoriety: %qe}
+&CMD.BREACH WoD5 Reputation <wrep>=$+rep/breach *=*:@switch [setq(t,pmatch(%0))][setq(s,before(%1,/))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},ifelse(not(gt(member(1 2 3,%qs),0)),{severity must be 1, 2 or 3},)))))][strmatch(%qe,)]=1,{@trigger %!/tr.apply=%qt,notoriety,delta,[add(mul(%qs,2),ifelse(strmatch(after(%1,/),public),u(%!/f.fame,%qt,mortal),0))],{breach severity %qs declared by [name(%#)]},%#,;@switch [gte(%qs,2)]=1,{@trigger %!/tr.apply=%qt,court,delta,-1,{breach severity %qs - the Court hears of it},%#,};@wait 1={@pemit %qt={Word reaches you: your face is being talked about downtown. +notoriety shows your heat band.}}},{@pemit %#=+rep/breach: %qe}
+&CMD.CLEAR WoD5 Reputation <wrep>=$+rep/clear *=*:@switch [setq(t,pmatch(%0))][setq(l,strmatch(before(%1,/),floor))][setq(r,ifelse(%ql,after(%1,/),%1))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},ifelse(not(t(%qr)),{a reason is required - the clear goes on the record},)))))][strmatch(%qe,)]=1,{@switch [%ql]=1,{@trigger %!/tr.apply=%qt,notoriety-floor,set,0,{floor cleared by [name(%#)] - [edit(edit(%qr,[chr(44)],{ -}),|,{ -})]},%#,};@trigger %!/tr.apply=%qt,notoriety,set,0,{record cleared by [name(%#)] - [edit(edit(%qr,[chr(44)],{ -}),|,{ -})]},%#,floorok},{@pemit %#=+rep/clear: %qe}
+&CMD.DECAY1 WoD5 Reputation <wrep>=$+rep/decay *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such character},)))][strmatch(%qe,)]=1,{@trigger %!/tr.decayone=%qt,%#;@pemit %#={Decay checked for [name(%qt)]: now [u(%!/f.noto,%qt)] ([u(%!/f.band,u(%!/f.noto,%qt))]).}},{@pemit %#=+rep/decay: %qe}
+&CMD.HEAT WoD5 Reputation <wrep>=$+heat:@pemit %#=[u(%!/f.notoshow,%#,%#)]
+&CMD.HEAT1 WoD5 Reputation <wrep>=$+heat *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(strmatch(%qt,#-1*),{no such character},ifelse(not(u(%!/f.approved,%qt)),{that character is not approved},)))][strmatch(%qe,)]=1,{@pemit %#=[u(%!/f.notoshow,%qt,%#)]},{@pemit %#=+notoriety: %qe}
+&HEAT.DOWNTOWN WoD5 Reputation <wrep>=1
+&HEAT.UPDATED.DOWNTOWN WoD5 Reputation <wrep>=1795881286
+&CAM.ROOMS WoD5 Reputation <wrep>=#25 #39 #40 #41 #45 #47 #48 #49 #50 #51 #173 #174 #176
+&TR.CAMROOM WoD5 Reputation <wrep>=@dolist [lcon(%0)]={@switch [cand(strmatch(get(##/bio.status),approved),gte(u(%!/f.noto,##),3))]=1,{@trigger %!/tr.sight=##,%0}}
+&TR.CAMLOOP WoD5 Reputation <wrep>=@switch [setq(n,ifelse(t(get(%!/cam.next)),get(%!/cam.next),0))][gt(%qn,add(secs(),30))]=1,{},{@trigger #20/tr.set=%!,cam.next,[add(secs(),300)];@wait 300={@trigger #450/tr.camloop};@dolist [get(%!/cam.rooms)]={@trigger %!/tr.camroom=##}}
+&CMD.CAMARM WoD5 Reputation <wrep>=$+rep/cameras:@switch [setq(e,ifelse(not(u(%!/f.staff,%#)),{staff only},))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,cam.next,0;@trigger %!/tr.camloop;@pemit %#={Camera sweep (re)armed: downtown camera rooms are scanned every five minutes for Watched-or-worse faces.}},{@pemit %#=+rep/cameras: %qe}
+&CAM.NEXT WoD5 Reputation <wrep>=1795882906

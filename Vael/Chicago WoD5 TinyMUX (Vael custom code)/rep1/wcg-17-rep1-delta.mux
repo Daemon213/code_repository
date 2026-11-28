@@ -1,0 +1,10 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Chargen <wcg> (#17)
+@@ REP-1 (approve-time reputation seeding hook) - changed/new attributes only.
+@@ Apply on top of the base export of this object;
+@@ the full current object is also in that base file, refreshed from
+@@ checkpoint-rep1-final in this same export.
+@@ Source : diff of checkpoint-rep1-final vs checkpoint-trancheef-final (offline unload, 2026-11-28)
+@@ ========================================================================
+&CMD.APPROVE WoD5 Chargen <wcg>=$+cg/approve *:@switch [setq(t,pmatch(%0))][setq(e,ifelse(not(hasflag(%#,WIZARD)),{ERROR: staff only.},ifelse(strmatch(%qt,#-1*),{ERROR: no such character.},)))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%qt,bio.status,approved;@trigger #450/tr.seed=%qt;@pemit %#=APPROVED: [name(%qt)] is now an approved character.;@pemit %qt=You have been approved. Welcome to Chicago.},{@pemit %#=%qe}

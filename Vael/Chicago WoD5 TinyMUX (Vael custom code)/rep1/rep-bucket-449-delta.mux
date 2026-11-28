@@ -1,0 +1,20 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (REP-1 configuration record)
+@@ DELTA for object : REP (#449) - the Anomaly Jobs REP bucket
+@@ REP-1 - configuration only. The bucket object itself is part of
+@@ Billy's Anomaly Jobs port (not Vael-original); what REP-1 created
+@@ is this bucket and its configuration, recorded here in full.
+@@ Dbref #449 was recycled from a purged E-F test fixture and now
+@@ holds the REP bucket (owner Job Tracker #324, parent <JPO> #331).
+@@ Runtime counters changed in the same window and EXCLUDED here
+@@ (not code): LIST_STATS, STAT_ART (Jobs bucket statistics).
+@@ Source : checkpoint-rep1-final (offline unload, 2026-11-28).
+@@ ========================================================================
+&ACCESS REP=[u(%va/FN_STAFFALL,%#)]
+&LOGFILE REP=reqlog
+&HOOK_OTH REP=&ASSIGNED_TO %0=#356
+&HOOK_CRE REP=&ASSIGNED_TO %0=#356
+&PRIORITY REP=2
+&TURNAROUND REP=72
+&MLETTER_OTH REP=You have requested '[name(%0)]: [get(%0/TITLE)]' from staff: %r%r%3%r%r[repeat(-,75)]%rSee '[ansi(h,+help myjobs)]' for help on how to display and add to your jobs.%r%rPlease give staff at least [u(me/TURNAROUND)] hours from the date of this mail to process your request.
+&PUBLIC REP=0

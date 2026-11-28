@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #392
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Scene <wsj> | PURPOSE: scene logging and the staff approval queue (COMMAND-SUITE-SPEC 1.4): +scene/start, +scene/log, +scene/close, +scene/list, +pose, +emit, +queue. Scene records live here as scene.<id>.* attrs; pose text is staged through Writer #20. Jobs proper are the Anomaly Jobs system (Job Tracker #324) and are NOT here. | SPEC: COMMAND-SUITE-SPEC.md 1.4 | BUILT: Tranche A 2026-11-28 | COMMANDS: +scene/start +scene/log +scene/close +scene/list +pose +emit +queue | OWNER (Shape 1, 2026-11-28): Code-BC #312
 @@ NOTE   : 12 attribute(s) were stored with a non-default attribute owner
@@ -33,7 +33,7 @@
 &SCENE.1.LOG WoD5 Scene <wsj>=off
 &SCENE.1.LOGN WoD5 Scene <wsj>=2
 &SCENE.1.POSERS WoD5 Scene <wsj>=#22 #21
-&SCENE.NEXT WoD5 Scene <wsj>=6
+&SCENE.NEXT WoD5 Scene <wsj>=7
 &SCENE.1.LOG.1 WoD5 Scene <wsj>=VampProof waves to the mortal.
 &SCENE.1.LOG.2 WoD5 Scene <wsj>=MortalProofnods slowly.
 &SCENE.1.CLOSED WoD5 Scene <wsj>=1795851701
@@ -80,3 +80,15 @@
 &SCENE.5.POSERS WoD5 Scene <wsj>=#21
 &SCENE.5.LOG.1 WoD5 Scene <wsj>=VampProof poses for the end test.
 &SCENE.5.CLOSED WoD5 Scene <wsj>=1795864276
+&CMD.SCENCLOSE0 WoD5 Scene <wsj>=$+scene/close:@switch [setq(i,u(%!/f.openscene,%l))][setq(e,ifelse(not(%qi),{no open scene in this room},ifelse(not(hasattr(%!,scene.%qi.status)),{no such scene},ifelse(not(strmatch(get(%!/scene.%qi.status),open)),{scene #%qi is already closed},ifelse(not(or(strmatch(get(%!/scene.%qi.starter),%#),orflags(%#,WZ),hasflag(%#,storyteller))),{only the scene starter or staff close a scene},)))))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,scene.%qi.status,closed;@trigger #20/tr.set=%!,scene.%qi.closed,[secs()];@pemit %#=Scene #%qi '[get(%!/scene.%qi.title)]' closed. Full log:%r[u(%!/f.logtext,%qi)];@switch [get(%!/scene.%qi.rep)]=1,{@pemit %#=Reminder: a reputation report was filed from this scene. Standing moves only through staff review of that report - the REP job queue holds it.};@pemit [get(%!/scene.%qi.starter)]=Scene #%qi '[get(%!/scene.%qi.title)]' in [name(get(%!/scene.%qi.room))] was closed by [name(%#)]. Its log is filed on the Scene object for staff review.},{@pemit %#=ERROR: %qe}
+&CMD.SCENCLOSE WoD5 Scene <wsj>=$+scene/close *:@switch [setq(i,ifelse(isint(%0),%0,))][setq(e,ifelse(not(%qi),{no open scene in this room},ifelse(not(hasattr(%!,scene.%qi.status)),{no such scene},ifelse(not(strmatch(get(%!/scene.%qi.status),open)),{scene #%qi is already closed},ifelse(not(or(strmatch(get(%!/scene.%qi.starter),%#),orflags(%#,WZ),hasflag(%#,storyteller))),{only the scene starter or staff close a scene},)))))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,scene.%qi.status,closed;@trigger #20/tr.set=%!,scene.%qi.closed,[secs()];@pemit %#=Scene #%qi '[get(%!/scene.%qi.title)]' closed. Full log:%r[u(%!/f.logtext,%qi)];@switch [get(%!/scene.%qi.rep)]=1,{@pemit %#=Reminder: a reputation report was filed from this scene. Standing moves only through staff review of that report - the REP job queue holds it.};@pemit [get(%!/scene.%qi.starter)]=Scene #%qi '[get(%!/scene.%qi.title)]' in [name(get(%!/scene.%qi.room))] was closed by [name(%#)]. Its log is filed on the Scene object for staff review.},{@pemit %#=ERROR: %qe}
+&SCENE.6.TITLE WoD5 Scene <wsj>=Rep Test Scene
+&SCENE.6.ROOM WoD5 Scene <wsj>=#49
+&SCENE.6.STARTER WoD5 Scene <wsj>=#22
+&SCENE.6.STARTED WoD5 Scene <wsj>=1795881333
+&SCENE.6.STATUS WoD5 Scene <wsj>=closed
+&SCENE.6.LOG WoD5 Scene <wsj>=on
+&SCENE.6.LOGN WoD5 Scene <wsj>=0
+&SCENE.6.POSERS WoD5 Scene <wsj>=#22
+&SCENE.6.REP WoD5 Scene <wsj>=1
+&SCENE.6.CLOSED WoD5 Scene <wsj>=1795881337

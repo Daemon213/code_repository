@@ -1,0 +1,13 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Stat Setter <wss> (#13)
+@@ Tranche E-F (removal only) - changed/new attributes only.
+@@ Apply on top of the base export of this object;
+@@ the full current object is also in that base file, refreshed from
+@@ checkpoint-rep1-final in this same export.
+@@ Source : diff of checkpoint-trancheef-final vs checkpoint-gridexpand-final (offline unload, 2026-11-28)
+@@ CMD.RENOWN0 was REMOVED in this tranche (the bare +renown setter
+@@ form was retired; +renown display lives on <wga> #447). The @wipe
+@@ line below is the complete record of the change.
+@@ ========================================================================
+@wipe WoD5 Stat Setter <wss>/CMD.RENOWN0

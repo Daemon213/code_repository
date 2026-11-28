@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #34
 @@ Owner  : Grid-BC (#314)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
 @@ ========================================================================
 @create Zone Parent - The Labyrinth <zp-lb>
 @set Zone Parent - The Labyrinth <zp-lb>=INHERIT SAFE

@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #393
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-tranched-final (post-Tranche D). See README.md.
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 World <wwo> | PURPOSE: game-world commands (COMMAND-SUITE-SPEC 1.6): +time (IC date, Chicago night phase, deterministic daily weather from tables here - flavour only), +home, +home/claim (files an Anomaly +request job and records claim.<dbref>.* here), +haven. home.room lives on characters; staff set it on claim approval. | SPEC: COMMAND-SUITE-SPEC.md 1.6 | BUILT: Tranche A 2026-11-28 | COMMANDS: +time +home +home/claim +haven | OWNER (Shape 1, 2026-11-28): Code-BC #312
 @@ NOTE   : 7 attribute(s) were stored with a non-default attribute owner
