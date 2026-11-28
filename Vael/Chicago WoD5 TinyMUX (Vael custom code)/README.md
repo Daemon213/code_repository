@@ -23,7 +23,14 @@ alongside his MUSH code collection, refreshed as new tranches land.
   `1_C7dm4naTsoa5EVIfoJ5HYNnXgjCV8sC`; export folder id
   `1opxIHeuXzT1yrYLgPwGWE1FGkgtRdJDf`)
 - **GitHub:** `Daemon213/code_repository`, branch `main`, path
-  `Vael/Chicago WoD5 TinyMUX (Vael custom code)/`
+  `Vael/Chicago WoD5 TinyMUX (Vael custom code)/` — **complete**
+  (first export committed 2026-11-28, commit `6e3742d`).
+- **Drive status 2026-11-28:** the folder structure above was created,
+  but the file uploads themselves are **pending — Billy's Drive account
+  is over its storage quota** (Google returns `storageQuotaExceeded`),
+  so no files could be uploaded yet. The GitHub copy is the complete
+  one for now; the Drive files land as soon as quota frees up. See
+  CODE-EXPORT-FINDINGS.md in the project folder for the full record.
 
 ## Contents
 
