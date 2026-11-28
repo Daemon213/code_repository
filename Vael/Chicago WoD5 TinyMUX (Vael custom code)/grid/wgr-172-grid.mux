@@ -1,0 +1,22 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ Object : WoD5 Grid <wgr>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #172
+@@ Owner  : Grid-BC (#314)   Location: Master Room (#2)   Parent: none
+@@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
+@@ Export : 2026-11-28 from checkpoint-tranchea-final (post-Tranche A). See README.md.
+@@ ---- object header (OBJ.HEADER attr, also installed below) ----
+@@ SYSTEM: WoD5 Grid <wgr> | PURPOSE: the Chicago grid map display. rooms.list holds the 87 public rooms (91 grid rooms total; 4 staff-gated rooms are unlinked and excluded). Zone/room line helpers: f.zone, f.roomline. | SPEC: GRID-PLAN.md; PHASE2-TRANCHE1/2-FINDINGS.md | BUILT: Phase 2 2026-11-27/28 | COMMANDS: +map, +map <zone> | OWNER (Shape 1, 2026-11-28): Grid-BC #314
+@@ NOTE   : 1 attribute(s) were stored with a non-default attribute owner
+@@          (set by God #1 during build passes; the flatfile encodes this inline).
+@@          The prefix is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create WoD5 Grid <wgr>
+@set WoD5 Grid <wgr>=INHERIT SAFE
+@tel WoD5 Grid <wgr>=#2
+&OBJ.HEADER WoD5 Grid <wgr>=SYSTEM: WoD5 Grid <wgr> | PURPOSE: the Chicago grid map display. rooms.list holds the 87 public rooms (91 grid rooms total; 4 staff-gated rooms are unlinked and excluded). Zone/room line helpers: f.zone, f.roomline. | SPEC: GRID-PLAN.md; PHASE2-TRANCHE1/2-FINDINGS.md | BUILT: Phase 2 2026-11-27/28 | COMMANDS: +map, +map <zone> | OWNER (Shape 1, 2026-11-28): Grid-BC #314
+&ROOMS.LIST WoD5 Grid <wgr>=#23 #24 #35 #36 #37 #38 #39 #40 #41 #42 #43 #44 #45 #46 #47 #48 #49 #50 #51 #52 #53 #54 #55 #56 #57 #58 #59 #60 #61 #62 #63 #64 #65 #66 #67 #68 #69 #70 #71 #72 #73 #74 #75 #76 #77 #25 #173 #174 #175 #176 #177 #178 #179 #180 #181 #182 #183 #184 #185 #186 #187 #188 #189 #190 #191 #192 #193 #194 #195 #196 #197 #198 #199 #200 #201 #202 #203 #204 #205 #206 #207 #208 #209 #210 #211 #212 #213
+&CMD.MAP WoD5 Grid <wgr>=$+map:@pemit %#=CHICAGO GRID - rooms by zone (type +map <zone word> to filter):;@dolist [get(%!/rooms.list)]={@pemit %#=[u(%!/f.roomline,##)]}
+&CMD.MAPZ WoD5 Grid <wgr>=$+map *:@pemit %#=CHICAGO GRID - matching %0:;@dolist [get(%!/rooms.list)]={@switch [strmatch(lcstr(get(##/grid.zone)),*%0*)]=1,{@pemit %#=[u(%!/f.roomline,##)]}}
+&F.ZONE WoD5 Grid <wgr>=[strmatch(lcstr(get(%0/grid.zone)),*%1*)]
+&F.ROOMLINE WoD5 Grid <wgr>=[name(%0)] %[[get(%0/grid.zone)]%] exits: [iter(lexits(%0),name(##), , | )]
