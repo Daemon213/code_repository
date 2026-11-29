@@ -1,0 +1,67 @@
+%% ====================================================================
+%% SR4 WEBSITE — the companion-site bridge (DataHaven pattern)
+%% File: vael-website-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10)
+%%
+%% The bridge between the game and its public companion website. There is deliberately almost no in-game code: a dedicated bot account (on the source game: DataHaven-BC) — a REGULAR player account, unapproved, never a wizard — exists for one purpose: a small Python sync (the companion file vael-website-sync.py) logs it in on a five-minute cadence and asks it a FIXED, designed question set — +census and the published news — and nothing else. Ever. The sync also probes the game's connect banner (no login) for up/down state, reads the game's published text files for the public layer, writes an atomic export.json, and renders a status page whose indicator is Up (green) / Unknown (yellow, stale) / Down (red). The bot being unapproved excludes it from the census counts by the census's own approval-keyed derivation — no special-casing. Credentials are read by the sync from a protected password file at runtime; they are NEVER embedded in either file.
+%%
+%% Commands provided: In-game: none added. The bot uses +census (vael-census-sr4.txt) and news, both already public outputs.
+%%
+%% Requirements: vael-census-sr4.txt installed (the bot's main question). A host that can run Python 3 on a five-minute cadence (cron) and serve one static page. TinyMUX 2.12 for the game side.
+%% ====================================================================
+%% ================================================================
+%% SETUP — the in-game half is an account, not an object:
+%%
+%% 1. Create the bot as a REGULAR player (source-game name:
+%%    DataHaven-BC). Do NOT wizard it. Do NOT approve it.
+%%    Set its password through your game's protected credential
+%%    store and record it in the bot-passwords file your other
+%%    automation already uses — the sync reads the credential
+%%    from that file at runtime (label: DataHaven-BC).
+%% 2. Registry note (the Seattle pattern, on Boot Fixups):
+&REGISTRY.WEBSITEBOT SR4 Boot Fixups <sbf>=Website bot: DataHaven-BC - NON-WIZARD player account for the companion website. Public layer only: +census aggregates and published news. Used for nothing else. Credentials live in the protected bot-passwords file (label DataHaven-BC), read at runtime, never embedded. Unapproved by design; excluded from census counts by the approval-keyed derivation.
+%%    (The source game's live registry line still carries the
+%%    bot's pre-rename name; the line above is the corrected
+%%    form, as packaged.)
+%% 3. THE QUESTION SET IS THE CONTRACT: +census and news.
+%%    Adding a question is a design decision, not an ops tweak —
+%%    the standing rule is that the website never becomes a
+%%    diagnostics firehose; +diag output in particular NEVER
+%%    goes to the website.
+%%
+%% THE SYNC — vael-website-sync.py (companion file):
+%%   - probes the game banner over TCP (no login) for status;
+%%   - one bot session per cycle, asking exactly the question
+%%     set, marker-synchronised, then QUIT;
+%%   - builds the public layer from the game's published text
+%%     files (connect/news) + checkpoint metadata (names and
+%%     timestamps only; the live db is never opened);
+%%   - atomically replaces export.json, appends one line to
+%%     status-history.jsonl, renders out/index.html;
+%%   - staleness: exports older than 2x cadence render Unknown.
+%% CONFIG lives at the top of the .py: game name, public host/
+%% port, cadence, bot label, paths, display timezone.
+%% ================================================================
+
+%% ================================================================
+%% VERIFICATION
+%% 1. Run one cycle by hand:  python3 vael-website-sync.py
+%%    Expect: export.json written with status up (game running),
+%%    census numbers present, news items parsed; out/index.html
+%%    rendered with the green Up indicator.
+%% 2. Stop the game (or point the config at a dead port) and
+%%    run again: status down, page shows Down (red).
+%% 3. Leave the game up but skip cycles for >10 minutes, then
+%%    open the last rendered page: the indicator flips to
+%%    Unknown (yellow) on staleness — by design, never a stale
+%%    green.
+%% 4. In-game: connect as the bot and run +census — it works;
+%%    confirm the bot itself is NOT in the approved counts.
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun:
+%% Seattle 2072 and packaged for his code repository.
+%% ================================================================
