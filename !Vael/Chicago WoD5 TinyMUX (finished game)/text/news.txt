@@ -1,0 +1,310 @@
+& help
+------------------------------------------------------------------------------
+NEWS - Chicago by Night
+
+  The game news file. Read a topic with: news <topic>
+
+  SETTING      - the game and its Chicago
+  CHICAGO      - the city and the grid
+  COURT        - Prince Kevin Jackson and his officers
+  DOMAINS      - territory, havens and claims
+  ELYSIA       - the peace of Elysium
+  SECTS        - Camarilla, Anarchs, and what is gone
+  RACES        - what can be played here, and what cannot
+  HOUSE RULES  - the conventions staff run by
+  CHARGEN      - making a character
+  STAFF        - reaching the people who run the game
+  REPUTATION   - the city's standing and heat
+  KNOWLEDGE    - reading people: the +know system
+  CONSENT      - the gate on ghouling and the Embrace
+  ECONOMY      - the coded economy: banks, shops, rent and work
+------------------------------------------------------------------------------
+
+& SETTING
+------------------------------------------------------------------------------
+SETTING
+
+  Chicago by Night is a World of Darkness 5th Edition game.
+  Chicago is a Camarilla city: Prince Kevin Jackson holds praxis,
+  the Masquerade is law, and the Traditions are enforced - while
+  the Anarch Movement presses at the edges, the Lasombra seek
+  entry into the Tower, and the Second Inquisition watches from
+  the shadows of the mortal world. Garou hold the wild places at
+  the city's rim, Hunters answer things no one else will name,
+  and mortals live their lives one thin wall away from all of it.
+
+  Five templates are playable: Vampire, Werewolf, Hunter, Ghoul,
+  Mortal. See NEWS RACES, NEWS COURT and NEWS CHARGEN.
+------------------------------------------------------------------------------
+
+& CHICAGO
+------------------------------------------------------------------------------
+CHICAGO
+
+  The grid is Chicago at street level, organised by zone: the
+  Downtown Loop, the North Side, the South Side, the West Side,
+  the East Side with the Lakefront and the Collar suburbs, and
+  the Labyrinth beneath. +map lists the public rooms; +time gives
+  the city's hour and weather - game time is Chicago time.
+
+  Neighbourhoods are characters here. Where you hunt, whom you
+  feed on, and whose domain you cross are story, not scenery:
+  see NEWS DOMAINS.
+------------------------------------------------------------------------------
+
+& COURT
+------------------------------------------------------------------------------
+COURT
+
+  Prince Kevin Jackson (Ventrue) holds the praxis of Chicago.
+  His court works through the old offices: the Primogen Council
+  of clan voices, the Seneschal who speaks for the Prince, the
+  Sheriff who enforces, the Herald who announces, the Keeper of
+  Elysium who keeps the peace of the sanctuary, and the Scourge
+  who hunts what should not exist.
+
+  Petition the court in scenes, or file a +request and staff will
+  bring the matter to the floor. Boons - debts of favour - are
+  the court's currency; owing is easy, and the city collects.
+
+  The named faces of the court and the city - Prince Jackson,
+  Sheriff Damien, Primogen Annabelle, the Lasombra legate
+  Talley, and the rest of the cast of Chicago by Night - exist
+  as Featured Characters: roster shells that players may apply
+  to play. Type +fc/list to browse the roster and +fc/info
+  <name> for any of them; see +help +fc for how to apply.
+------------------------------------------------------------------------------
+
+& DOMAINS
+------------------------------------------------------------------------------
+DOMAINS
+
+  A domain is territory: hunting ground, haven ground, a patch of
+  the city whose Kindred answer for it. Domains are the Prince's
+  to grant, and crossing one uninvited is a statement.
+
+  Claim a haven in play with +home/claim - it files a staff job
+  with your justification. Staff approve claims in the queue; on
+  approval +home takes you there and +haven shows your claim and
+  any co-claimants. Garou territories and Hunter cells follow the
+  same rule: claim it in story, staff record it.
+------------------------------------------------------------------------------
+
+& ELYSIA
+------------------------------------------------------------------------------
+ELYSIA
+
+  Elysium is neutral ground under the Prince's peace: no
+  violence, no Disciplines worked in anger, no feeding, weapons
+  checked by courtesy and custom. It is where the court meets,
+  where enemies may speak, and where a breach is remembered by
+  everyone who matters.
+
+  Staff announce Elysium scenes and name the venue. Treat every
+  Elysium scene as if the whole court will hear of it - it will.
+------------------------------------------------------------------------------
+
+& SECTS
+------------------------------------------------------------------------------
+SECTS
+
+  THE CAMARILLA - the Ivory Tower. Chicago's ruling sect: the
+  Traditions, the Masquerade, domains by the Prince's grant.
+  The Lasombra, newly come from the Sabbat's ruin, are earning
+  their place in it here - Chicago is where that bargain is
+  being tested.
+
+  THE ANARCHS - the Movement. Free of the Tower's hierarchy,
+  holding their own ground and their own grudges, one bad night
+  from either alliance or war.
+
+  THE SABBAT is gone from Chicago - fled to its Gehenna war,
+  leaving empty havens, old debts and worse stories. What calls
+  itself Sabbat here tonight is lying, or lost.
+------------------------------------------------------------------------------
+
+& RACES
+------------------------------------------------------------------------------
+RACES
+
+  Playable on this game (strict World of Darkness 5th Edition):
+
+  VAMPIRE - the Kindred of Chicago by Night V5.
+  WEREWOLF - the Garou (W5). Mechanics flagged UNVERIFIED in
+  help until the W5 core book is on the shelf.
+  HUNTER - the driven of H5. Mechanics likewise UNVERIFIED.
+  GHOUL - a mortal bound to a domitor by the Blood (V5 p. 234).
+  MORTAL - everyone else, which is most of the city.
+
+  There are no WoD5 editions of Mage, Changeling, Wraith, Demon
+  or Mummy, so there are none here. That is a lock, not an
+  oversight: this game does not homebrew other splats into WoD5.
+------------------------------------------------------------------------------
+
+& HOUSE RULES
+------------------------------------------------------------------------------
+HOUSE RULES
+
+  The conventions staff run this game by, stated plainly:
+
+  - Advancement is approval-gated: +xp/spend files a request and
+    nothing is deducted until staff close it.
+  - Impairment (-2 dice) is applied by the roller itself in
+    +roll, +roll/nh, +roll/disc and +vs. Nobody tracks it by hand.
+  - A ghoul's Bond Strength rises only on a drink on a separate
+    night, and vitae lasts about thirty days (book: "approximately
+    a month", V5 pp. 233-234).
+  - Blood Potency feeding penalties: halving rounds down (V5
+    p. 216 chart; the book does not specify the rounding).
+  - Blush of Life costs one Rouse Check for every vampire.
+  - +recover and +remorse run once per IC day/night - a MUX has
+    no sessions, so the day is the unit.
+  - W5 and H5 mechanics are UNVERIFIED pending the core books
+    and are flagged wherever they appear.
+------------------------------------------------------------------------------
+
+& CHARGEN
+------------------------------------------------------------------------------
+CHARGEN
+
+  From the OOC Nexus, enter the CharGen wing and:
+
+  1. +cg/start <template> - vampire, mortal, werewolf, hunter,
+     or ghoul. +cg/help walks the whole build.
+  2. Set concept, traits, powers and the rest as the walk directs.
+  3. +cg/check until it passes.
+  4. Wait in the Approval Waiting Room. Staff work the queue
+     (+queue) and approve finished characters.
+
+  Read NEWS RACES before you choose, and NEWS HOUSE RULES before
+  you wonder why a number moved.
+------------------------------------------------------------------------------
+
+& STAFF
+------------------------------------------------------------------------------
+STAFF
+
+  Staff run Chicago by Night: Daemon is the game's wizard, and
+  storytellers run scenes, approvals and the jobs queue. Caine
+  (#1) and the -BC accounts are the game's machinery - system
+  accounts, not characters; do not page them with story business.
+
+  Reach staff with +request (it files a job; jobs are worked in
+  order) or +mail to Daemon for anything a job does not fit.
+  Approvals, XP spends and haven claims all move through that
+  same queue - if it is in the queue, it is not forgotten.
+------------------------------------------------------------------------------
+
+
+& REPUTATION
+------------------------------------------------------------------------------
+REPUTATION
+
+  Chicago keeps score. Every character in the city carries a
+  standing with its eleven factions - Court and Anarchs, clan
+  powers and the Chantry, the street, the police, City Hall,
+  the press and the faithful - seeded from the background you
+  bought at creation and moved afterwards only by what you do
+  and what staff judge of it.
+
+  +rep shows it: your own figures exactly, anyone else's as the
+  impressions the city trades in. Fame cuts both ways - a known
+  face draws kinder doors and hotter attention. Notoriety is
+  the city's official heat on you, and downtown's cameras are
+  part of how it is kept.
+
+  If something happens that should change what the city thinks
+  of someone, +rep/report files it for staff. Nobody moves
+  their own meters. That is the whole law.
+
+  (The reputation system is a staff convention of this game,
+  not a published mechanic.)
+------------------------------------------------------------------------------
+
+& KNOWLEDGE
+------------------------------------------------------------------------------
+KNOWLEDGE
+
+  People show more than they say. +know is the coded read
+  of another character - what your Skills let you notice,
+  in blocks: identity, standing, street, tells, body,
+  demeanour, danger. You never see dice or numbers, only
+  impressions, and a failed read tells you nothing at all:
+  the system never invents a fact about anyone.
+
+  Your public face is yours to write (+know/public), and
+  +know/preview shows your own file as others may earn
+  it. What you are can be hidden - concealment is real,
+  and staff-set - but what you have done in this city is
+  written on you for anyone skilled enough to read.
+
+  See +help +know and NEWS REPUTATION.
+------------------------------------------------------------------------------
+
+& CONSENT
+------------------------------------------------------------------------------
+CONSENT
+
+  Some changes are never forced. Making a ghoul and the
+  Embrace run through the consent gate: the initiator
+  asks (+ghoul/make, +embrace), the character asked must
+  accept with +consent/accept - declining files nothing
+  and records nothing - and only then does staff review
+  the filed job and approve the change. An unanswered
+  request expires after seven days.
+
+  The same gate covers creation: a ghoul who names a
+  player character as domitor needs that player's consent
+  before the character can be approved. Nobody becomes
+  something else on this game by accident, by pressure,
+  or by code.
+
+  See +help +consent.
+------------------------------------------------------------------------------
+
+& ECONOMY
+------------------------------------------------------------------------------
+ECONOMY
+
+  Money in Chicago
+
+  The Court pretends money is a mortal concern. This is the first
+  lie every neonate learns to stop believing.
+
+  Cash is freedom of movement: a cab that does not ask questions, a
+  motel clerk who forgets a face, a bartender at the Succubus Club
+  who remembers yours fondly. Paper money, though, is getting
+  harder to spend in a city of cameras and card readers, and so the
+  wise keep both - cash on hand for the night's business, and a bank
+  balance for the rent, the car, and the quiet machinery of a life
+  that has to look ordinary on paper.
+
+  Illinois makes its own contribution to the dance. A firearm is a
+  perfectly ordinary purchase - for a person with a FOID card, a
+  background check, and a patience for paperwork. The shops that
+  cater to the city's stranger clientele know exactly which forms
+  matter and which customers would rather pay a premium than fill
+  them in. What cannot be bought openly is, officially, not stocked
+  at all. Unofficially is another conversation, held elsewhere.
+
+  Above it all sit the powers that treat money as weather. Ballard
+  Industries does not notice a thousand dollars, or a hundred
+  thousand; it notices trends, and whole neighbourhoods have felt
+  the temperature change when Ballard's attention settled on them.
+  The Court's own fortunes are older and quieter - townhouses,
+  trusts, and retainers paid through three law firms - but no less
+  real for being discreet. A prince does not need to buy the
+  building. A prince needs the building's owner to owe him.
+
+  For everyone else there is the weekly arithmetic of Resources:
+  the job, the stipend, the allowance, the envelope. It arrives
+  whether you hunt well or badly, which is precisely the point -
+  and precisely the leash. Spend it on a Wicker Park lease or a
+  Gold Coast address, on a sedan from Archer Avenue or a motorcycle
+  that draws exactly the attention you were trying to avoid. The
+  city keeps the receipts either way.
+
+  (Mechanics: +help +bank, +help +shop, +help +rent, +help ECONOMY.
+  Dollar figures in the coded economy are STAFF CONVENTION keyed to
+  the Resources Background, V5 core p.193.)
+------------------------------------------------------------------------------

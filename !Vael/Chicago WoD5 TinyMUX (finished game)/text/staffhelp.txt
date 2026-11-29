@@ -1,0 +1,1027 @@
+& help
+------------------------------------------------------------------------------
+Index
+
+  This is the index of staff helpfiles, V1.0b(17JUL00)
+
+  +accept        +cnotes        +commands      +contents      +duty
+  +join          +motd          +register      +rjoin         +rsummon
+  +stnotes       +summon        +timestamp     +version       BACKGROUNDS
+  CONFIGURE      DEFAULTS       FUNCTIONS      PROJECT
+
+  To get help on any of the listed topics, type '+shelp <topic>'
+------------------------------------------------------------------------------
+
+& +accept
+------------------------------------------------------------------------------
++accept
+
+  SYNTAX: +accept
+
+  This command sets an acceptance attribute on the player to show that they
+  have read and accepted the terms of your game's AUP.  It sets a simple
+  timestamp on the character object and sends the player an emit that the
+  command has worked.
+
+  This command is adaptable to other applications where you may need players
+  to acknowledge that they have read and accepted rules associated with the
+  game.  Imbedding the command in the text of the material you want to be read
+  is the best way to document it for players.
+-----------------------------------------------------------------------------
+
+& backgrounds
+------------------------------------------------------------------------------
+Staff Background Commands:
+
+  +bgview <name>       - Shows the number of sections for player.
+  +bgcheck <name>/<#>  - Locks a background section when finished.
+
+  The '<#>' sign in the BG help stands for the number of the section you are
+  working on. The BG commands allows for multiple sections so that your
+  background can be broken up into reasonably sized pieces of text.
+-----------------------------------------------------------------------------
+
+& CONFIGURE
+------------------------------------------------------------------------------
+Configuring SGP:
+
+  There will be several things that you need to configure in this package in
+  order to make use of all the features therein.  One of the first will be to
+  edit the parameters that define who passes isstaff() and ostaff().  Both
+  functions are found on the Global Functions object.
+
+  isstaff() is defined specifically by flag.  ostaff() checks against the list
+  stored in &STAFF-LIST on the Global Parent Object.  Truthfully, most
+  functions in the game will use isstaff(), where ostaff() is used for code
+  where you want the regular game staff to show, such as +who.
+
+  &STAFF-LIST is a space seperated list of dbrefs.  It displays on +staff and
+  +staff/all in the same order that they are entered on the list.
+
+  See Also: CONFIGURE2
+-----------------------------------------------------------------------------
+
+& CONFIGURE2
+------------------------------------------------------------------------------
+Configuring SGP:
+
+  Headers and Footers maybe changed through the code by editting the code.
+  This code is specifically set up to use &HEADER and &FOOTER attributes on
+  the Global Parent Object.  You can edit the existing default headers and
+  simply add them in the place of the old.  The footers can be substituted by
+  editting them to match.  Examine the global parent object for a pregenerated
+  set of footers.
+
+  ANSI color is optional not used in this code, since different servers enable
+  and handle color differently.  ASCII character art used as header and footer
+  attributes on the main code will not require a major hacking effort.
+  Complex ASCII art has been incorporated into at least one game and simply
+  requires someone with the patience to hack it in.
+
+  All globals are coded to 78 spaces wide.  78 is divisable by 78, 39, 26, 13,
+  6, 3, 2, and 1.  When you design your own ASCII for this package, you can
+  use repeat() to generate certain unique elements.  There is nothing to
+  prevent ascii headers and other elements from being several lines high,
+  though it is adviseable to keep an eye to how many extra lines the code
+  generates.
+
+  See Also: CONFIGURE3
+-----------------------------------------------------------------------------
+
+& CONFIGURE3
+------------------------------------------------------------------------------
+Configuring SGP +finger:
+
+  +finger can be customized in the by changing appropriate references in the
+  softcode to headers and footers to attributes that you desire.
+
+  Adjusting the types of attributes that the code will read by default
+  requires making changes to &FINGER_LIST and &FINGER_LIST_LONG on the parent
+  object.  These two attributes control the finger attributes that the code
+  looks for, and the actual output to the display itself.  These two
+  attributes are in a specific order and are directly related to each other.
+  If you add, remove, or modify items in the list, you must make sure that the
+  order is preserved in both lists.  You have been warned.
+
+  As with all such undertakings, make sure you have a backup of anything you
+  had prior to making modifications.  You'll hate yourself if you've made
+  extensive modifications and then mess up.
+-----------------------------------------------------------------------------
+
+& +cnotes
+------------------------------------------------------------------------------
++cnotes
+
+  SYNTAX: +cnotelist <name>               - Gives you a list of all cnotes on
+                                            a character object.
+          +cnoteview <name> <notename>    - Gives you the contents of the
+                                            <notename> note on named player
+                                            or dbref for objects.
+          +cnote/<notename> <name>=<text> - Sets a cnote on a player or
+                                            object(use dbref) to the value of
+                                            the text with person and time
+                                            added. (WIZ ONLY)
+          +cnoteapp <pcname> <notename>   - Approves and timestamps a player-
+                                            set cnotes, sets the attribute
+                                            wizard so the player can't change
+                                            it.  Approved notes bear the line:
+                                            "Approved by XXX on date YYY"
+          +cnotedel <pcname> <notename>   - Deletes a given note from a
+                                            character.
+
+  Players may set notes on objects other than themselves by setting an
+  attribute &CNOTE_<notename> <object>=<text>.  Staff approved notes will
+  bear "Approved by XXX on date YYY" to show that staff has seen and approved
+  the information for IC purposes.
+-----------------------------------------------------------------------------
+
+& +commands
+------------------------------------------------------------------------------
++commands
+
+  SYNTAX: +commands <thing>
+
+  This command shows the $-commands for a given object, room, or player.  This
+  is useful for many reasons, including looking for conflicting commands.
+-----------------------------------------------------------------------------
+
+& +contents
+------------------------------------------------------------------------------
++contents
+
+  SYNTAX: +contents <thing>
+
+  This commands shows the contents of a given object, room, or player.  It
+  shows DARK objects.
+-----------------------------------------------------------------------------
+
+& DEFAULTS
+------------------------------------------------------------------------------
+Default SGP
+
+  SGP comes with a given list of commands and helpfiles.  The default
+  configuration of the code is found in the SGP Installer.  This configuration
+  accounts for base globals and doesn't include those commands that would be
+  only useful in a roleplaying environment.  To add the RP specific code,
+  quote the RPPack file in the same that you did the installer.  It will write
+  them directly to the required objects.
+
+  This code does not include a bulletin board system.  If you choose to use
+  Myrrdin's BBS system, you may simply add the text version of +help to the
+  file and add the specific topics to the listing in the index at the top of
+  this file.  Other BBS systems may or may not have helpfiles that are
+  MUX-ready.
+
+  Helpfiles for MUX are set up as .txt files and are placed in the game/text/
+  directory of your master account as 'staffhelp.txt' and 'plushelp.txt'.
+  Use mkindx and then @readcache within the MUX to bring changes into the
+  files read by the game.  These files may be used by Penn and TinyMUSH 2.2
+  games with hardcoded +help commands, though there will be additions required
+  for Tiny that are not needed for Penn.
+-----------------------------------------------------------------------------
+
+& +duty
+------------------------------------------------------------------------------
++duty
+
+  SYNTAX: +duty
+
+  This sets a staff member as being either On or Off duty.
+-----------------------------------------------------------------------------
+
+& FUNCTIONS
+------------------------------------------------------------------------------
+Softcoded Functions:
+
+  Functions: isstaff(<dbref>)
+
+    Returns 1 or 0 when player matches the flags defined as 'staff'
+
+             ostaff(<dbref>)
+
+    Softcoded function that checks to see if <dbref> against the official
+    staff list as listed on the Global Parent.
+
+             andlist(<string>,<delimiter>)
+
+    Returns a string as a comma separated list with 'and' between second to
+    last and last elements.
+
+             mmm-dd-yyyy()
+
+    Returns time() output in terms of MMM DD YYYY.
+
+------------------------------------------------------------------------------
+
+& +motd
+------------------------------------------------------------------------------
++motd
+
+  SYNTAX: +motd/list
+          +motd/set <type>=<message>
+          +motd/del <type>=<MOTD #>
+          +motd/clear <type>
+          +motd/reset
+
+  This code allows for easier manipulation of the @motd command and the use of
+  softcoded MOTD to create semi-permanent MOTD.
+
+  The first command lists the stored MOTD messages in order from oldest to
+  newest, by MOTD type.  The types listed are: general, wizard, down, and
+  full.
+
+  The second command sets an MOTD attribute to the global parent.  You select
+  the type from the above list and set the message of your choosing.
+
+  > +motd/set general=This is an MOTD.
+
+  The third command removes a selected MOTD # from a given MOTD listing.  In
+  the above example, the message number is 1 in the general list.
+
+  > +motd/del general=1
+
+  The fourth command clears all the MOTD of a given type.
+
+  > +motd/clear general
+
+  The last command resets the +motd system so that the game will read the
+  MOTDs appropriately.  This code is called as part of the @startup for the
+  object.
+------------------------------------------------------------------------------
+
+& +join
+------------------------------------------------------------------------------
++join
+
+  SYNTAX: +join <name>
+
+  Allows a staff member to join a player where they are on the game.
+  Please note that it is considered polite to page the player in advance to
+  inform them of the pending visit.
+
+  See Also: +summon
+-----------------------------------------------------------------------------
+
+& PROJECT
+------------------------------------------------------------------------------
+Project Status Tracker Help
+
+  SYNTAX:  +setproject <project name>/<coder name>/<status>
+           +viewprojects
+           +editproject <project name>/who=<coder name>
+           +editproject <project name>/status=<status>
+           +deleteproject <project name>
+           +trackerhelp -- Gets this screen.
+
+  This code assists in the management of game-related projects.  The project
+  name, and the other fields, can have spaces in them.
+-----------------------------------------------------------------------------
+
+& +register
+------------------------------------------------------------------------------
++register
+
+  SYNTAX: +register <character>=<RL name>=<email>=<alts>
+
+  The RL name must be their FULL name, first and last. Alts can be none.
+-----------------------------------------------------------------------------
+
+& +rjoin
+------------------------------------------------------------------------------
++rjoin
+
+  SYNTAX: +rjoin
+
+  Sends a staff member back to where they had been previously.  Use this
+  command when you want to go somewhere other than your home.
+
+  See Also: +join
+-----------------------------------------------------------------------------
+
+& +rsummon
+------------------------------------------------------------------------------
++rsummon
+
+  SYNTAX: +rsummon <player>
+
+  Allows a staff member to send a player back to the location they were when
+  they were originally summoned.
+
+  See Also: +summon
+-----------------------------------------------------------------------------
+
+& +staff
+------------------------------------------------------------------------------
+Notes on +staff:
+
+  SYNTAX: +staff/add <player>
+          +staff/remove <player>
+
+  These two commands modify the contents of &STAFF-LIST on the global parent
+  and affect whether or not a given person appears on the +staff and
+  +staff/all listings.  Where isstaff() checks against flags, STAFF-LIST and
+  ostaff() are explicitly set and checked by code.
+
+------------------------------------------------------------------------------
+
+& +stnotes
+------------------------------------------------------------------------------
+STNOTES
+
+  SYNTAX: +stnotes
+          +stnotes <object>
+          +setnote <object>/<note>=<text> (Wiz Only)
+          +setnote/vis <object>/<note>=<text> (Wiz Only)
+
+  The first form searches the current local and lists out any players,
+  objects, or exits that have STnotes set on them (the room is checked as
+  well). The second form displays all the STnotes set on a player or object.
+  The third form is used to set an STnote on an object or person. To clear an
+  existing note, use the third form of the command with no text. Normally the
+  judge note created is not visible to the owner of the object.
+
+  If you want to set a note that is also visible to the object owner, use the
+  /vis switch on the +setnote command.
+-----------------------------------------------------------------------------
+
+& +summon
+------------------------------------------------------------------------------
++summon
+
+  SYNTAX: +summon <player>
+
+  Allows a staff member to summon a player object to their current location.
+  Please note that it is considered polite to page the player in advance to
+  inform them of the pending summons.
+
+  See Also: +rsummon, +join
+-----------------------------------------------------------------------------
+
+& +timestamp
+------------------------------------------------------------------------------
++timestamp
+
+  SYNTAX:  +timestamp <name>/<topic>=<note>  - Sets a timestamp on a given
+                                               player for a given topic and
+                                               reason.
+           +timestamp/read <name>            - Lets staff read all timestamps
+                                               on a given player.
+           +timestamp/rem <name>/<topic>     - Removes a given timestamp
+                                               attribute from a player.
+           +timestamp/showall                - Shows all currently set
+                                               timestamps.  Can be spammy.
+-----------------------------------------------------------------------------
+
+& +version
+------------------------------------------------------------------------------
++version
+
+  SYNTAX:  +version
+           +version <dbref>
+
+  This code is in place to aid the user in the tracking of version history of
+  SGP objects.  The first form of this command returns a list of all SGP and
+  additional tracked objects, their version numbers, dbrefs, most recent
+  applied patches, and the date the last upgrade was done.  SGP installers
+  update this information automatically.
+
+  The second form of this command looks up a specific tracked object and
+  returns information on what was applied to the object when.
+
+  See Also: +version2
+------------------------------------------------------------------------------
+&
+
+& +version2
+------------------------------------------------------------------------------
++version (continued)
+
+  SYNTAX:  +version/add <dbref>
+           +version/remove <dbref>
+           +version/update <dbref>/<field>=<data>
+
+  The first form of this command adds new objects to the +version listing.
+  The second form removes an object from +version. The third form edits
+  various parts of the +version display. Fields include 'version',
+  'patchlevel' and 'history'.  The 'Last Update' field is updated by the first
+  two uses of this command.
+
+  Updating the 'history' field adds detailed information to the object's
+  UPDATE-HISTORY attribute and includes a date with every entry.
+------------------------------------------------------------------------------
+&
+
+
+& +rep
+------------------------------------------------------------------------------
++rep (staff)
+
+  SYNTAX: +rep/award <name>=<faction>/<signed n>/<reason>
+          +rep/set <name>=<meter>/<value>
+          +rep/event <names>=<key>[/<param>]
+          +rep/breach <name>=<1|2|3>[/public]
+          +rep/clear <name>=[floor/]<reason>
+          +rep/decay [<name>]
+          +rep/audit <name>[=<count>]
+          +rep/cameras
+
+  Staff are the only hands on the meters. Every move writes an
+  append-only log record on the character (epoch, actor, meter,
+  old, new, reason) - audit before you act, and cite job
+  numbers in reasons.
+
+  AWARD is the judgement call: +/-1..5 in one faction, reason
+  mandatory, usually answering a REP job. SET forces an exact
+  value (factions, fame-m, fame-k, notoriety, notoriety-floor)
+  and is the only way past the court/anarch soft cap (+3 in one
+  caps the other at +2) and the only way to record a vouch:
+  +rep/set <name>=vouch-<faction>/<voucher name>, or /clear.
+
+  EVENT applies the standard table (elysium-service,
+  court-audience, boon-honoured, boon-default, sect-service,
+  bloc-favour, mortal-favour, mortal-offence, betrayal,
+  public-violence, breach-1/2/3, media-event, si-contact,
+  areaheat) to one or more space-separated names. Capped events
+  refuse a second application inside an IC week. BREACH is the
+  Masquerade ladder: severity x2 Notoriety (+ mortal Fame if
+  /public), Court -1 at severity 2+. It never touches Stains -
+  that judgement stays yours. CLEAR zeroes a record with a
+  reason on the log; the floor/ form lowers the floor first.
+  DECAY materialises cooled Notoriety and zone heat. Close REP
+  jobs with +job/approve or +job/deny and a real closing
+  comment - the comment is the record.
+
+  CAMERAS: downtown cameras run as a coded sweep, not a room
+  hook: every 300 seconds the system walks the camera rooms
+  and records a sighting for any character at Watched (3) or
+  worse standing in one. +rep/cameras shows the sweep state
+  and re-arms it - run it after every server restart, or the
+  cameras stay dark. Sightings are staff-side records; the
+  player sees only their own band (+notoriety).
+
+  See Also: +rep, +jobs
+------------------------------------------------------------------------------
+& +know
+------------------------------------------------------------------------------
++know (staff)
+
+  SYNTAX: +know/set <name>
+          +know/set <name>=<key>/<value>
+          +know/audit <name>
+          +know/clear <name> [<viewer>]
+
+  +know/set with no key displays the target's knowledge state.
+  Keys: conceal (0-3), flags (space list), feature, wounds,
+  armed, concealed (free text), lying (0/1), performing (0/1),
+  public (text), plot.<block> (text; blocks are identity,
+  standing, street, tells, body, demeanour, danger).
+
+  CONCEALMENT bends every read against the target: 1 turns
+  fixed Difficulties into opposed rolls, 2 also cuts margins
+  and splits performed impressions onto their own roll, 3
+  raises every Difficulty and demands a critical for the
+  deepest tier. It is staff-set only, always.
+
+  FLAGS vocabulary: masked.<tell> (kindred, gangrel, lasombra,
+  salubri, hecata, tzimisce, nosferatu, hunger, garou, form,
+  rage, ghoul), insider (lifts the mortal tells cap), exam-ok
+  (opens +know/exam on this target), treated (recent care,
+  body tier 3), eye-open (Salubri third eye visible),
+  open-kindred (thin-blood body line without a tells read).
+
+  Every set writes a STAFFSET record to the target's audit
+  log with old and new values. +know/audit shows every read
+  attempt on a character - viewer, block, tier and margin
+  BAND only; dice and pools are never stored anywhere.
+  +know/clear wipes knowledge cooldowns on a target, for one
+  viewer or for everyone; the clear is itself audit-logged.
+
+  See Also: +know, +rep
+------------------------------------------------------------------------------
+
+& impairment
+------------------------------------------------------------------------------
+Impairment (staff)
+
+  The Impaired -2 is WIRED into +roll and +vs. When a character
+  is Impaired, the roller applies the -2 to their pools
+  automatically. It is not a staff-adjudicated modifier - do
+  not add it by hand, and do not tell players to subtract it
+  themselves.
+
+  Frenzy exception (V5 p.219): a character in frenzy ignores
+  the Health impairment branch. Garou in frenzy also ignore
+  the Willpower impairment branch.
+
+  Ruling: Billy, 2026-11-28 (BUILD-BRIEF R-2). This supersedes
+  the earlier staff-adjudicated plan. If a roll looks wrong,
+  file a job rather than adjusting pools manually.
+
+  See Also: +roll, +vs
+------------------------------------------------------------------------------
+
+& +fc
+------------------------------------------------------------------------------
++fc (staff)
+
+  SYNTAX: +fc/claim <shell>=<player>
+          +fc/release <shell>
+          +fc/register <player>
+
+  ADJUDICATION: FC applications arrive as APPS jobs via
+  +request ('FC Application: <name>'). Review them like
+  character applications. On approval, run
+  +fc/claim <shell>=<player>: it refuses if the shell is
+  already claimed or the player cannot be found. A claim
+  marks the roster record and the shell (fc.state,
+  fc.claimant, date), generates a NEW shell password,
+  sets it on the shell, and pemits it to YOU ONLY. Record
+  it in the staff password holding file (see wizhelp
+  +fc) and hand it to the player privately - never by
+  channel, never in a job entry, never in +mail where
+  others might see it. The player then logs in as the
+  shell and builds the sheet through normal approval.
+
+  +fc/release <shell> returns a dropped FC to the
+  roster: claimant cleared, state unclaimed, and a fresh
+  staff-held password generated and pemitted to you -
+  update the holding file. Wipe or keep the built sheet
+  per the circumstances and note it on the job.
+
+  +fc/register <player> registers an existing player
+  object as an FC shell (used when building backlog
+  shells: @pcreate the shell, set identity, then
+  register). Claims and releases are logged as entries
+  on the FC roster job (Job 59, THEME) - add yours when
+  you run one.
+
+  See Also: +fc (+help), +job, +request
+------------------------------------------------------------------------------
+
+& +set
+------------------------------------------------------------------------------
++set (staff)
+
+  SYNTAX: +set <name>/<field>=<text>
+
+  Sets a biography field on any character - the staff route
+  for the fields players set themselves with +bio during
+  chargen (concept, clan, predator, ageband, sire, skillspec,
+  ambition, desire, cell, pack, ghoulpower). The field is
+  validated against the set.fields list on the Data
+  Dictionary; an unknown field is refused, not stored. Writes
+  go through the Writer like every other stat write, so a
+  +set lands exactly as a chargen set would. Use it for
+  corrections and post-approval identity changes, and note
+  the reason on the character's job - +set itself keeps no
+  log.
+
+  See Also: +bio (+help), +sheet
+------------------------------------------------------------------------------
+
+& +npc
+------------------------------------------------------------------------------
++npc (staff)
+
+  SYNTAX: +npc/create <name>
+          +npc/list
+          +npc/emit <name>=<text>
+          +npc/pose <name>=<text>
+
+  NPCs are player objects with bio.status=npc, registered on
+  the Staff object. CREATE makes the object with a generated
+  password shown to you ONCE - record it where staff keep
+  such things, or log the NPC in and change it. EMIT and POSE
+  force the NPC to speak or pose in its room; both refuse a
+  name that is not a registered NPC. Avoid ';' in emit/pose
+  text - it is read as a command separator by the forced
+  input. An NPC is a puppet, not a channel member: if one is
+  ever found subscribed to a channel, that is a defect -
+  remove it and note it on the job.
+
+  See Also: +npc (+help), +bring
+------------------------------------------------------------------------------
+
+& +bring
+------------------------------------------------------------------------------
++bring / +goto (staff)
+
+  SYNTAX: +bring <name>
+          +goto <name or room>
+
+  +bring summons a player to your room; +goto takes you to a
+  player or room. Both are staff movement tools for scenes,
+  approvals and rescues - they are logged to the Staff
+  channel by design (one of the game's few designed channel
+  outputs), so use them as staff business, not as travel.
+  A player who should not be moved mid-scene should be asked
+  first unless the situation is an emergency.
+
+  See Also: +bring (+help), +summon, +rsummon
+------------------------------------------------------------------------------
+
+& +theme
+------------------------------------------------------------------------------
++theme (staff)
+
+  SYNTAX: +theme/list
+
+  Lists every +help and NEWS topic on the game, read from
+  the topic lists stored on the Staff object (theme.help /
+  theme.news). It is the help-coverage gate: after any pass
+  that adds help or news topics, refresh those two lists
+  from the text files and check +theme/list against them -
+  a topic that exists in a file but not in the list is a
+  coverage hole, and a topic in the list that does not
+  render is a defect.
+
+  See Also: +theme (+help)
+------------------------------------------------------------------------------
+
+& +scene/moderate
+------------------------------------------------------------------------------
++scene/moderate (staff)
+
+  SYNTAX: +scene/moderate <id>=lock|unlock|end
+
+  Staff control over a running scene. LOCK keeps poses
+  flowing in the room but stops them joining the scene log
+  and takes no new posers - use it when a scene goes
+  somewhere the log should not follow. UNLOCK restores
+  logging. END closes the scene outright, as +scene/close
+  does for its starter. Moderation is a staff judgement:
+  note the reason on the scene's job or the starter's
+  request when you use it.
+
+  See Also: +scene (+help), +scene/moderate (+help)
+------------------------------------------------------------------------------
+
+& +consent
+------------------------------------------------------------------------------
++consent (staff)
+
+  SYNTAX: +consent
+          +consent/approve <id>[=<note>]
+          +consent/deny <id>=<reason>
+
+  The consent gate's staff side. Bare +consent lists every
+  open record: who asked, who consented, what transformation
+  waits. A record only exists after the target has ACCEPTED
+  (+consent/accept) - declining files nothing, and an
+  unanswered request expires void after 7 days. Consent
+  auto-files an Anomaly job in the consenter's name.
+
+  APPROVE executes the transformation through the Writer
+  and closes the job with a decision comment in your name
+  quoting your note - the note is the record, so write a
+  real one. DENY closes the job the same way with your
+  reason and changes nothing on either character. Check the
+  job and both sheets before you approve: an Embrace sets
+  clan from the sire, Blood Potency 1, Hunger 5 on rising,
+  and 2 Stains on the sire; a ghouling sets template,
+  domitor, the granted Discipline dot and power, Bond 1.
+
+  Chargen: a ghoul naming a player-character domitor needs
+  that player's consent before +cg/check passes - if a
+  chargen ghoul is stuck at check, look for the open record.
+
+  See Also: +consent (+help), +ghoul/make, +embrace
+------------------------------------------------------------------------------
+
+& +doors
+------------------------------------------------------------------------------
++doors (staff) - grid door locks <gdl>
+
+  SYNTAX: &door.<name> #409=1     (open - the default)
+          &door.<name> #409=0     (closed)
+
+  Eight grid thresholds are staff-settable doors, held as
+  door.* attributes on Grid Door Locks <gdl> #409 and read
+  by evaluation locks on the gated exits: staircase
+  (Guarded Staircase), storage (Hidden Storage Room),
+  haven (Emergency Haven), vip (VIP Lounge, exit #114),
+  chantry (the Chantry entry), velvet (Blue Velvet),
+  penthouse (Gengis's Penthouse), forge (Forge Estate).
+  A closed door refuses passage with the exit's written
+  fail text; it is a fiction lock, not a secrecy tool -
+  the rooms still exist on no map. There is no player
+  command and no +help topic by design: doors are staff
+  machinery. The full list also lives on the object itself
+  as DOOR.HELP.
+
+  See Also: +rep (the Chantry and VIP doors compose with
+  reputation standing locks - a closed door and a failed
+  standing check are different refusals)
+------------------------------------------------------------------------------
+
+& +queue
+------------------------------------------------------------------------------
++queue (staff)
+
+  SYNTAX: +queue
+
+  The character-approval queue: finished chargen characters
+  waiting in the Approval Waiting Room. Work it in order.
+  An approval runs the chargen approve path, which also
+  seeds the character's reputation from their chargen
+  backgrounds - an approval is never just a flag flip, so
+  if the sheet is wrong, send it back rather than approving
+  and fixing. A ghoul stuck at +cg/check over a
+  player-character domitor is a consent matter, not a queue
+  fault (see +shelp +consent).
+
+  See Also: +cg (+help), +consent
+------------------------------------------------------------------------------
+
+& +xp
+------------------------------------------------------------------------------
++xp (staff)
+
+  SYNTAX: +xp/award <name>=<n>[/<reason>]
+
+  Players see their own pool and file spends with
+  +xp/spend; nothing is deducted until staff close the
+  spend's job. AWARD is the staff grant - beats and awards
+  land here, with the reason kept. Never award to settle a
+  spend out of band: close the job with +job/approve or
+  +job/deny and a real closing comment, so the XP record
+  and the job record agree.
+
+  See Also: +xp (+help), +jobs
+------------------------------------------------------------------------------
+
+& +cg
+------------------------------------------------------------------------------
++cg (staff) - chargen adjudication
+
+  Staff work chargen through the queue (+queue) and the
+  jobs it files. The checks are coded: +cg/check is the
+  same gate for players and staff, and a PASS is required
+  before approval - never approve around a failing check.
+  Template specifics staff judge by hand: predator type and
+  clan choices against the book, touchstones and
+  convictions for playability, and the ghoul domitor rule -
+  a player-character domitor must have consented through
+  the gate before check passes (+shelp +consent). W5 and
+  H5 chargen data is UNVERIFIED pending the core books;
+  approve Garou and Hunter sheets with that flag in mind.
+
+  Players file finished builds with +cg/submit (player): it
+  runs the +cg/check gate itself, and a failing build is not
+  filed. +cg/queue (staff) lists the submitted queue - name,
+  dbref, template and submission time. +cg/approve clears
+  the character's filing when it approves them.
+
+  See Also: +cg (+help), +queue, +consent
+------------------------------------------------------------------------------
+
+& +bank
+------------------------------------------------------------------------------
++bank (staff)
+
+  Staff money commands live on +econ (see +shelp +econ). Player
+  balances: +bank shows cash/bank; a character's full movement
+  history is in their +bank/history and your audit view (+econ/audit).
+  Every staff movement requires a reason and is logged with it.
+  Diagnostics are pull-based (R-19): +econ/diag on the Economy object
+  shows the last accrual stamp, payday run, grant and seize.
+------------------------------------------------------------------------------
+
+& +econ
+------------------------------------------------------------------------------
++econ (staff)
+
+  SYNTAX: +econ/grant <player>/<cash|bank>=<amount> <reason>
+          +econ/seize <player>=<amount> <reason>
+          +econ/audit [<name>]        - lifetime totals / one character
+          +econ/payday [<name>]       - run an accrual check now
+          +econ/diag                  - pull diagnostics (R-19)
+
+  Grants and seizures always take a reason, are written to the
+  character's history, and seizures file a job and never take a
+  balance below zero. +econ/audit reconciles lifetime in/out against
+  history - use it for balance disputes. The accrual engine itself
+  is login-triggered and idempotent; see +wizhelp +econ for recovery.
+------------------------------------------------------------------------------
+
+& +inv
+------------------------------------------------------------------------------
++inv (staff)
+
+  SYNTAX: +inv <name>                 - view an inventory
+          +frisk <player>             - carried items only
+          +gear/clear <player>        - wipe test/demo gear (staff)
+          +gear/condition <player>/<item>=<good|damaged|broken>
+
+  +gear/clear and +gear/condition are the staff maintenance pair for
+  the gear system: clear removes a character's item records (the
+  records only - balances and vehicles are untouched), condition sets
+  an item's state for story or repair scenes.
+------------------------------------------------------------------------------
+
+& +shop
+------------------------------------------------------------------------------
++shop (staff)
+
+  SYNTAX: +shop/restock               - dealer stock back to 3/model
+          +shop/price <#room>=<mult>  - set a shop multiplier (0.5-2.0)
+          +shop/diag                  - pull diagnostics (R-19)
+
+  Multipliers are validated to 0.5-2.0: the floor keeps buy/sell
+  loops impossible. Restricted purchases without buyer.cleared file
+  their own jobs at x1.5 - clear a character by setting their
+  buyer.cleared attribute after the background check, and the permit
+  flag (attr: permit) for FOID items. Diagnostics: +shop/diag shows
+  last restock and last clinic visit.
+------------------------------------------------------------------------------
+
+& +vehicles
+------------------------------------------------------------------------------
++vehicles (staff)
+
+  SYNTAX: +vehicles <name>            - a character's vehicles
+          +vehicles/all               - every vehicle (abandonment watch)
+          +vehicle/condition <veh>=<good|damaged|wrecked>
+          +vehicle/diag               - pull diagnostics (R-19)
+
+  Vehicles are real THING objects owned by their buyers. A vehicle
+  whose owner has been gone 30+ days is a staff tow - move or release
+  it by hand; the code never deletes one except at dealer sell-back.
+  +vehicle/diag shows the last vehicle created and the world count.
+------------------------------------------------------------------------------
+
+& +rent
+------------------------------------------------------------------------------
++rent (staff)
+
+  SYNTAX: +rent/admin                 - housing census
+          +rent/admin/release <#unit> - close a lease (eviction path)
+          +rent/admin/setrent <#unit>=<amount>
+          +rent/diag                  - pull diagnostics (R-19)
+
+  Release is the ONLY eviction path: it relocates the unit's ground
+  cache to the lobby, archives the renter's description on the
+  Housing object, clears the lease and re-lists the unit. Nothing is
+  deleted. The archive holds the unit's lamplight (artificial-light)
+  description, and release resets the unit to the stock variant set
+  for its bed size (vstock on the Housing object). A tenant's
+  +rent/desc writes only the ordinarily-seen description fields -
+  lamplight, daylight, night, carried light and dark. Applications that cannot auto-sign arrive as jobs with a
+  48-hour hold on the unit. Lease truth lives on the character
+  (lease.*); room apt.* attrs are the mirror. See +wizhelp +rent for
+  lease-engine repair.
+------------------------------------------------------------------------------
+
+& +clinic
+------------------------------------------------------------------------------
++clinic (staff)
+
+  SYNTAX: +clinic/treat <patient>     - treat a patient at the clinic
+
+  Staff may treat any patient at the Medical District clinic,
+  including patients who could not pay the full conversion (the
+  treat math is the same: $75/pt Superficial, $400/pt Aggravated
+  conversion, max 2 points, one visit per patient per IC day - the
+  clinic.day stamp on the patient is the record). Kindred patients
+  are refused for non-staff callers only; a staff treat is your call
+  to make as a story matter.
+------------------------------------------------------------------------------
+
+& +locker
+------------------------------------------------------------------------------
++locker (staff)
+
+  Lockers live at Union Station (service.locker rooms). Fees ride
+  the weekly accrual engine: $25/week after the first free week,
+  tracked on the character as locker.since / locker.paid / locker.count.
+  A character's stored items are inv records with loc=locker - use
+  +inv <name> to see them; +frisk deliberately does not.
+------------------------------------------------------------------------------
+& +census
+------------------------------------------------------------------------------
++census (STAFF)
+
+  SYNTAX: +census                     - player view (aggregates)
+          +census/staff               - staff detail
+          +census/diag                - R-19 diagnostics (staff)
+
+  +census/staff adds the working detail: how many player objects
+  were scanned, the approval breakdown (approved / other coded
+  status / no status), pending approvals, counts for every
+  candidate status (building, chargen, pending, submitted,
+  unapproved, denied), tribe and creed splits, and the face-claim
+  roster line (shells held on <wfc>, claimed vs unclaimed - roster
+  only, never part of the approved-PC counts).
+
+  +census/diag shows the census object's own diagnostic state:
+  last run (who/when), last error, and the sizes of the two indexes
+  it reads (the live player search and the REP players.list
+  registry). Counts are derived live at run time from bio.* data;
+  the object stores no tallies. If the two indexes ever disagree
+  about an approved character, the union is scanned and the
+  hand-tally check in CENSUS-FINDINGS.md is the verification
+  procedure.
+
+  Staff gate: u(#19/f.staff). Object: WoD5 Census <wcen> #481.
+
+  See Also: +census (+help), wizhelp +CENSUS
+------------------------------------------------------------------------------
+
+
+& +hunt
+------------------------------------------------------------------------------
++hunt - STAFF
+
+  Adjudicating hunts: complications arrive as Anomaly REP jobs filed
+  by the loop with room, zone, IC date, complication text and the
+  hunter's exposure word. The loop NEVER writes rep.*, notoriety or
+  heat.* - judge from the job and move meters with +rep/breach,
+  +rep/event or areaheat, or close as unsubstantiated. Clean hunts
+  file nothing; +hunt/log and +dt/audit carry the full record.
+  Exposure words: clean / noticed / messy / blown (the score is
+  internal machinery - never quote a number to a player). Chasse:
+  rooms with domain.of/domain.chasse set by staff; the character's
+  bio.coterie must match. dt.huntmod (+dt/set) raises Difficulty for
+  particularly inhuman hunters (book p.307). Blood Leech refusals are
+  by design - the scene is the system.
+------------------------------------------------------------------------------
+
+& +work
+------------------------------------------------------------------------------
++work - STAFF
+
+  The catalogue is data on <wdt> (job.<key>): pool(s), Difficulty,
+  pay, cash/bank, template, skill minimums, flags, mishap line. Tune
+  by editing data, not code. Story job-key unlocks: +dt/unlock
+  <name>/<key> (logged). Street mishaps (street-hustle, street-muscle)
+  file DT jobs - decide there whether the street noticed; work
+  mishaps never auto-apply REP effects. Counters: dt.da.<day>,
+  dt.shifts.<week>, dt.workdollars.<week> - repair abuse with +dt/set
+  (reason mandatory, logged) or +dt/resetweek. Audit trail: +work/log,
+  +dt/audit, +bank/history (WORK lines, counterparty downtime).
+------------------------------------------------------------------------------
+
+& +project
+------------------------------------------------------------------------------
++project - STAFF
+
+  Completion paperwork lands in the DT bucket: herd-build at Herd 0,
+  retainer prospects, haven substrate without Haven dots. Projects
+  never grant dots - close the paperwork through the normal XP path
+  when the fiction and the XP support it, and say so in the closing
+  comment. Favour tokens convert only here: a REP/DT job citing the
+  token, adjudicated, then decrement with +dt/set favour-<scope>
+  citing the job number as the reason (logged both ways). P9 workshop
+  refusals (firearms, restricted/illegal, armour above LEATHERS) are
+  enforced at start AND claim. Retainer records must never name a PC
+  (pmatch-validated). Upkeep lapses flag dt.upkeep.due - fiction and
+  jobs, never seizures.
+------------------------------------------------------------------------------
+
+& +dt
+------------------------------------------------------------------------------
++dt - STAFF downtime surface
+
+  +dt/diag              - pull-based diagnostics on <wdt> (R-19)
+  +dt/audit <name>      - a character's loop log + counters/stamps
+  +dt/set <name>/<field>=<value>:<reason>  - corrective sets; fields:
+    huntmod, da, shifts, wdollars, projd, step, cover, insight,
+    herdweek, huntlast, favour-<scope>, or any dt.* attr. REASON IS
+    MANDATORY and logged as a staff record in the character's dt.log.
+  +dt/unlock <name>/<job key>  - grant a story work key (logged)
+  +dt/resetweek <name>  - clear weekly counters (logged)
+  +dt/payday [<name>]   - accrual backstop (see wizhelp +DT)
+------------------------------------------------------------------------------
+& PLACES
+------------------------------------------------------------------------------
+PLACES (staff)
+
+  The places in a venue live on ONE thing in the room, named
+  "<venue room name> - Places", parented to WoD5 Places <wpl> #963
+  (Code-BC). Places are defined by PLACE_* attributes on the thing; who
+  is where is runtime state on the thing (PLACE_PEOPLE_<KEY> and
+  PLACE_<dbref>) - nothing is ever written to player objects.
+
+  Per venue:
+    - Exactly one place thing per room. A second one makes every
+      p-command answer twice: remove the stray.
+    - The thing is set DARK and LISTENER (pinstall sets LISTENER) and
+      is never carried; it belongs to its room. DISPLAY on the thing is
+      the room's dbref; CLEARERS is "#3 #312" (Daemon and Code-BC).
+    - PLACE_FLAGS_<KEY> holding DARK makes that place list as
+      * Occupied * with no names, and plook into it is refused.
+      LOCKED is set and cleared by plock/punlock in play; a locked
+      place refuses entry AND exit.
+
+  Recovery:
+    - pclear (CLEARERS only) resets every place in the room: occupant
+      lists emptied, current-place markers cleared, and the room is
+      told the places were reset. Use it when place state tangles - a
+      stuck occupant, or a lock nobody present can open.
+    - If departure/disconnect cleanup ever leaves a name behind in a
+      PLACE_PEOPLE list, pclear is the fix; there is deliberately no
+      per-player surgical command.
+
+  See also: +help PLACES (player), wizhelp PLACES (install/recovery).
+------------------------------------------------------------------------------
+

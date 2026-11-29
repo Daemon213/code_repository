@@ -1,0 +1,2535 @@
+& help
+------------------------------------------------------------------------------
+Index
+
+  Index of helpfiles, V1.0 (1 AUG 00)
+
+  +beginner      +cnotes        +finger        +finger-setup  +glance
+  +ic            +info          +info-setup    +knock         +3who*
+  +lwho          +shout         +staff         +staff/all     +timestamp
+  +timestop      +uptime        +view          +view-setup    +warn
+  +where         +who           @register      BACKGROUNDS    CREDITS
+  mutter         OOC            PLACES         places-config  places-options
+  plook
+
+  To get help on any of the listed topics, type '+help <topic>'
+-----------------------------------------------------------------------------
+
+& backgrounds
+------------------------------------------------------------------------------
+Commands for Setting your Background:
+
+  SYNTAX:  +bg <#>                 - Read a background section.
+           +bglist                 - List out sections that have been created
+           +bgadd <#>=<text>       - Add to a background section.
+           +bgrem <#>=<text>       - Removes text from a background section.
+           +bgrep <#>=<old>/<new>  - Replaces text in a background section.
+           +bgclear <#>            - Clears a background section.
+           +bglock <#>             - Locks a background section when finished.
+
+  The '<#>' sign in the BG help stands for the number of the section you are
+  working on. The BG commands allows for multiple sections so that your
+  background can be broken up into reasonably sized pieces of text.
+-----------------------------------------------------------------------------
+
+& +beginner
+------------------------------------------------------------------------------
++beginner
+
+  MUSH is new to some of you and probably a little daunting. To ease your
+  feelings of panic, we offer a very basic list of commands that will get you
+  looking around and using the various features of the game.
+
+    "<message>                You say <message>.
+    Say <message>             See above.
+    ooc <message>             Makes an OOC statement or pose.
+    page <person>=<message>   Pages <person> with <message>.
+    look                      Shows you the room you are standing in.
+    look <object or person>   Shows the desc for that object or person.
+    pose <message>            You pose <message> EX: pose grins.->John Doe
+                              grins.
+    :<message>                See 'pose" above
+    WHO                       Shows a list of who is connected to the MUSH.
+    +staff                    Shows connected Staff.
+    +staff/all                Shows the staff roster.
+
+  NOTE: MUSH commands may be case sensitive. You can always page a staffer
+  for help.
+
+  '+beginner' also recalls this file
+-----------------------------------------------------------------------------
+
+& +cnotes
+------------------------------------------------------------------------------
++cnotes
+
+  SYNTAX: +cnotelist             - Gives you a list of all cnotes on your
+                                   character object.
+          +cnoteview <notename>  - Shows you the contents of the named cnote.
+          +cnote <notename>=text - Sets &cnote<notename> on the player to the
+                                   value of the text with person and time
+                                   added.
+
+  To set notes on rooms, exits, and other objects that you own, set an
+  attribute: &CNOTE_<notename> <object>=<text>
+
+  Please note that some cnotes require staff approval before they can go into
+  effect ICly.  Consult a member of staff for assistance.
+-----------------------------------------------------------------------------
+
+& CREDITS
+------------------------------------------------------------------------------
+Credits
+
+  SGP is a broad, cross platform coding effort with numerous contributors.
+  Current contributors of code and assistance in testing, writing helpfiles,
+  and pithy comments are as follows:
+
+    Audumla@Everywhere   --A little bit of everything, +staff and +staff/all,
+                           +beginner, +version, and installer files.
+    BEM@Granite          --Much of the base code including +who, joining
+                           and summon commands, debugging.
+    Miateila@Granite     --+finger and LOTS of pithy commentary
+    Hilikiradi@Sandbox   --Debugging, Penn platform tests, +cnotes,
+                           +lwho, PLACES upgrades, and installer files.
+    Brazil@Everywhere    --MUX 2.0 issues
+    Talek, Javelin, Raevnos, David,
+    Vexon@M*U*S*H        --Penn Issues
+    Ashen-Shugar         --RhostMUSH Issues, +motd
+    Lilith@Sandbox       --Debugging, @register
+    Hunger@Pacifica      --Debugging, Aesthetics
+    Jeff@TSC             --+version, @crontab
+------------------------------------------------------------------------------
+
+& +finger
+------------------------------------------------------------------------------
++finger
+
+  SYNTAX: +finger <name>
+
+
+  This command shows you various bits of information about and will also
+  accept "me" as an argument.  +finger is generally a command that notes OOC
+  information and should not be considered IC unless game policy
+  specifically says otherwise.
+
+  See Also '+finger-setup' for configuration options.
+-----------------------------------------------------------------------------
+
+& +finger-setup
+------------------------------------------------------------------------------
+Finger Setup
+
+  Attributes read by this command:
+
+  E-MAIL:              Your email address (optional)
+  POSITION:            Your Position
+  SHORT-DESC:          A short description of yourself
+  FULLNAME:            Your character's full name.
+  AGE:                 Your real age
+  FAME:                What you are known for.
+  APP_AGE:             Your apparent age
+  PLAN:                Any plans your character may have
+  RP-PREFS:            Any RP Prefs that you may have as a person
+  ALTS:                Alternate characters you may be known as
+  THEMESONG:           Your Theme Song
+  QUOTE:               A typical quote from your character
+  OFF-HOURS:           When you are usually online.
+  TEMPERMENT:          Should explain itself, really.
+  VACATION:            The dates you expect to be gone.
+  URL:                 Your homepage, if any.
+  &FINGER-<whatever>:  Let's you add other fields.
+
+  AFINGER:     Similar to @adesc, gets triggered when someone +fingers
+               you.%%0 is the name of the person who +fingered you,
+               %%1 is their dbref.
+-----------------------------------------------------------------------------
+
+& +glance
+------------------------------------------------------------------------------
++glance
+
+  SYNTAX: +glance
+
+  Displays displays the &SHORT-DESC attributes of objects and connected
+  players in your present location.  Idle times of players are shown.
+  &SHORT-DESC information is truncated to 50 characters.
+-----------------------------------------------------------------------------
+
+& +ic
+------------------------------------------------------------------------------
++ic
+
+  SYNTAX: +ic
+
+  Lets a player go to a set beginning IC location.
+-----------------------------------------------------------------------------
+
+& +info
+------------------------------------------------------------------------------
++info
+
+  SYNTAX: +info           Show you the info that you have set on yourself.
+          +info <player>  Shows you info set on other characters.
+
+  +info allows you to set information on yourself that would be useful to
+  other players without them having them page you for it. This is an
+  /excellent/ way to tell other players about pertinent merits, flaws, or
+  other things that /would/ affect the way that they might interact with you,
+  yet would not be appropriate to place in your @desc.
+
+  Players should make a brief mention like "+info set" at the end of their
+  @desc, so that others may know to look.
+
+  See Also: +info-setup
+-----------------------------------------------------------------------------
+
+& +info-setup
+------------------------------------------------------------------------------
++info setup
+
+  To set info on yourself, set it as an attribute &INFO-<category>.  General
+  info can be seen by anyone. More specific info is set in the same way,
+  except you use who should be able to see it instead of 'general'. Possible
+  things to use are: race, factions, clans, tribes, and traditions.:
+
+  &info-general me=A wandering bum, usually seen in the dirtier parts of
+the streets.
+  &info-camarilla me=This is the Gangrel Primogen, and as such, is a very
+noted member of the Camarilla...
+  &info-garou me=This character has a Pure Breed 4.
+-----------------------------------------------------------------------------
+
+& +knock
+------------------------------------------------------------------------------
++knock
+
+  SYNTAX: +knock <exit name or alias>
+
+  This command will allow you to 'knock' on any door in the MUSH. The players
+  on the other side of the door will get an emit telling them that someone is
+  knocking on the door.
+
+  NOTE: Using this command on the street grid on exits like South <S> is very
+  silly and people will think that you are dumb if you do.
+-----------------------------------------------------------------------------
+
+& mp
+------------------------------------------------------------------------------
+mp - multipaging:
+
+  SYNTAX:  mp <names>=<message> - Allows multipaging to a list of players
+           mp <message>         - Allows multipaging to the last group of
+                                  players multipaged.
+-----------------------------------------------------------------------------
+
+& mutter
+------------------------------------------------------------------------------
+mutter
+
+  SYNTAX: mutter <target>=<string>
+          mutter/tt <target>=<string>
+          mutter/place <place number>=<string>
+
+  The first form of this command behaves identically to "whisper", except
+  that the other players in the room will see that you have said something.
+  A regular message, or part of a pose enclosed in "quotes", will have some
+  of its words or groups of words replaced by "..." If you enclose a phrase
+  with <angle brackets>, it will not be replaced. Poses without "quotes"
+  will simply show that you have muttered something. <target> can be any
+  player in the same room as you.
+
+  The second form of this command behaves like the first, except that instead
+  of the entire room hearing the mutter, only people at a place will do so.
+  If you are at a place, those at your place will hear the mutter;if you are
+  not, and the target is, those at that place will hear the mutter. If
+  neither of you are at a place, an error message will be generated.
+
+  The final version of this command allows everyone at a place to hear the
+  message in full, while the rest of the room hears the mutter.
+
+  This code was written by Deirdre@AmberMUSH.
+
+  See Also: 'mutter2'
+-----------------------------------------------------------------------------
+
+& mutter2
+------------------------------------------------------------------------------
+mutter examples:
+
+     mutter Finndo=Can you loan me thirty Pence? I'm broke!
+     Meg mutters to Finndo, "Can... loan... thirty... broke!"
+
+     mutter Bleys=:frowns. "What a <cheapskate> he is!" She shrugs.
+     Meg frowns. She mutters to Bleys, "What... cheapskate..." She shrugs.
+
+     mutter/place 1=:chuckles. "Thank you very much."
+     Meg chuckles. She mutters to the long, mahogany bar, "Thank you..."
+
+     mutter/tt Deirdre=Where did you hide those Trumps?
+     At the bar, Meg mutters to Deirdre, "Where... Trumps?"
+-----------------------------------------------------------------------------
+
+& OOC
+------------------------------------------------------------------------------
+Out of Character speech:
+
+  SYNTAX:  ooc <message>
+           ' <message>
+
+  Allows a player to speak or pose OOCly or out of character.
+
+-----------------------------------------------------------------------------
+
+& PLACES
+------------------------------------------------------------------------------
+PLACES
+
+  Some rooms hold named spots inside them - a dance floor, a bar, a booth,
+  the benches by the doors. PLACES lets you take one of those spots: you
+  stay in the room, but your place-talk reaches the people at your place,
+  and the room sees you come and go. A room's description lists its places
+  at the end; type PLACES in the room to see them and who is at each.
+
+  SYNTAX:  places / +places       List the places in this room, and who is
+                                   at each. A DARK place shows only
+                                   * Occupied *, never names.
+           penter <place>         Go to <place>. Aliased: +penter <place>.
+           pjoin <player>         Join <player> at their place.
+           pleave / +pleave       Leave your place, back into the room.
+           plook                  Look at your own place.
+           plook <place>          Look over at <place>.
+           ptalk <message>        Talk at your place. Aliased: pt.
+           pt :<pose>             Pose at your place.
+           pt ;<pose>             Possessive pose at your place.
+           plock [<place>]        Lock your place (or <place>) so nobody
+                                   else can enter until it is unlocked. A
+                                   locked place holds its occupants, too:
+                                   pleave will not work until it is
+                                   unlocked or staff clear the room.
+           punlock [<place>]      Unlock a place you locked.
+           place help             The places system's own quick help.
+
+  Leaving the room, or disconnecting, takes you out of your place
+  automatically. If a place ever gets tangled, staff can reset the room's
+  places - ask on the Staff channel.
+
+  Places code by Adrian (from the code repository, P/PLACECOD.TXT),
+  adopted and adapted for this game. The places-config / places-options
+  topics describe a different, unused table system; the p-commands above
+  are the live one.
+------------------------------------------------------------------------------
+
+& places-config
+------------------------------------------------------------------------------
+PLACES configuration:
+
+  SYNTAX: Configure <num> places
+          Unconfigure places
+
+  Notes: A null fixed message means vacancies can be moved freely to and from
+  the place.  This does not make sense for things like couches and rugs.  Set
+  it to something like "That makes no sense." if you are using such a place.
+
+  (O)Join and (O)depart messages take like this: %%N. All Join and Depart
+  messages are appended with the place name.
+
+  Functions:  WHICHPLACE(<loc num>,<dbnum>) gives the number of a place where
+              <dbnum> is.
+              ATPLACE(<loc num>,<place num>) gives you a list of things at a
+              place.
+              PLACEINFO(<loc num>,<place num>,<option>) gives the value of
+              <option> at place.
+-----------------------------------------------------------------------------
+
+& places-options
+------------------------------------------------------------------------------
+PLACES configuration:
+
+  SYNTAX: Update <Place #>/<Option>=<Configuration Text>
+
+  Option Description    <Option>        Default Configuration Text
+  ------------------    --------        --------------------------
+  Place Name            NAME            Table x
+  Maximum # of places   MAXPLACES       Random
+  Current # of places   CURPLACES       Random (1 >= # >= MAXPLACES)
+  Fixed fail message    FIXED           <NULL>
+  Full fail message     FULL            That table has no more room.
+  Join message          JOIN            You sit down at <place>.
+  Ojoin message         OJOIN           sits down at <place>.
+  Depart message        DEPART          You stand and leave <place>.
+  Odepart message       ODEPART         stands and leaves <place>.
+  Say prefix            PREFIX          At your table
+  Description           DESCRIBE        A table with 4 legs and some chairs
+-----------------------------------------------------------------------------
+
+& plook
+------------------------------------------------------------------------------
+plook
+
+  SYNTAX: plook
+          plook <target>
+
+  The first form gives you a list of places, in a three column format.
+
+  The second form takes the number of the place as an argument, and gives the
+  name and description of the virtual place. Descriptions are in the final
+  field of the PLACE# attribute on the room, after the | in the list of
+  information.
+-----------------------------------------------------------------------------
+
+& @register
+------------------------------------------------------------------------------
+
+  SYNTAX: @register <RL Name>=<email>=<alts>
+
+  All players must be registered and read and accept the conditions found in
+  'news AUP' before they are allowed out of the Registration room.
+  Unregistered character objects become subject to nuking at any time.
+-----------------------------------------------------------------------------
+
+& +selfboot
+------------------------------------------------------------------------------
++selfboot
+
+  SYNTAX: +selfboot
+
+  This command allows you to boot 'ghost' connections that are usually caused
+  by dropped connections to your ISP.
+-----------------------------------------------------------------------------
+
+& +shout
+------------------------------------------------------------------------------
++shout
+
+  SYNTAX: +shout <message>
+
+  This command will allow you to shout a message so that is is heard in
+  adjacent rooms. Codewise, it propogates a given message through all non-
+  audible exits leading from the room of the enactor.
+
+  NOTE: People in adjacent rooms will not know who is shouting, but will be
+  told that 'A man', 'A woman', or 'Someone" is shouting.
+
+  Overuse of this command can be very annoying to others.
+
+  If you want to 'sound proof' an exit, to prevent a shout from being heard
+  through a particular exit, add &NO_SHOUT <exit name>=1.
+-----------------------------------------------------------------------------
+
+& +staff
+------------------------------------------------------------------------------
++staff
+
+  SYNTAX: +staff
+
+  This command shows all connected staff who are not set DARK, along with
+  their alias, staff position, duty status, and how long they have been idle.
+-----------------------------------------------------------------------------
+
+& +staff/all
+------------------------------------------------------------------------------
++staff/all
+
+  SYNTAX: +staff/all
+
+  This command shows all staff along with their alias, staff position, and if
+  they are connected or not.  For offline or DARK staff, it displays when they
+  were last connected.
+-----------------------------------------------------------------------------
+
+& +timestamp
+------------------------------------------------------------------------------
++timestamp
+
+  SYNTAX: +timestamp
+
+  Allows a player to read their current timestamps.
+-----------------------------------------------------------------------------
+
+& +timestop
+------------------------------------------------------------------------------
++timestop
+
+  SYNTAX:  +timestop
+           +resume
+
+
+  +timestop create a timestop object and drops it in the room where the
+  timestop was requested.  Staff is notified.  The object itself will appear
+  in the location as:  TIMESTOP: <player> <timestamp> <location>
+
+  +resume removes _all_ timestops from the room in which it is used.
+-----------------------------------------------------------------------------
+
+& +uptime
+------------------------------------------------------------------------------
++uptime
+
+  SYNTAX: +uptime
+
+  This command displays basic runtime statistics for the game.
+-----------------------------------------------------------------------------
+
+& +view
+------------------------------------------------------------------------------
+  SYNTAX:  +view                  List all objects in the room with views set.
+           +view here             Lists all viewable items in the room.
+           +view <object>         Lists all views on a particular object.
+           +view <object>/<view>  Reads a view.
+
+  Setting viewable objects using this code allows for greater detail to be
+  coded into a room without requiring huge, spammy descriptions. +view may
+  also be set on characters.
+
+  Be sure to add "+view items" to your @descs so people know to look at them.
+
+  See Also: '+help +view-setup'
+-----------------------------------------------------------------------------
+
+& +view-setup
+------------------------------------------------------------------------------
+Setting views:
+
+  Set an attribute on the object thus:
+
+               &view-<name of view> <object>=<text>
+
+  An example:  &view-painting here=You see a painting hanging on the walls,
+  that seems to be done in an Impressionist tone...
+
+        To erase a view, simply leave the <text> area blank.
+
+  You may also set messages to be displayed to other players when a view is
+  looked at. This is just like setting a view, but the attribute is called
+  &oview.
+
+  An example.  &oview-painting here=takes a look at the painting hanging on
+  the wall.
+
+  Mary and Fred are in a room and Mary does a "+view here/painting"
+  Fred would see 'Mary takes a look at the painting hanging on the wall.'
+-----------------------------------------------------------------------------
+
+& +warn
+------------------------------------------------------------------------------
++warn
+
+  SYNTAX:   +warn <player>
+
+  Issues an anonymous OOC warning of impending danger to the named player.
+
+  This is only a generic warning -- players are encouraged to page or @pemit
+  more specific messages, but this will suffice in a pinch. Do not use this
+  command flippantly. Give players ample time to make up their minds. This is
+  to be used BEFORE a timestop occurs. The command DOES display a message to
+  staff when used.
+-----------------------------------------------------------------------------
+
+& +3who
+------------------------------------------------------------------------------
++3who
+
+  SYNTAX: +3who
+
+  Displays +who in a 3 column format.
+-----------------------------------------------------------------------------
+
+& +lwho
+------------------------------------------------------------------------------
++lwho
+
+  SYNTAX: +lwho
+
+  This commands information as that displayed by +who, but only shows the
+  players in the same room.
+-----------------------------------------------------------------------------
+
+& +who
+------------------------------------------------------------------------------
++who
+
+  SYNTAX: +who
+          +who <string>
+
+  This command displays Player, Gender, Alias, Idletime, Location, dbref of
+  location if findable and set JUMP_OK, and if the player is also staff.
+
+  The second version of this command accepts an argument and allow you to see
+  only connected players who match the argument given, such as looking for all
+  players whose names start with an 'm'.
+
+  The staff version of this code shows DARK staff, location, and dbref of
+  locations.
+------------------------------------------------------------------------------
+
+& +where
+------------------------------------------------------------------------------
++where
+
+  SYNTAX: +where
+
+  Shows the location of all findable players on the mush.  It sorts the list
+  by location and does not show DARK, UNFINDABLE, or those in UNFINDABLE
+  locations.
+-----------------------------------------------------------------------------
+
+& jobs
+------------------------------------------------------------------------------
++jobs (staff)
+
+  The game uses Anomaly Jobs v6.5, ported intact from Billy's original
+  Chicago by Night. Staff job commands (+jobs, +job/*, buckets, jgroups)
+  are documented in the jobs help file: type '+jhelp' for the index, or
+  '+jhelp jobs' / '+jhelp job' for a specific topic.
+
+  Players: see '+help myjobs' and '+help request'.
+-----------------------------------------------------------------------------
+
+& job
+------------------------------------------------------------------------------
++job (staff)
+
+  Staff job management commands (+job/add, +job/assign, +job/claim,
+  +job/checkout, +job/checkin, +job/set, +job/trans, +job/complete,
+  +job/approve, +job/deny, and more) are documented topic-by-topic in the
+  jobs help file: type '+jhelp job' for the index, or '+jhelp job/<switch>'
+  (e.g. '+jhelp job/complete') for one command.
+
+  Completed, approved and denied jobs are posted automatically to the
+  Job Tracker bulletin board (see '+help bboard').
+-----------------------------------------------------------------------------
+
+& myjobs
+------------------------------------------------------------------------------
++myjobs / +myjob
+
+  SYNTAX:  +myjobs                 - List your jobs.
+           +myjobs/catchup         - Mark all your jobs read.
+           +myjob <#>               - Read one of your jobs, entries and all.
+           +myjob/add <#>=<text>   - Add an entry to one of your jobs.
+
+  Full documentation: '+jhelp player' and '+jhelp myjobs'.
+-----------------------------------------------------------------------------
+
+& request
+------------------------------------------------------------------------------
++request <title>=<text>
+
+  Opens a job in the REQ bucket for staff. You will be notified as staff
+  work it; follow it with '+myjobs' and add information with
+  '+myjob/add <#>=<text>'. Related: '+pitch <title>=<text>' for ideas,
+  '+bug <text>' and '+typo <text>' for quick reports.
+
+  Full documentation: '+jhelp request'.
+-----------------------------------------------------------------------------
+
+& bboard
+------------------------------------------------------------------------------
++bboard (Myrddin's BBS)
+
+  SYNTAX:  +bbread                 - List boards and unread posts.
+           +bbread <board>         - List posts on a board.
+           +bbread <board>/<#>     - Read a post.
+           +bbpost <board>/<subject>=<text>  - Post (boards you may write).
+
+  The Job Tracker board carries the automatic completion/approval/denial
+  posts for finished jobs (staff-read). Full documentation ships with the
+  BBS: '+bbversion' for the version; board seed posts never expire.
+-----------------------------------------------------------------------------
+
+& +idle
+------------------------------------------------------------------------------
++idle
+
+  SYNTAX: +idle <name>
+
+  Shows how long a connected player has been idle and how long they have
+  been connected. If the player has set an away message with +afk, it is
+  shown too.
+
+  See Also: +afk, +who, +watch
+-----------------------------------------------------------------------------
+
+& +afk
+------------------------------------------------------------------------------
++afk
+
+  SYNTAX: +afk <message>     - set your away message
+          +afk               - show your current away message
+          +afk/off           - clear it
+
+  Marks you as away-from-keyboard. The message is stored on your character
+  (bio.afk) and shown to anyone who checks you with +idle.
+
+  See Also: +idle, +who
+-----------------------------------------------------------------------------
+
+& +watch
+------------------------------------------------------------------------------
++watch
+
+  SYNTAX: +watch <name>          - watch for a player
+          +watch/list            - list who you are watching for
+          +watch/clear <name>    - stop watching for someone
+
+  When a player you are watching for connects, you are told:
+  "<Name> has connected." Your watch list is stored on your character
+  (watch.list) and survives relogs.
+
+  See Also: +idle, +who
+-----------------------------------------------------------------------------
+
+& +xp
+------------------------------------------------------------------------------
++xp
+
+  SYNTAX: +xp                              - your balance, spent total, log
+          +xp/spend <trait>=<new level>  - file an advancement request
+          +xp/award <name>=<n> [reason]  - staff: award or deduct XP
+
+  XP is spent by REQUEST, not instantly: +xp/spend validates the trait and
+  price (V5 core p.137: Attribute new level x5, Skill x3, clan Discipline
+  x5, other Discipline x7, Caitiff Discipline x6, Advantage 3/dot,
+  Blood Potency x10, new Specialty 3) and files it for staff. You may only
+  buy the next level, your balance must cover the cost, and you may have
+  one pending spend at a time. Trait forms: an Attribute, Skill or
+  Discipline name; bloodpotency; adv/<advantage name>; specialty/<skill>.
+
+  On approval staff set the trait, then close the spend with a negative
+  +xp/award of the same amount, which deducts the balance, updates your
+  lifetime spent total, and clears the pending request. Staff see pending
+  spends in +queue. W5/H5 XP costs are not yet verified against their core
+  books, so Garou/Hunter-specific traits (Gifts, Renown, Edges) are priced
+  by staff by hand, not through +xp/spend.
+
+  See Also: +queue, +sheet
+-----------------------------------------------------------------------------
+
+& +reroll
+------------------------------------------------------------------------------
++reroll
+
+  SYNTAX: +reroll
+
+  Spends Willpower to re-roll up to three failed dice from your most
+  recent +roll, +roll/nh or +roll/desp (V5 core pp.122, 158). Only regular
+  dice are ever re-rolled - never Hunger, Rage or Desperation dice, and
+  never a chance die. The lowest failed regular dice are chosen. Costs 1
+  Superficial Willpower damage, and each roll may be re-rolled once.
+
+  See Also: +roll, +sheet
+-----------------------------------------------------------------------------
+
+& +vs
+------------------------------------------------------------------------------
++vs
+
+  SYNTAX: +vs <your pool> vs <name>:<their pool>
+  EXAMPLE: +vs wits+awareness vs VampProof:dexterity+stealth
+
+  Rolls both pools and compares successes; the result is shown to you
+  (ties hold the status quo). Hunger dice apply for vampires on both
+  sides, and messy criticals are flagged.
+
+  See Also: +roll
+-----------------------------------------------------------------------------
+
+& +scene
+------------------------------------------------------------------------------
++scene
+
+  SYNTAX: +scene/start <title>   - open a scene in this room (approved)
+          +scene/log on|off      - toggle pose logging (starter or staff)
+          +scene/list            - list open scenes
+          +scene/close [<id>]    - close a scene (starter or staff)
+          +pose <text>           - pose; the pose joins the scene log
+          +emit <text>           - emit raw text; also logged
+
+  One scene may be open per room. While a scene's log is on, everything
+  posed with +pose or +emit in that room is recorded. +scene/close shows
+  the full log to the closer, sends a copy to the starter, and files the
+  log on the Scene object for staff review. +pose honours the usual pose
+  shortcuts: leading ':' poses without a space, ';' poses possessive.
+
+  See Also: +pose
+-----------------------------------------------------------------------------
+
+& +pose
+------------------------------------------------------------------------------
++pose
+
+  SYNTAX: +pose <text>
+          +emit <text>
+
+  Poses to the room (like the built-in pose command, but scene-aware):
+  if a scene is open in this room with logging on, the pose is added to
+  the scene log. +emit sends text exactly as typed, with no name prefix,
+  and is logged the same way.
+
+  See Also: +scene
+-----------------------------------------------------------------------------
+
+& +queue
+------------------------------------------------------------------------------
++queue  (staff)
+
+  SYNTAX: +queue
+
+  The staff approval queue: every character still in chargen (unapproved -
+  verify completion with +cg/check before +cg/approve) and every pending
+  +xp/spend request awaiting review.
+
+  See Also: +xp, +cg
+-----------------------------------------------------------------------------
+
+& +time
+------------------------------------------------------------------------------
++time
+
+  SYNTAX: +time
+
+  Shows the in-character date, the current night phase in Chicago (Dawn,
+  Day, Dusk, Evening, Midnight, Late - by Chicago hour) and the day's
+  weather. Game date is the real date; weather comes from a fixed daily
+  table and is flavour only, with no mechanics attached.
+
+  See Also: +where, +map
+-----------------------------------------------------------------------------
+
+& +home
+------------------------------------------------------------------------------
++home
+
+  SYNTAX: +home                              - go to your haven
+          +haven                             - show your haven and co-claimants
+          +home/claim <room>=<justification> - claim a haven (staff approve)
+          +home/claim here=<justification>   - claim the room you are in
+
+  +home takes you to the room recorded as your haven/territory once staff
+  have set it. A rented apartment (+rent) counts: renting sets your
+  home to the unit. To claim one, stand in the room (or give its dbref) and
+  file +home/claim: it opens a staff job (watch it with +myjobs) and
+  records your claim. On approval staff set your haven; your Haven
+  Background dots themselves are ordinary Advantages from chargen or XP.
+
+  See Also: +haven, myjobs
+-----------------------------------------------------------------------------
+
+& +haven
+------------------------------------------------------------------------------
+  Downtime: haven-secure and haven-fitout projects build mundane substrate in your haven room (havenwork.*) - substrate is not the Merit; the dots are still the XP step. See +help +PROJECT.
++haven
+
+  SYNTAX: +haven
+
+  Shows your recorded haven/territory: the room, its zone, and any other
+  characters who share it (coterie, pack or cell mates with the same
+  haven). See '+help +home' for claiming one.
+-----------------------------------------------------------------------------
+
+& +mail
+------------------------------------------------------------------------------
++mail
+
+  The game mail system is the built-in @mail:
+
+    @mail                 - list your mail
+    @mail <#>             - read a message
+    @mail <player>=<subject>/<text>  - send mail
+    @mail/delete <#>      - delete a message
+    @mail/stats           - mailbox statistics
+
+  Game convention: in-character letters are sent as @mail with the
+  subject prefixed "IC:" so players can tell letters from OOC mail.
+  Job system notices also arrive by @mail from "Job Tracker".
+
+  See Also: myjobs
+-----------------------------------------------------------------------------
+
+& channels
+------------------------------------------------------------------------------
+channels
+
+  The game channels (comsys) are:
+
+    Public   (alias suggestion: pub)   - general OOC chat, everyone
+    Newbie   (alias: new)              - new-player help, everyone
+    Guests   (alias: gue)              - guest chat, everyone
+    CharGen  (alias: cg)               - chargen help and discussion
+    Staff    (alias: staff)            - staff only (wizard-flagged)
+    Wizard   (alias: wiz)              - wizards only
+
+  Join with:  addcom <alias>=<Channel Name>   (names are case-sensitive)
+  Speak with: <alias> <message>
+  Leave with: delcom <alias>
+  List with:  @clist        Who is on: @cwho <channel>
+  Set a channel title with: comtitle <alias>=<title>
+
+  Staff and Wizard are gated: only wizard-flagged staff accounts can
+  join them. See 'help addcom' and 'help comsys' for the full comsys
+  documentation.
+
+  See Also: +bb
+-----------------------------------------------------------------------------
+
+& +bb
+------------------------------------------------------------------------------
++bb (bulletin boards)
+
+  SYNTAX: +bbread                  - list boards and unread posts
+          +bbread <board>          - list posts on a board
+          +bbread <board>/<#>      - read a post
+          +bbpost <board>/<subject>=<text>  - post to a board
+          +bbremove <board>/<#>    - remove a post (poster or staff)
+
+  Boards:
+    Announcements - staff posts only; game news and policy
+    Rumours       - in-character city rumours and gossip
+    Events        - scene and event scheduling
+    OOC           - out-of-character community board
+    Job Tracker   - staff board: automatic posts when jobs are
+                    completed, approved or denied (see '+help jobs')
+
+  Board posts never expire on this game.
+
+  See Also: jobs, channels
+-----------------------------------------------------------------------------
+& +rouse
+------------------------------------------------------------------------------
++rouse, +rouse/disc, +hunger
+
+  SYNTAX: +rouse [<reason>]
+          +rouse/disc <power level>
+          +hunger            (display your Hunger)
+          +hunger <n>        (staff only: set Hunger)
+
+  A Rouse Check (V5 core p. 211): roll one die; 6+ and Hunger is unchanged,
+  otherwise Hunger rises by 1. Failing never makes the effect fail. At
+  Hunger 5 you cannot intentionally Rouse the Blood at all; a forced Rouse
+  means a hunger frenzy test at Difficulty 4, and a failed rising Rouse
+  means torpor instead (pp. 211, 219).
+
+  +rouse/disc is the Rouse for activating a Discipline power. If the
+  power's level is at or under your Blood Potency re-roll threshold
+  (p. 216), you roll two dice and keep the highest. One Discipline power
+  may be activated per turn (p. 219) - scene honour.
+
+  See Also: +surge, +blush, +mend, +feed, +frenzy
+-----------------------------------------------------------------------------
+
+& +surge
+------------------------------------------------------------------------------
++surge
+
+  SYNTAX: +surge <attribute>
+
+  Blood Surge (V5 core p. 218): make a Rouse Check and add dice to one
+  Attribute's pools for a single roll - +1 die at Blood Potency 1-2, +2 at
+  3-4, +3 at 5-6, +4 at 7-8, +5 at 9-10. Blood Potency 0 cannot surge.
+  The bonus applies to your next +roll, +roll/nh or +roll/disc that uses
+  the named Attribute, and is then spent. Surge never applies to
+  Willpower or Humanity rolls.
+
+  See Also: +rouse, +roll
+-----------------------------------------------------------------------------
+
+& +blush
+------------------------------------------------------------------------------
++blush
+
+  SYNTAX: +blush
+
+  Blush of Life (V5 core p. 218): make a Rouse Check to appear alive for
+  the scene - heartbeat, warm skin, breath, and working touchscreens.
+  At Humanity 9 or higher you hardly need it except cosmetically.
+
+  See Also: +rouse
+-----------------------------------------------------------------------------
+
+& +mend
+------------------------------------------------------------------------------
++mend, +mend/agg
+
+  SYNTAX: +mend
+          +mend/agg
+
+  Vampiric mending (V5 core p. 218). +mend makes one Rouse Check to remove
+  Superficial Health damage per the Blood Potency chart (p. 216): 1 point
+  at BP 0-1, 2 at BP 2-3, 3 at BP 4-7, 4 at BP 8-9, 5 at BP 10.
+  One mend per turn.
+
+  +mend/agg is the nightfall rite: three Rouse Checks to remove ONE point
+  of Aggravated Health damage, at most one point per night. If a failure
+  would push Hunger above 5, you fall into torpor instead of mending.
+
+  See Also: +rouse, +hurt, +heal, +torpor
+-----------------------------------------------------------------------------
+
+& +feed
+------------------------------------------------------------------------------
+  Downtime: +hunt hunts by predator type and feeds through these same rules - see +help +HUNT.
++feed, +feed/log
+
+  SYNTAX: +feed <source> [<resonance>]
+          +feed harmful=<1-4> [<resonance>]
+          +feed/log
+
+  Slake Hunger by feeding (V5 core p. 212). Sources and base slake:
+  animals-small 1, animal-medium 1, animal-large 2, bag 1, sip 1,
+  drink 2, harmful 1-4 (as declared; the victim takes the damage),
+  drain 5 (the victim dies - the only way to reach Hunger 0).
+  Blood Potency feeding penalties apply automatically (p. 216): animal
+  and bagged blood slakes half at BP 2 and nothing at BP 3+; humans slake
+  1/2/3 less at high BP; at BP 5/7/9 you must drain and kill to go below
+  Hunger 2/2/3. Without draining, Hunger never drops below 1.
+  A resonance word may be recorded as flavour (+feed drink melancholy);
+  it has no mechanical effect. +feed/log shows your last feeding.
+
+  See Also: +hunger, +rouse
+-----------------------------------------------------------------------------
+
+& +frenzy
+------------------------------------------------------------------------------
++frenzy, +frenzy/end, +ride
+
+  SYNTAX: +frenzy <hunger|fury|terror>/<provocation key>
+          +frenzy <hunger|fury|terror>=<difficulty>
+          +frenzy <name>=<type>/<key>          (staff: force a test)
+          +frenzy/end [<name>]
+          +ride <hunger|fury|terror>
+
+  Resisting frenzy (V5 core pp. 219-220): roll Willpower plus one-third
+  of Humanity (rounded down) against the provocation's Difficulty. A win
+  resists but costs a turn suppressing the impulse; a critical win costs
+  nothing. Provocation keys - hunger: sight, taste, rousefail. fury:
+  friendkilled, provoked, insulted, humiliated, loverhurt, loverkilled.
+  terror: bonfire, burned, burningbuilding, sunlightobscured, sunlight.
+
+  In frenzy: only physical Disciplines work, +3 dice resist mental
+  Disciplines, 1 Willpower buys a turn of control. Hunger frenzy ends at
+  Hunger 1 or below; fury and terror frenzies end by staff call or scene
+  close. +ride is Ride the Wave: succumb voluntarily, keeping control of
+  your choices (p. 219).
+
+  See Also: +compulsion, +roll
+-----------------------------------------------------------------------------
+
+& +compulsion
+------------------------------------------------------------------------------
++compulsion, +compulsion/roll
+
+  SYNTAX: +compulsion [<name>]
+          +compulsion/roll
+
+  Compulsions (V5 core p. 208) ride a vampire after a bestial failure or
+  messy business: the clan Compulsion and the general list (Hunger,
+  Dominance, Harm, Paranoia, Obsession) are shown. Staff assign them by
+  story; +compulsion/roll rolls the book's own random table (1-3 Hunger,
+  4-5 Dominance, 6-7 Harm, 8-9 Paranoia, 0 Clan Compulsion) for staff
+  convenience. Playing into a Compulsion can restore Willpower (staff).
+
+  See Also: +frenzy, +roll
+-----------------------------------------------------------------------------
+
+& +stain
+------------------------------------------------------------------------------
++stain
+
+  SYNTAX: +stain <name>=<n> [<reason>]
+          +stain me=<n> [<reason>]             (self-report)
+
+  Record Stains against a vampire's Humanity (V5 core pp. 239-240):
+  Tenet violations (1-3+ by severity, staff-judged), Blood Bonding a
+  mortal +1, Embracing +2, a Touchstone damaged +1/+2, destroyed +2/+3.
+  Stains fill the Humanity track's empty boxes from the right; any Stain
+  beyond them is Degeneration: 1 Aggravated Willpower damage each, and
+  the vampire is Impaired (-2 dice) until Remorse is resolved. Every use
+  is logged and staff are notified.
+
+  See Also: +remorse, +sheet
+-----------------------------------------------------------------------------
+
+& +remorse
+------------------------------------------------------------------------------
++remorse
+
+  SYNTAX: +remorse [<name>]
+
+  The Remorse test (V5 core p. 240), run at the end of a session - here,
+  once per IC night. Roll dice equal to the unmarked, unfilled boxes on
+  the Humanity track (10 - Humanity - Stains, minimum 1). One or more
+  successes: Humanity holds and all Stains clear. No successes: lose 1
+  Humanity and all Stains clear.
+
+  See Also: +stain
+-----------------------------------------------------------------------------
+
+& +wake
+------------------------------------------------------------------------------
++wake, +wake/day, +sleep
+
+  SYNTAX: +wake
+          +wake/day <3|4|5>
+          +sleep
+
+  Every night on rising, a vampire makes one Rouse Check (V5 core
+  p. 219); +wake makes it. If it fails at Hunger 5, the vampire sinks
+  into torpor instead of rising. Rising with Stains outstanding earns a
+  reminder to resolve Remorse.
+
+  +wake/day is the day-waking Humanity roll: Difficulty 3 for a fire or
+  life-threat, 4 for an urgent message or decision, 5+ for an
+  inconvenience. Success wakes you for one scene (a critical win, as
+  long as needed); while daywaking, your maximum dice pool equals your
+  Humanity. A further scene needs another Humanity roll at Difficulty 3.
+
+  +sleep surrenders to daysleep (and clears daywaking and the Blush).
+
+  See Also: +torpor, +rouse, +remorse
+-----------------------------------------------------------------------------
+
+& +torpor
+------------------------------------------------------------------------------
++torpor, +sleep/torpor
+
+  SYNTAX: +torpor [<name>]
+          +sleep/torpor
+          +torpor/set <name>                   (staff)
+          +torpor/clear <name>                 (staff)
+
+  Torpor (V5 core pp. 219, 223, 241): the long sleep, entered by a
+  failed rising Rouse at Hunger 5, a Health track filled with Aggravated
+  damage, or voluntarily. Its length is set by Humanity: 9 three days,
+  8 one week, 7 two weeks, 6 one month, 5 one year, 4 one decade, 3 five
+  decades, 2 one century, 1 five centuries. (The printed H5 row is
+  mislabelled "Humanity 7" in the book itself; verified visually.)
+  Vampires rise from torpor at Hunger 5. Feeding a torpid vampire
+  higher-Potency vitae can cut the sleep short - a staff story event,
+  worked with +torpor/clear. A staked vampire sleeps past expiry until
+  the stake is removed (staff).
+
+  See Also: +wake, +mend
+-----------------------------------------------------------------------------
+
+& +disc
+------------------------------------------------------------------------------
++disc, +roll/disc
+
+  SYNTAX: +disc [<name>]
+          +roll/disc <attr+skill+discipline>[/<difficulty>]
+
+  +disc lists a character's Disciplines and dots (staff may view
+  others). Discipline powers are resolved with +roll using the power's
+  printed pool; +roll/disc is the Discipline form of the roll: vampires
+  add their Blood Potency Discipline power bonus (p. 216) and still roll
+  Hunger dice; activation Rouses are made separately with +rouse/disc.
+  Ghouls roll without Hunger dice, but using a power of level 2 or
+  higher costs 1 Aggravated Health damage instead of a Rouse Check
+  (p. 234); the declared level is the Discipline's dots in the pool.
+
+  See Also: +roll, +rouse
+-----------------------------------------------------------------------------
+
+& +roll
+------------------------------------------------------------------------------
++roll
+
+  SYNTAX: +roll <attr+skill[+specialty]>[/<difficulty>]
+          +roll/nh <expr>[/<difficulty>]       (no Hunger dice)
+          +roll/disc <pool>[/<difficulty>]     (Discipline roll: +disc)
+          +vs <expr> vs <name>:<expr>
+          +reroll
+
+  The WoD5 dice engine (V5 core pp. 118-122): pools of d10, 6+ succeeds,
+  pairs of 10s are criticals. Vampires roll Hunger dice equal to their
+  Hunger (first dice of the pool): a critical including a Hunger 10 is a
+  MESSY CRITICAL, and a failed roll showing a Hunger 1 is a BESTIAL
+  FAILURE - a Compulsion or consequence may follow, and staff are
+  notified. Blood Surge dice (+surge) join the next matching roll;
+  daywaking caps pools at Humanity. Impairment is automatic: a
+  full Health or Willpower track applies the -2 dice itself in
+  +roll, +roll/nh, +roll/disc and +vs - never subtract it by
+  hand (see +hurt). +reroll spends Willpower to re-roll
+  up to three failed regular dice - never Hunger, Rage or Desperation
+  dice.
+
+  See Also: +sheet, +surge, +frenzy, +compulsion
+-----------------------------------------------------------------------------
+& +recover
+------------------------------------------------------------------------------
++recover
+
+  SYNTAX: +recover
+
+  Session-start recovery (V5 core p. 127). Once per IC day (staff
+  convention - a persistent world has no sessions): clears Superficial
+  Health damage up to your Stamina, and Superficial Willpower damage up
+  to the higher of Composure or Resolve. Vampires use +recover for the
+  Willpower half only; their Health mends with +mend instead. If you
+  were treated (+treat), a landed conversion is applied first:
+  Aggravated Health damage becomes Superficial, then recovery clears.
+
+  See Also: +treat, +hurt, +heal, +mend, +willpower
+-----------------------------------------------------------------------------
+
+& +treat
+------------------------------------------------------------------------------
++treat
+
+  SYNTAX: +treat <patient>
+
+  Treating Aggravated wounds (V5 core p. 127): an Intelligence +
+  Medicine roll against a Difficulty equal to the patient's total
+  Aggravated Health damage (treating yourself adds +1 Difficulty). On a
+  success, up to half the treater's Medicine (rounded up) in Aggravated
+  damage converts to Superficial - at the patient's next +recover for
+  mortals and vampires, and the same night for ghouls, who heal twice
+  as fast (p. 234). Untreated Aggravated damage otherwise takes weeks
+  of hospital care equal to the damage taken.
+
+  See Also: +recover, +hurt, +dying
+-----------------------------------------------------------------------------
+
+& +dying
+------------------------------------------------------------------------------
++dying
+
+  SYNTAX: +dying
+          +dying <name>          (staff)
+          +dying/clear <name>    (staff)
+
+  A mortal or ghoul whose Health track fills entirely with Aggravated
+  damage is dying (V5 core p. 127): +hurt marks the state automatically
+  and alerts staff - death itself is always staff-confirmed, never
+  automatic. Bare +dying lists who in your room is dying. Staff set and
+  clear the mark by hand as scenes resolve.
+
+  See Also: +treat, +recover, +hurt
+-----------------------------------------------------------------------------
+
+& +willpower
+------------------------------------------------------------------------------
++willpower
+
+  SYNTAX: +willpower
+
+  Shows your Willpower track and the legal Willpower spends on this
+  game: +reroll (re-roll failed dice on a test), frenzy resistance
+  (Kindred), and defiance of the blood bond (+defy, ghouls). This is a
+  display only - every spend happens inside the command that uses it,
+  so Willpower can never be spent twice by accident. Recover
+  Superficial Willpower damage with +recover (p. 127).
+
+  See Also: +recover, +reroll, +defy
+-----------------------------------------------------------------------------
+
+& +drink
+------------------------------------------------------------------------------
++drink
+
+  SYNTAX: +drink <domitor>
+          +drink <domitor>/staff
+
+  A ghoul drinks vitae from their domitor (V5 core p. 234): the
+  domitor must be a vampire in the same room with you. The drink
+  refreshes the roughly month-long window of ghoul benefits, and Bond
+  Strength rises by 1 (maximum 6) only when the drink falls on a
+  separate night from the last one - the book's three-separate-nights
+  formation rule, generalised (pp. 233-234). The /staff form records a
+  staff-approved feeding from another vampire, waiving the room and
+  domitor requirements.
+
+  See Also: +ghoul, +bond, +defy
+-----------------------------------------------------------------------------
+
+& +ghoul
+------------------------------------------------------------------------------
++ghoul
+
+  SYNTAX: +ghoul
+
+  Your ghoul status block: domitor and their clan, Bond Strength, days
+  since your last drink of vitae, and whether the vitae is active or
+  expired. At more than 30 days without vitae (the book says
+  "approximately a month", p. 234 - 30 days is a staff convention) the
+  benefits lapse: aging resumes and your ghoul Discipline dot goes
+  dormant. The dot is never deleted; drinking again restores it.
+
+  See Also: +drink, +bond, +defy, +sheet
+-----------------------------------------------------------------------------
+
+& +consent
+------------------------------------------------------------------------------
++consent  (the consent gate)
+
+  SYNTAX: +consent              - requests awaiting you, your open
+                                  requests, and (staff) all records
+          +consent/accept [<id>]   - accept a request made of you
+          +consent/decline [<id>]  - decline it
+          +consent/cancel [<id>]   - withdraw your own open request
+          +consent/approve <id>[=<note>]  - (staff) approve and
+                                  EXECUTE a consented request
+          +consent/deny <id>=<reason>     - (staff) deny it
+
+  Ghouling and the Embrace change what a character IS, so they run
+  through the consent gate: the initiator asks (+ghoul/make,
+  +embrace), the target must explicitly accept, that consent files
+  an Anomaly job, and only a staff approval executes the change.
+  Declining files nothing and records nothing. A request left
+  unanswered for 7 days expires and is void. Routine +drink between
+  an established domitor and their ghoul is NOT gated. The same
+  gate covers chargen: a ghoul who names a player-character domitor
+  with +cg/domitor needs that player's consent before the character
+  can be approved.
+
+  See Also: +ghoul/make, +embrace, +drink, +jobs
+-----------------------------------------------------------------------------
+
+& +ghoul/make
+------------------------------------------------------------------------------
++ghoul/make  (Vampire)
+
+  SYNTAX: +ghoul/make <target>=<discipline>/<power name>
+
+  Propose making an approved mortal your ghoul: one dot of a
+  Discipline open to your clan, and the level-1 power they gain.
+  The mortal must consent (+consent), staff must approve the filed
+  job, and only then does the change land: template ghoul, domitor
+  set, the Discipline dot and power recorded, Bond Strength 1.
+  Nothing is instant and nothing is forced.
+
+  See Also: +consent, +ghoul, +drink
+-----------------------------------------------------------------------------
+
+& +embrace
+------------------------------------------------------------------------------
++embrace  (Vampire)
+
+  SYNTAX: +embrace <target>
+
+  Propose Embracing an approved mortal or ghoul. The target must
+  consent (+consent) and staff must approve the filed job. On
+  approval the target rises as a vampire of YOUR clan: Blood
+  Potency 1, Hunger 5 on rising (a staff convention - the books on
+  hand give no fledgling Hunger), and you take 2 Stains for the
+  Embrace. A ghouled target's bond and domitor ties end; Discipline
+  dots already learned stay on the sheet for staff to reconcile.
+
+  See Also: +consent, +stain, +sheet
+-----------------------------------------------------------------------------
+
+& +bond
+------------------------------------------------------------------------------
++bond
+
+  SYNTAX: +bond
+          +bond <name>           (self or staff)
+          +bond <name>=<n>       (staff)
+
+  The blood bond (V5 core pp. 233-234): Bond Strength equals the
+  number of drinks taken, to a maximum of 6, and falls by 1 for every
+  full month without vitae. The fall is computed lazily from your last
+  drink - no nightly bookkeeping. +bond displays the effective
+  Strength, the stored value, and the decay state. Staff may set the
+  stored value directly with +bond <name>=<n> (0-6).
+
+  See Also: +drink, +ghoul, +defy
+-----------------------------------------------------------------------------
+
+& +defy
+------------------------------------------------------------------------------
++defy
+
+  SYNTAX: +defy
+
+  Acting against your domitor's wishes (V5 core pp. 233-234): a
+  defiance contest of Resolve + Intelligence against a Difficulty
+  equal to your current Bond Strength. Success means you hold your own
+  will - this time. Staff online are notified of the attempt and its
+  outcome (defiance is story-visible to staff); your domitor is NOT
+  automatically informed.
+
+  See Also: +bond, +drink, +ghoul, +willpower
+-----------------------------------------------------------------------------
+& +bio
+------------------------------------------------------------------------------
++bio
+
+  SYNTAX: +bio <field>=<text>
+
+  Sets a character biography field during chargen. Fields: concept,
+  clan, predator, ageband, sire, skillspec, ambition, desire, cell,
+  pack, ghoulpower. Predator type and age band are validated by
+  +cg/predator and +cg/age instead. After approval, identity fields
+  are staff territory: staff change them with +set.
+
+  See Also: +set, +touchstone, +cg
+------------------------------------------------------------------------------
+
+& +sheet
+------------------------------------------------------------------------------
++sheet
+
+  SYNTAX: +sheet [<name>]
+
+  Your character sheet: traits, tracks, states, and your template's
+  blocks (Disciplines, Gifts, Edges, bond/vitae for ghouls). Viewing
+  another character's sheet is for staff, or for approved characters
+  in the same room. Your own sheet closes with a WEALTH / GEAR /
+  VEHICLES / HOME block from the city systems (+help ECONOMY).
+
+  See Also: +roll, +finger
+------------------------------------------------------------------------------
+
+& +hurt
+------------------------------------------------------------------------------
++hurt / +heal
+
+  SYNTAX: +hurt <track>=<n>            (yourself)
+          +hurt <name>/<track>=<n>     (staff, or as scenes direct)
+          +heal <track>=<n>            - remove damage instead
+          +heal <name>/<track>=<n>
+
+  Tracks: healths, healtha, wps, wpa (Superficial/Aggravated Health
+  and Willpower). A full track means Impaired (-2 dice, applied by
+  the roller). Superficial damage taken at a full Health track
+  converts to Aggravated one-for-one; a mortal whose Health fills
+  with Aggravated is dying (see +dying). Vampires mend with +mend;
+  everyone uses +recover at the start of a new day.
+
+  See Also: +recover, +treat, +dying, +mend
+------------------------------------------------------------------------------
+
+& +map
+------------------------------------------------------------------------------
++map
+
+  SYNTAX: +map [<zone word>]
+
+  Lists the public rooms of Chicago by zone - Downtown Loop, North
+  Side, South Side, West Side, the Collar and Lakefront, and the
+  Labyrinth - with their exits. Staff-gated places never appear.
+
+  See Also: +time, +where
+------------------------------------------------------------------------------
+
+& +touchstone
+------------------------------------------------------------------------------
++touchstone / +conviction
+
+  SYNTAX: +touchstone <who or what your character holds onto>
+          +conviction <a belief your character lives by>
+
+  Chargen commands: each use adds one entry to the list. Vampires
+  pair Convictions with Touchstones; other templates record them as
+  their books direct. Damaging a Touchstone carries Stains (see
+  +stain); Garou Touchstones anchor Harano/Hauglosk (see +harano).
+
+  See Also: +bio, +stain, +remorse
+------------------------------------------------------------------------------
+
+& +hunger
+------------------------------------------------------------------------------
++hunger
+
+  SYNTAX: +hunger [<0-5>]
+
+  Shows your Hunger (0-5) and the Hunger-5 warnings: a failed Rouse
+  Check at Hunger 5 means a hunger frenzy test, and a Rouse that
+  would push past 5 means torpor instead. The set form is staff
+  only. Feed with +feed; check with +rouse.
+
+  See Also: +rouse, +feed, +torpor
+------------------------------------------------------------------------------
+
+& +sleep
+------------------------------------------------------------------------------
++sleep
+
+  SYNTAX: +sleep
+          +sleep/torpor
+
+  Daysleep: +sleep puts a vampire into the day's sleep (clearing
+  Blush of Life and any Blood Surge). +sleep/torpor is voluntary
+  torpor for the Humanity-table duration (see +torpor). Rise with
+  +wake; force a daytime waking with +wake/day.
+
+  See Also: +wake, +torpor
+------------------------------------------------------------------------------
+
+& +shift
+------------------------------------------------------------------------------
++shift  (Werewolf)
+
+  SYNTAX: +shift <homid|glabro|crinos|hispo|lupus>
+
+  Change form. Costs: Homid and Lupus are free; Glabro and Hispo
+  cost 1 Rage check; Crinos costs 2. Failing the checks can cost
+  you the wolf (see +rage). Forms carry their modifiers into +roll
+  and +hurt automatically - Glabro +2 Physical, Crinos +4 Physical
+  and +4 Health, Hispo +2 Physical - and Crinos brings the
+  Delirium and a frenzy-upkeep warning each turn you fight in it.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +rage, +regen, +frenzy
+------------------------------------------------------------------------------
+
+& +rage
+------------------------------------------------------------------------------
++rage  (Werewolf)
+
+  SYNTAX: +rage                 - your Rage (0-5) and wolf state
+          +rage/check           - make a Rage check (failure: -1 Rage)
+          +rage/gain <n> [<source>]  - restore Rage (logged)
+          +rage/frenzy <name>   - (staff) drive a Garou into frenzy
+          +rage/frenzy/end <name>  - (staff) end it; the wolf is lost
+
+  Rage powers shifting, regeneration and many Gifts; Rage dice
+  replace ordinary dice in +roll. At Rage 0 you have lost the wolf:
+  no shifting or Rage-powered Gifts until Rage is regained. Howling
+  at the moon (+howl) is the pack-confirmed way back.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +shift, +howl, +roll
+------------------------------------------------------------------------------
+
+& +howl
+------------------------------------------------------------------------------
++howl  (Werewolf)
+
+  SYNTAX: +howl
+
+  Howl at the moon - the confirmed way to restore Rage, and the
+  only non-mystical regain while the wolf is lost. The amount is
+  set by staff with +rage/gain: the sources do not state a number,
+  and this game does not invent one.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +rage
+------------------------------------------------------------------------------
+
+& +gift
+------------------------------------------------------------------------------
++gift  (Werewolf)
+
+  SYNTAX: +gift <name>          - learn a Gift (chargen)
+          +gift/n|a|t <name>    - by list: Native, Auspice, Tribe
+          +giftremove <name>
+          +gift/use <name>[=<difficulty>]  - activate a Gift in play
+
+  Gifts are learned in chargen under tier rules (your Renown total
+  gates the tiers) and shown on +sheet. +gift/use rolls the Gift's
+  printed pool with Rage dice, charges its printed cost (Rage checks
+  are rolled for you; Willpower costs mark Superficial damage), and
+  reports brutal outcomes. Gifts whose pool or cost is DATA-MISSING
+  in the data on file refuse cleanly - staff set the value first.
+  Gifts cannot be used in frenzy.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +renown, +rite, +roll
+------------------------------------------------------------------------------
+
+& +rite
+------------------------------------------------------------------------------
++rite  (Werewolf)
+
+  SYNTAX: +rite <name>          - learn a Rite (chargen)
+          +riteremove <name>
+          +rite/use <name>[=<difficulty>]  - lead a Rite in play
+
+  Rites are learned in chargen and shown on +sheet. +rite/use rolls
+  the Rite's printed pool with Rage dice (Renown pools use your
+  highest Renown type where the Rite says Any, Appropriate or the
+  target's highest). Rites with no test are performed across a full
+  scene - the command says so and rolls nothing. A failed Rite roll
+  means you cannot lead that Rite again until the next day.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +gift, +renown
+------------------------------------------------------------------------------
+
+& +renown
+------------------------------------------------------------------------------
++renown  (Werewolf)
+
+  SYNTAX: +renown [<name>]
+
+  Glory, Honor and Wisdom, your Total Renown, and the Gift tiers
+  the total unlocks (Native 1/4/7, Auspice 2/5/8, Tribe 3/6/9).
+  Renown is earned in story; staff adjust it with the +renown
+  setter when a deed is recognised.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +gift, +sheet
+------------------------------------------------------------------------------
+
+& +regen
+------------------------------------------------------------------------------
++regen  (Werewolf)
+
+  SYNTAX: +regen
+
+  Garou regeneration: in Glabro or Hispo, mend 1 Superficial Health
+  per Rage check; in Crinos, 2 per Rage check. Superficial only -
+  Aggravated damage heals by staff +heal until the regeneration
+  cadence is verified against the core book.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +rage, +hurt, +shift
+------------------------------------------------------------------------------
+
+& +harano
+------------------------------------------------------------------------------
++harano / +hauglosk  (Werewolf)
+
+  SYNTAX: +harano               - both trackers (0-5 each)
+          +hauglosk
+          +harano/test          - test when story calls for it
+          +hauglosk/test
+          +harano/fill          - voluntary fill, once per night
+          +hauglosk/fill
+
+  Despair and rage against the dying world. A test rolls the filled
+  boxes on BOTH trackers combined (minimum 1 die, no Rage dice) vs
+  Difficulty 1; failure fills one box of the tested tracker. A full
+  tracker means the Garou succumbs and becomes staff-run. Filling
+  Harano voluntarily sets Rage to 5; filling Hauglosk restores all
+  Willpower damage - each once per IC night.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +rage, +touchstone
+------------------------------------------------------------------------------
+
+& +edge
+------------------------------------------------------------------------------
++edge  (Hunter)
+
+  SYNTAX: +edge <name>          - take an Edge (chargen)
+          +edgeremove <name>
+          +perk <edge>=<perk>   - take a Perk on an Edge
+          +perkremove <edge>=<perk>
+
+  SYNTAX (play): +edge/use <name>[=<difficulty>]
+
+  Edges are taken in chargen and shown on +sheet with their Perks.
+  +edge/use rolls the Edge's printed pool (default Difficulty 4)
+  and prints its effect. Desperation dice are never added for you:
+  whether a roll is inside your Creed field is a scene judgement,
+  so use +roll/desp when it is.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +desperation, +drive, +sheet
+------------------------------------------------------------------------------
+
+& +desperation
+------------------------------------------------------------------------------
++desperation  (Hunter)
+
+  SYNTAX: +desperation          - your cell's Desperation (0-5)
+          +desperation <n>      - set it (staff)
+
+  Desperation is the Hunt's pressure, tracked per cell and mirrored
+  on your sheet. Desperation dice may be added to rolls within your
+  Creed field with +roll/desp; a failed roll with a Desperation 1
+  showing risks Despair (see +despair). Staff raise and lower it as
+  the quarry's danger mounts.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +danger, +despair, +roll
+------------------------------------------------------------------------------
+
+& +danger
+------------------------------------------------------------------------------
++danger  (Hunter)
+
+  SYNTAX: +danger               - the quarry's Danger (0-5)
+          +danger <n>           - set it (staff)
+
+  Danger measures how aware and prepared the thing you hunt is.
+  It is tracked per cell, mirrored on your sheet, and set by staff
+  as the Hunt turns. Desperation answers Danger - see +desperation.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +desperation, +despair
+------------------------------------------------------------------------------
+
+& +despair
+------------------------------------------------------------------------------
++despair  (Hunter)
+
+  SYNTAX: +despair              - enter Despair (when it takes you)
+          +despair/clear <name> - clear it (staff, or as directed)
+
+  Despair is the moment the Hunt breaks you: while it lasts, your
+  Desperation dice are unavailable. It ends when your Drive is
+  redeemed - the command tells you what your Drive demands. Play
+  the redemption out, then staff clear the state.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +drive, +desperation
+------------------------------------------------------------------------------
+
+& +drive
+------------------------------------------------------------------------------
++drive  (Hunter)
+
+  SYNTAX: +drive                - your Drive, its meaning and its
+                                  Redemption, and your Despair state
+          +drive/check [<name>] - act on a Drive to end Despair
+
+  Your Drive is why you hunt - Curiosity, Vengeance, and their
+  kin. It is chosen in chargen (+cg/drive), printed on +sheet, and
+  it is the key to Despair: when you (or a cellmate, or staff) act
+  on your Drive as its Redemption describes, +drive/check clears
+  your Despair. Staff are notified of every Drive check.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +despair, +edge, +cg
+------------------------------------------------------------------------------
+
+& +cell
+------------------------------------------------------------------------------
++cell  (Hunter)
+
+  SYNTAX: +cell                 - your cell, its roster and trackers
+          +cell/create <name>   - found a formal cell record
+          +cell/join <name>     - ask to join a formal cell
+          +cell/approve <name>  - (founder or staff) admit a Hunter
+          +cell/leave           - leave your cell
+
+  A cell is the Hunter coterie: the handful of people who know what
+  you know and hunt what you hunt. A name written in chargen with
+  +bio is a name only; +cell/create makes the formal record that
+  tracks the roster. Joining syncs your Desperation and Danger to
+  the cell's shared values, and the trackers stay mirrored on every
+  member while you hunt together.
+  NOTE: Werewolf/Hunter mechanics on this game are UNVERIFIED - built from
+  official free material and the wiki, pending the W5/H5 core books.
+
+  See Also: +desperation, +danger, +bio
+------------------------------------------------------------------------------
+
+& chargen
+------------------------------------------------------------------------------
+chargen
+
+  SYNTAX: +cg/start <template>  - begin: mortal, vampire, werewolf,
+                                  hunter or ghoul
+          +cg/check             - verify the build is complete and legal
+          +cg/submit            - file the finished build for staff approval
+
+  Character generation lives in the CharGen wing off the OOC Nexus.
+  Start with +cg/start, then build with the commands +cg/help lists
+  (+attr, +skill, +spec, +adv, +flaw, +bio, +conviction, +touchstone
+  and the template commands for your kind). When +cg/check passes,
+  +cg/submit puts you in the approval queue: staff review the queue
+  and approve finished characters from it. You will get a message
+  when you are approved - after that, step into the city (+ic) and
+  play: +sheet shows your character, +where and +map show the city.
+  The detailed walk is in +cg/help - this topic is only the path.
+
+  See Also: +cg, +sheet, +ic
+------------------------------------------------------------------------------
+
+& +cg
+------------------------------------------------------------------------------
++cg  (chargen)
+
+  SYNTAX: +cg/start <template>  - vampire, mortal, werewolf,
+                                  hunter or ghoul
+          +cg/check             - verify the build
+          +cg/approve           - (staff) approve a finished build
+          +cg/wipe              - (staff) reset a character
+          +cg/help              - the full chargen walk
+
+  Character generation lives in the CharGen wing off the OOC Nexus.
+  Build with the commands +cg/help lists, pass +cg/check, and wait
+  in the Approval Waiting Room: staff review the queue (+queue).
+  Templates are strict WoD5 - see NEWS RACES for what exists here.
+
+  See Also: +bio, +sheet, news races
+------------------------------------------------------------------------------
+
+& +setstat
+------------------------------------------------------------------------------
++setstat  (the trait setters)
+
+  SYNTAX: +attr [<name>/]<trait>=<n>     - Attributes
+          +skill [<name>/]<trait>=<n>    - Skills
+          +disc [<name>/]<trait>=<n>     - Disciplines
+          +spec <skill>=<specialty>      - Specialties
+          +adv/+flaw <name>=<n>          - Advantages and Flaws
+          +preddisc, +predadv, +predflaw - predator-type traits
+
+  The setter family is the game's stat tool. In chargen you set
+  your own; after approval these are staff commands - advancement
+  goes through +xp/spend instead. The <name>/ prefix is staff-only.
+
+  See Also: +xp, +set, +sheet
+------------------------------------------------------------------------------
+
+& +set
+------------------------------------------------------------------------------
++set  (staff)
+
+  SYNTAX: +set <name>/<field>=<text>
+
+  Staff edit of a character's identity fields after approval - the
+  complement to the trait setters (+setstat). Settable fields:
+  concept, clan, tribe, auspice, creed, drive, sire, domitor,
+  domitorclan, ghoulpower, predator, ageband, status, ambition,
+  desire, cell, pack, template. Unknown fields are refused. The
+  field list lives on the Data Dictionary (set.fields).
+
+  See Also: +setstat, +npc, +theme
+------------------------------------------------------------------------------
+
+& +npc
+------------------------------------------------------------------------------
++npc  (staff)
+
+  SYNTAX: +npc/create <name>    - create an NPC (single-word name)
+          +npc/list             - NPCs on file
+          +npc/emit <name>=<text>   - the NPC speaks in its room
+          +npc/pose <name>=<text>   - the NPC poses in its room
+
+  NPCs are full character objects (bio.status=npc) - they reuse the
+  normal sheet and setters, so an SPC is statted exactly like a PC.
+  Creation shows a generated password once: staff can log in as the
+  NPC with it, or puppet it with +npc/emit and +npc/pose. Avoid
+  semicolons in emit/pose text. Move NPCs with +bring or @tel.
+
+  See Also: +bring, +set, +setstat
+------------------------------------------------------------------------------
+
+& +bring
+------------------------------------------------------------------------------
++bring / +goto  (staff)
+
+  SYNTAX: +bring <name>         - bring a character to your room
+          +goto <name>          - go to a character's room
+          +goto #<room dbref>   - go to a room by dbref
+
+  Thin staff conveniences over @teleport. Both are logged to the
+  Staff channel. For moving NPCs and objects, @tel still serves.
+
+  See Also: +npc, +set
+------------------------------------------------------------------------------
+
+& +scene/moderate
+------------------------------------------------------------------------------
++scene/moderate  (staff)
+
+  SYNTAX: +scene/moderate <id>=<lock|unlock|end>
+
+  Staff moderation of a scene (see +scene/list for ids). LOCK: the
+  scene stays open and poses still show in the room, but nothing
+  more is written to its log and no new posers join it. UNLOCK
+  resumes logging. END force-closes the scene like +scene/close:
+  the log is shown, sent to the starter, and filed for review.
+
+  See Also: +scene, +pose
+------------------------------------------------------------------------------
+
+& +theme
+------------------------------------------------------------------------------
++theme  (staff)
+
+  SYNTAX: +theme/list
+
+  The help-coverage audit: lists every game +help topic and every
+  NEWS topic on file. Every command in the suite must appear - a
+  missing topic is an unfinished command. The lists are loaded
+  from the text files when topics change; if you add a topic,
+  tell staff to refresh the lists on the Staff object.
+
+  See Also: +set, +npc
+------------------------------------------------------------------------------
+
+
+& +rep
+------------------------------------------------------------------------------
++rep
+
+  SYNTAX: +rep
+          +rep <name>
+          +rep/who <faction>
+          +rep/faction <faction>
+          +rep/report <name>=<what happened>
+
+  Chicago remembers. Every approved character carries a standing
+  with eleven factions - the Court, the Anarchs, the clan powers,
+  the Chantry, the street, the police, City Hall, the press and
+  the faithful - on a ladder from Outlaw (-5) to Luminary (+5),
+  plus Fame among mortals and among Kindred, and a Notoriety
+  score: how hot the city's official attention runs on you.
+
+  Bare +rep shows your own exact figures. Looking at someone else
+  shows impressions only - the labels the city would use, never
+  their numbers. Standing moves only through play and staff
+  action: if something happened that should change a reputation,
+  file it with +rep/report and staff will judge it. Reports are
+  the only lever players hold, and that is deliberate.
+
+  Dice: standing at Respected (+3) or better earns +1 die on
+  Social rolls with that faction; Disliked (-1) costs 1 die;
+  Suspect (-2) or worse costs 2. The teeth apply when the roll's
+  context declares the faction - staff confirm. (STAFF
+  CONVENTION system: see NEWS REPUTATION.)
+
+  See Also: +notoriety, reputation, +sheet
+------------------------------------------------------------------------------
+
+& +notoriety
+------------------------------------------------------------------------------
++notoriety
+
+  SYNTAX: +notoriety
+          +heat
+          +notoriety <name>
+
+  Your city heat, 0-10: Clean, Noticed, Watched, Flagged,
+  Priority, Burned. Heat rises on Masquerade breaches, public
+  violence and press attention - faster if your face is famous -
+  and cools one point per quiet IC week, down to a floor your
+  worst history sets. Zone heat shows how hot each part of the
+  city itself runs tonight; it cools a point a day.
+
+  Cameras downtown remember a Watched-or-worse face. Staff see
+  the sighting record; you see only your band.
+
+  See Also: +rep, reputation
+------------------------------------------------------------------------------
+
+& reputation
+------------------------------------------------------------------------------
+Reputation and Notoriety (STAFF CONVENTION)
+
+  The reputation system is this game's own design, not a book
+  mechanic: eleven factions, a -5..+5 ladder (Luminary,
+  Powerful, Influential, Respected, Known, Nobody, Disliked,
+  Suspect, Shunned, Despised, Outlaw), Fame in two worlds, and
+  Notoriety as city heat. It is seeded once from the Status,
+  Influence, Fame, Infamy and standing Flaws you bought in
+  chargen, and after that it moves only through events and
+  staff judgement on filed reports.
+
+  Doors read it: Elysium turns away the Shunned and worse, the
+  VIP room and the Chantry's counsels want real standing, and a
+  character at +4 in a faction can vouch a nobody through one
+  rung kinder - until the vouched character falls, and takes
+  the voucher's standing down a step with them.
+
+  Nothing here decays except Notoriety and zone heat. What the
+  city thinks of you, it keeps thinking.
+
+  See Also: +rep, +notoriety
+------------------------------------------------------------------------------
+& +know
+------------------------------------------------------------------------------
++know - reading people
+
+  SYNTAX: +know
+          +know <name>
+          +know <name>/<block>
+          +know/street <name>
+          +know/exam <name>
+          +know/preview            (also +sheet/know)
+
+  People show more than they say. +know is the coded read: what
+  your Skills let you notice about another character, in seven
+  blocks - identity (Etiquette), standing (Politics), street
+  (Streetwise), tells (Occult), body (Medicine), demeanour
+  (Insight) and danger (Streetwise or Awareness).
+
+  Bare +know shows the public block of everyone in the room -
+  what anyone can see, no roll. +know <name> attempts every
+  block; <name>/<block> attempts one. Standing and street can
+  be read from anywhere; the rest need the target in the room.
+  /street is the street block on its own; /exam is a hands-on
+  body read (Intelligence + Medicine) that needs the scene
+  opened to it by staff, or a staff reader.
+
+  You never see dice, pools or numbers - only impressions, in
+  four depths. A failed read prints NOTHING in that block: the
+  system never invents a fact about anyone. Each block can be
+  attempted once per viewer per night; a shared scene closing
+  lifts the lock early, and a badly failed read locks the
+  block for two nights.
+
+  Mortals reading tells are capped by their ignorance unless
+  their Occult is deep (3+) or staff have marked them insider.
+  Concealment is real: staff-set only, and it bends every read.
+
+  +know is not +rep/who. +rep/who tells you what a faction
+  thinks of someone; +know tells you what YOU can read off
+  them, through your own Skills.
+
+  See Also: +know/public, +know/preview, +rep
+------------------------------------------------------------------------------
+
+& +know/public
+------------------------------------------------------------------------------
++know/public - your public face
+
+  SYNTAX: +know/public
+          +know/public <text>
+          +know/public/desc
+          +know/public/desc/confirm
+          +know/public/desc/clear
+          +know/preview            (also +sheet/know)
+
+  Your public text is the one part of the knowledge system you
+  write yourself: what anyone looking at you notices - dress,
+  manner, the story you wear. It shows in the public block
+  (bare +know, and at the top of your +know/preview) exactly
+  as written, up to 200 characters. Keep it IC and honest:
+  it is presentation, not a sheet.
+
+  +know/public/desc offers the description stub: a single live
+  line appended to your @desc that re-reads your public text
+  and open nature every time someone looks at you. You see
+  exactly what it will show before you confirm, and
+  +know/public/desc/clear takes it off again. Characters who
+  never adopt it lose nothing - the same public block is one
+  +know away for anyone in the room.
+
+  +know/preview shows your own file as others may earn it:
+  the public block, then every block at every depth, your
+  concealment, your staff-set flags and which blocks carry
+  plot notes. It never shows who has read you - that log is
+  staff-only (+know/audit).
+
+  See Also: +know, +rep
+------------------------------------------------------------------------------
+
+
+& +fc
+------------------------------------------------------------------------------
++fc - Featured Characters
+
+  SYNTAX: +fc/list [<page>]
+          +fc/info <name>
+
+  Chicago's canon cast - the Kindred of Chicago by Night -
+  exist on this game as Featured Characters: roster shells
+  waiting to be claimed and played. +fc/list browses the
+  roster (name, clan, sect, generation and blood potency
+  where the book gives them, and whether each character is
+  Available or Claimed). +fc/info <name> shows one
+  character in full: their book facts, a description, and
+  their claim status. Names can be shortened; +fc/info
+  matches the start of a name.
+
+  TO PLAY A FEATURED CHARACTER: file an application with
+  +request (it lands in the APPS bucket) titled
+  'FC Application: <name>'. Staff review FC applications
+  like any character application. If you are approved,
+  staff will claim the shell for you and hand you its
+  password privately - you then log in as the character
+  and build their sheet through CharGen approval like
+  any other character. Unclaimed shells are nobody's
+  puppet: they are never played by code or by staff.
+
+  See Also: +request, +cg, +finger
+------------------------------------------------------------------------------
+
+& featured characters
+------------------------------------------------------------------------------
+Featured Characters
+
+  See: +fc
+------------------------------------------------------------------------------
+
+& economy
+------------------------------------------------------------------------------
+ECONOMY
+
+  Chicago runs on money, and so does this game. Your character has cash
+  on hand and a bank balance (+bank), gear they own (+inv), maybe a car
+  (+vehicles) and a lease (+rent). All of it flows from one trait: your
+  Resources Background (Vampire: The Masquerade 5th edition, p.193).
+
+  At approval you are granted starting cash and bank from your Resources
+  dots, and every week your Resources pay a stipend into the account
+  you chose. The dollar figures are STAFF CONVENTION keyed to the book
+  trait - the book gives the lifestyle, the code gives it numbers so
+  scenes about money can be played, not hand-waved.
+
+  See Also: +bank, +pay, +inv, +shop, +vehicles, +rent, NEWS ECONOMY
+------------------------------------------------------------------------------
+
+& +bank
+------------------------------------------------------------------------------
+  Downtime log types: WORK (shift pay), PROJECT (step costs), DIVIDEND (asset income), UPKEEP (herd/retainer keeping), BAGGER (procurement), ASSET (sell-backs) - counterparty "downtime". See +help DOWNTIME.
++bank
+
+  SYNTAX: +bank                       - your cash, bank and stipend
+          +bank/deposit <amount>      - cash to bank
+          +bank/withdraw <amount>     - bank to cash
+          +bank/transfer <player>=<amount>
+                                      - stage a bank transfer; repeat
+                                        the same command to confirm it
+          +bank/history [n]           - your recent money movements
+
+  Cash is what you carry: it can be handed over with +pay, spent with
+  +shop/buy/cash, and lost if your story goes badly. Bank money moves
+  by transfer and pays your rent, locker fees and most shop bills.
+
+  Transfers are staged for safety: the first command records the
+  transfer, repeating it within a minute completes it. There is a
+  $100,000 per-transfer cap. Balances never go negative.
+
+  Dollar figures are STAFF CONVENTION keyed to the BOOK Resources
+  trait (V5 core p.193). See Also: +pay, +econ, +help ECONOMY
+------------------------------------------------------------------------------
+
+& +pay
+------------------------------------------------------------------------------
++pay
+
+  SYNTAX: +pay <player>=<amount>      - hand cash to someone here
+
+  Pays from your cash on hand to a character in the same room. Bank
+  money cannot be paid this way - withdraw it first (+bank/withdraw),
+  or use +bank/transfer. Payments of $10,000 or more are visible to
+  the room: that much money changing hands is a scene, and the code
+  treats it as one.
+
+  See Also: +bank, +give
+------------------------------------------------------------------------------
+
+& +econ
+------------------------------------------------------------------------------
++econ
+
+  The staff side of the money system. Players see their own money with
+  +bank and +bank/history; staff can grant and seize funds (always
+  with a recorded reason), audit a character's lifetime totals, and
+  run an accrual check (+econ/payday). If your balance looks wrong,
+  file a +request - staff can reconcile it against your history,
+  which the code keeps for every movement.
+
+  See Also: +bank, +help ECONOMY
+------------------------------------------------------------------------------
+
+& +inv
+------------------------------------------------------------------------------
++inv
+
+  SYNTAX: +inv                        - what you own and where it is
+          +inv <name>                 - staff: view another's inventory
+          +inv/room                   - items on the ground here
+
+  Everything you own lives in your inventory as a record: the item,
+  its condition (good, damaged, broken), and where it is - carried,
+  stowed, stored, or in your Union Station locker. You can carry up
+  to 12 items. Weapons use the BOOK values (V5 core pp.303-304).
+
+  Items you +drop stay in the room's ground cache until someone
+  +takes them. Nothing is ever deleted by the code.
+
+  See Also: +equip, +give, +inspect, +shop, +locker
+------------------------------------------------------------------------------
+
+& +equip
+------------------------------------------------------------------------------
++equip
+
+  SYNTAX: +equip <item>               - ready a weapon
+          +wear <item>                - wear armor or clothing
+          +wear/remove                - take off what you wear
+          +stow <item>                - toggle an item stowed/carried
+
+  A readied weapon adds its damage value to your combat rolls: the
+  Roller prints the readied line (on a win, damage = margin + weapon).
+  A damaged weapon hits at -2. Worn armor matters when you are hurt:
+  see +help +hurt for how armor converts damage (book p.304), and
+  note heavy tactical armor costs a die from Dexterity pools.
+
+  See Also: +inv, +inspect, +shop
+------------------------------------------------------------------------------
+
+& +give
+------------------------------------------------------------------------------
++give
+
+  SYNTAX: +give <player>=<item>       - hand an item to someone here
+          +drop <item>                - put an item down in this room
+          +take <item>                - pick up an item here
+
+  +give only works face to face, in the same room, and only for items
+  you carry. +drop leaves the item in the room's ground cache (+inv/room
+  shows it) for anyone to +take - including when you move out of an
+  apartment, where staff move left-behind items to the lobby cache.
+  Items are never deleted.
+
+  See Also: +inv, +pay
+------------------------------------------------------------------------------
+
+& +inspect
+------------------------------------------------------------------------------
++inspect
+
+  SYNTAX: +inspect <player>           - their readied/worn gear
+          +inspect <item>             - examine one of your items
+
+  Shows what someone visibly carries ready - the weapon in hand, the
+  armor worn - never their pockets, bank or private stores. Item
+  inspection shows condition and provenance (where it was bought).
+
+  See Also: +inv, +equip, +frisk
+------------------------------------------------------------------------------
+
+& +frisk
+------------------------------------------------------------------------------
++frisk
+
+  SYNTAX: +frisk <player>             - staff only
+
+  A staff search: it lists what a character carries on their person.
+  Stowed, stored and locker-held items do not show - a frisk is a pat
+  down, not an audit. Staff use it for searches, arrests and security
+  scenes; results are for the scene, not a public record.
+
+  See Also: +inspect, +inv
+------------------------------------------------------------------------------
+
+& +vehicles
+------------------------------------------------------------------------------
++vehicles
+
+  SYNTAX: +vehicles                   - your vehicles and where they are
+          +vehicle/name <veh>=<name>  - name your vehicle
+          +vehicle/plate <veh>=<text> - set its plates
+          +vehicle/condition <veh>    - its condition
+
+  Vehicles are real objects in the world, bought at the two dealers
+  (+shop at Archer Auto Row or Garfield Ridge Motors). You may own up
+  to 3. If your Resources are 1 or higher you may claim one free
+  starter car (a sedan or a beater) at a dealer, once - the book says
+  your lifestyle already implies it (V5 p.193).
+
+  See Also: +drive, +shop
+------------------------------------------------------------------------------
+
+& +drive
+------------------------------------------------------------------------------
++drive
+
+  SYNTAX: +drive <vehicle>            - take your vehicle out
+          +drive <vehicle>=<room>     - drive to a room (dbref or name)
+          +park [<vehicle>]           - park it here
+          +ride <vehicle>             - ride as a passenger
+          +ride/leave                 - get out
+          +vehicle/lock <veh>         - lock it (owner/keyholders)
+          +vehicle/unlock <veh>
+          +vehicle/key <veh>=<player> - hand out a key (max 4)
+          +vehicle/unkey <veh>=<player>
+
+  Driving is fast travel between street rooms in the same or an
+  adjacent zone. Interiors, Elysia, havens and other private rooms
+  cannot be driven into. Riders in the vehicle come with the driver.
+  A wrecked vehicle will not drive until a dealer repairs it (+repair).
+
+  See Also: +vehicles, +shop, +repair
+------------------------------------------------------------------------------
+
+& +rent
+------------------------------------------------------------------------------
++rent
+
+  SYNTAX: +rent                       - the apartment blocks
+          +rent/view <block>          - a block's units and rents
+          +rent/apply <#unit>         - sign, or apply via staff job
+          +rent/status                - your lease
+          +rent/pay                   - pay rent that is due
+          +rent/autopay on|off        - automatic rent (default on)
+          +rent/leave [/now]          - move out
+          +rent/desc <text>           - describe your unit
+
+  Eight buildings across the city rent real apartment rooms, priced
+  by tier (STAFF CONVENTION keyed to the BOOK Resources trait). If
+  your bank covers the first month you sign on the spot; otherwise
+  your application goes to staff as a job and the unit is held for
+  48 hours. One active lease per character.
+
+  Rent falls due monthly and is collected on connect: your stipend
+  lands FIRST, then rent. If it cannot be covered you get a 7-day
+  grace period, then the lease goes to staff review. Eviction is a
+  staff decision, never automatic, and nothing you own is ever
+  deleted - move-outs relocate your things to the lobby cache.
+
+  Renting sets your home: +home takes you there.
+
+  +rent/desc rewrites how your unit reads as it is ordinarily seen -
+  in lamplight, daylight and dark alike. The rarer ways of seeing,
+  and the view from your windows, stay as the house keeps them.
+  What you write is archived with Housing when you move out.
+
+  See Also: +key, +bank, +home
+------------------------------------------------------------------------------
+
+& +key
+------------------------------------------------------------------------------
++key
+
+  SYNTAX: +key <player>               - hand out a key to your unit
+          +key/revoke <player>        - take a key back
+          +key/list                   - keys out, and keys you hold
+
+  A renter may give up to 4 other characters a key. A key lets its
+  holder through your unit's door lock - nothing more: not your bank,
+  not your lease. Revoking a key rewrites the lock at once. Vehicle
+  keys are separate: see +drive.
+
+  See Also: +rent, +drive
+------------------------------------------------------------------------------
+
+& +shop
+------------------------------------------------------------------------------
++shop
+
+  SYNTAX: +shop                       - the shop in this room, if any
+          +shop/list [<filter>]       - what it sells, with prices
+          +shop/buy <item>            - buy, paid from your bank
+          +shop/buy/cash <item>       - buy, paid from cash
+          +shop/sell <item>           - sell back (see below)
+
+  Gun shops, outfitters, pawn shops, grocers, an occult shop and two
+  car dealers do business across the grid, each with its own hours
+  and prices. Selling back pays 50 percent of catalogue at a shop of
+  the same kind, 40 percent at a pawn shop (which buys any legal item).
+
+  Legality is enforced (Illinois flavour): permit items need the FOID
+  paperwork flag staff record on your sheet; restricted items need
+  staff clearance, or the purchase files a job and costs half again.
+  Illegal items are simply not stocked. Blood is never a shop good.
+
+  Prices and stock are STAFF CONVENTION on BOOK catalogue values
+  (V5 core pp.303-304). See Also: +repair, +clinic, +locker, +inv
+------------------------------------------------------------------------------
+
+& +repair
+------------------------------------------------------------------------------
++repair
+
+  SYNTAX: +repair <item>              - at a shop that sells its kind
+          +repair <vehicle>           - at a dealer
+
+  Repair works one step at a time: broken becomes damaged ($120),
+  damaged becomes good ($40). Vehicles cost more: damaged to good is
+  $600, wrecked to damaged is $2,200, paid from your bank. A dealer
+  or a shop that stocks the item's kind can do the work.
+
+  See Also: +shop, +inv, +vehicles
+------------------------------------------------------------------------------
+
+& +clinic
+------------------------------------------------------------------------------
++clinic
+
+  SYNTAX: +clinic                     - treat yourself (Medical District)
+          +clinic/treat <patient>     - staff treat a patient
+
+  The clinic in the Medical District treats mortals and ghouls.
+  Superficial damage is cleared at $75 per point; up to 2 points of
+  Aggravated damage per visit can be converted to Superficial at
+  $400 per point - a Medicine 4 practitioner's rate. One visit per
+  patient per day, paid from the patient's bank.
+
+  Kindred are refused: the clinic cannot help the dead, and asking
+  too loudly is a Masquerade problem, not a medical one.
+
+  See Also: +hurt, +shop
+------------------------------------------------------------------------------
+
+& +locker
+------------------------------------------------------------------------------
++locker
+
+  SYNTAX: +locker                     - your Union Station locker
+          +locker/store <item>        - store an item
+          +locker/fetch <item>        - take an item back
+
+  The lockers at Union Station hold up to 10 items. The first week
+  is free; after that the locker costs $25 per week, collected with
+  your other weekly accounts on connect. Locker items are out of
+  reach of +frisk and casual inspection - what you store is your
+  business until you fetch it.
+
+  See Also: +inv, +bank
+------------------------------------------------------------------------------
+& +census
+------------------------------------------------------------------------------
++census
+
+  SYNTAX: +census                     - the city census
+
+  The census counts Chicago's APPROVED characters, tallied live from
+  the character base every time the command runs - nothing is stored.
+  It shows the population split by template (Vampire, Mortal, Ghoul,
+  Garou, Hunter), by clan, by sect/faction standing, and by
+  generation band.
+
+  The census is anonymous by design: it reports totals only, never
+  names. Faction standing reflects coded reputation - a character
+  with no recorded standing in any faction counts as "no standing
+  recorded". Generation band follows the age band recorded at
+  approval (Fledgling, Childer, Neonate, Ancilla, Elder,
+  Methuselah); characters without one count as Unspecified.
+
+  See Also: +sheet, +who
+------------------------------------------------------------------------------
+
+
+& +hunt
+------------------------------------------------------------------------------
++hunt - coded feeding (V5 Core pp.306-308)
+
+  SYNTAX: +hunt              - hunt by your predator type, in this room
+          +hunt/sip          - declare a lesser take (slake 1, lower exposure)
+          +hunt/criminal     - Alleycat only: Wits + Streetwise vs criminal prey
+          +hunt/drain        - hunt to kill: slake 5, Hunger 0 - confirm twice
+          +hunt/cost         - accept a succeed-at-a-cost offer (10 minutes)
+          +hunt/herd         - feed from your Herd (weekly, no roll)
+          +hunt/log [<name>] - your hunting record (staff may name a target)
+
+  A hunt is the book's single predator-pool roll against the hunting
+  ground's Difficulty (the room's zone; zone heat and your domain's
+  Chasse can move it). A win feeds you through the normal +feed rules -
+  Blood Potency penalties and Hunger floors included. One hunt per IC
+  night. Messy criticals and bestial failures feed or fail WITH a
+  complication, and complications are filed as REP jobs for staff to
+  judge: the code never moves your standing or a zone's heat itself.
+
+  Blood Leech is refused: feeding on Kindred is never abstracted on
+  this game - it is a scene. Baggers procure instead: $40 cash on a win.
+  Exposure is shown as a word (clean / noticed / messy / blown), never
+  a number. See Also: +feed, +herd, DOWNTIME
+------------------------------------------------------------------------------
+
+& +work
+------------------------------------------------------------------------------
++work - downtime income
+
+  SYNTAX: +work                    - the work you qualify for, and your caps
+          +work/list [<template>]  - the full catalogue
+          +work/take <key>[/<pool>] - work a shift (1 Downtime Action)
+          +work/log [<name>]       - your shift record
+
+  Work is the active layer over your Resources stipend: gigs, skilled
+  shifts, professional practice, street work, and template work (night
+  work for Kindred, a domitor's service for ghouls, salvage and patrol
+  for Garou, PI and recovery work for Hunters). Pay lands in cash or
+  bank per the job and is logged WORK. Critical wins pay time and a
+  half. Caps keep work a supplement, never a replacement for Resources:
+  2 Downtime Actions per IC night (shared with project steps), 3 paid
+  shifts per IC week, $1600 of work dollars per IC week. Mishaps are
+  logged; street mishaps file a DT job for staff. Dollar figures are
+  STAFF CONVENTION. See Also: +bank, +project, DOWNTIME
+------------------------------------------------------------------------------
+
+& +project
+------------------------------------------------------------------------------
++project - solo making and keeping
+
+  SYNTAX: +project                 - your active project
+          +project/list            - the catalogue (13 projects)
+          +project/start <key>[=<data>] - begin (one active project)
+          +project/work            - work a step (1 DA, step cost)
+          +project/claim           - finish and take the completion
+          +project/abandon         - walk away (no refund)
+          +project/use <ritual>    - spend a prepared ritual's readiness
+
+  V5's making is keeping: haven work, herds and retainers kept, rituals
+  prepared, influence and assets built slowly - plus an honest workshop
+  for mundane making. Projects NEVER grant or raise dots: they produce
+  dollars, catalogue goods, haven substrate, tokens, readiness and
+  records - and where the next step is a dot, the claim files the
+  paperwork and staff close it through the XP path. Two completions
+  per IC week. See Also: +downtime, +herd, +assets, DOWNTIME
+------------------------------------------------------------------------------
+
+& +downtime
+------------------------------------------------------------------------------
++downtime - the loop on one screen
+
+  SYNTAX: +downtime   - DA left tonight, shifts and ceiling this week,
+                        active project, tokens, herd state, upkeep
+          +favours    - your favour tokens, covers and insight
+
+  The downtime loop: EARN (+work shifts, +hunt for blood) -> HOLD
+  (+bank) -> SPEND (shops, rent, project costs, upkeep) -> SOLO /
+  MAKE-KEEP (+project) -> back to EARN (asset dividends, herd access,
+  favour unlocks, ritual readiness). See DOWNTIME for the explainer.
+------------------------------------------------------------------------------
+
+& +herd
+------------------------------------------------------------------------------
++herd - your Herd, kept
+
+  SYNTAX: +herd        - dots, this week's feeding state, upkeep
+          +hunt/herd   - feed from the Herd (once per IC week, no roll)
+
+  Herd (V5 Core, Advantages): you can slake your Herd rating in Hunger
+  each week without a roll, through the normal feeding rules. Herd
+  upkeep is $25 per dot per month, charged at accrual; a lapse flags
+  the keeping for staff and story - nothing is seized and dots never
+  move by code. Build toward a Herd with the herd-build project.
+------------------------------------------------------------------------------
+
+& +assets
+------------------------------------------------------------------------------
++assets - the keeping ledger
+
+  SYNTAX: +assets                        - assets and retainers you keep
+          +assets/sell <n>               - sell an asset back at 70%
+          +assets/release retainer <n>   - release a retainer record
+
+  Assets are records bought in steps by the asset-build project; each
+  pays a weekly DIVIDEND at accrual ($60/wk at tier 1, +$40 per tier).
+  Retainers are records, never code objects or puppets: people who
+  serve, kept at $100/month for full records. Prospects (no Retainers
+  dots yet) cost no upkeep.
+------------------------------------------------------------------------------
+
+& downtime
+------------------------------------------------------------------------------
+DOWNTIME - the economy loop, explained
+
+  Chicago between scenes is alive: characters earn, hold, spend and
+  keep. The loop is coded so a character can live at 4 AM with nobody
+  else online - and so money in this city actually circulates.
+
+  EARN: +work shifts pay dollars (the CS stipend is your life paying
+  you; work is what your nights earn). Vampires also earn blood: +hunt.
+  HOLD: +bank - cash and bank, every movement logged. SPEND: the CS
+  shops, gear, vehicles, housing - plus project costs and upkeep.
+  MAKE/KEEP: +project - haven work, herds, retainers, ritual prep,
+  assets, covers, research, influence. Completions feed back into
+  EARN: dividends, safer hunts, work unlocks, readiness.
+
+  Pacing: 2 Downtime Actions per IC night shared by shifts and
+  project steps; 3 paid shifts and $1600 of work per week; 2 project
+  completions per week. The caps are the design: the loop rewards
+  presence in the fiction, not presence at the prompt.
+
+  Two rules with no exceptions: projects never grant dots (XP and
+  staff jobs do), and engine pennies are not money - IC dollars live
+  on the economy system only, and the two never convert.
+------------------------------------------------------------------------------
