@@ -1,0 +1,1175 @@
+%% ====================================================================
+%% SR4 CORE ENGINE — Shadowrun 4th Edition character engine for TinyMUX
+%% File: vael-sr4-engine-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% One paragraph: the complete SR4 character engine. A Data Dictionary object holds ALL book data as rows (metatypes, skills, skill groups, qualities, cyberware/bioware, gear, grades, credstick tiers — each row carrying its book citation) read by generic code, so a new book item is a data row, never new code. A single Writer object is the only write path into character data; the Stat Setter computes every effective value (Essence two-pool math, ware/quality effect pipeline, dice pools, armour, nuyen) and hosts the setter commands; the Roller is the one dice engine (threshold, opposed, extended, Edge, glitch and critical-glitch rules per SR4A p.62); the Sheet renders +sheet entirely from live-computed values; Tracks owns damage/Edge and is the single damage entry point; Boot Fixups holds the object registry and the shared accrual tick later systems subscribe to.
+%%
+%% Commands provided: +sheet, +roll, +roll/<thr>, +roll/edge, +roll/secret, +vs, +ext, +attr, +skill, +group, +spec, +quality, +nquality, +contact, +know, +lang, +gear, +gear/remove, +ware, +ware/remove, +sin, +sin/set, +sin/show, +sin/present, +rep, +rep/burn, +noto, +karma, +hurt, +heal, +edge, +reference, +stat, +lexicon (player tier; staff use the same commands on other characters where the game allows)
+%%
+%% Requirements: TinyMUX 2.12 (proven on 2.12.0.10) on a standard SGP-style starter database (Master Room #2). No other package required — this is the foundation package; install it FIRST. Character objects are ordinary player objects; the engine stores their data in sr.* attributes written only through the Writer.
+%% ====================================================================
+%% ================================================================
+%% KNOWN DEFECT — found by this package's scratch proof, 2026-11-28.
+%% On the source game, +hurt silently no-ops: CMD.HURT computes its
+%% clamped amount with u(f.max) BEFORE its @switch reads the %qb
+%% case selector, and F.EFF (Setter) uses setq(b)/setq(n) as
+%% internal scratch registers, so the f.max call overwrites %qb
+%% with the target's base Body value and no switch case matches.
+%% CMD.HEAL is unaffected (it calls f.max only inside its case 3).
+%% This package ships CMD.HURT with a MARKED one-attribute fix
+%% (mirroring CMD.HEAL's shape; see the %% PACKAGING FIX comment
+%% above that attribute). Everything else is verbatim. The source
+%% game itself still carried the defect at packaging time.
+%% ================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only — the dbrefs
+%% on YOUR game will differ; everything below is addressed by name)
+%%
+%%   SR4 Writer <swr>            (source #32)  the only write path
+%%   SR4 Data Dictionary <sdd>   (source #12)  all book data as rows
+%%   SR4 Stat Setter <sss>       (source #26)  compute pipeline + setters
+%%   SR4 Roller <sro>            (source #27)  the dice engine
+%%   SR4 Sheet <ssh>             (source #28)  +sheet / +reference / +stat
+%%   SR4 Tracks <str>            (source #29)  damage tracks + Edge
+%%   SR4 Boot Fixups <sbf>       (source #31)  registry + accrual tick
+%%
+%% INSTALL ORDER inside this file: create all seven objects, load the
+%% code sections, run CONFIG (wires the cross-references), load the
+%% DATA section onto the Dictionary, then run the VERIFICATION block.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 Writer <swr>=10
+@create SR4 Data Dictionary <sdd>=10
+@create SR4 Stat Setter <sss>=10
+@create SR4 Roller <sro>=10
+@create SR4 Sheet <ssh>=10
+@create SR4 Tracks <str>=10
+@create SR4 Boot Fixups <sbf>=10
+%% Placement: the engine globals live in the Master Room. After
+%% creating them, move them there (the Master Room is #2 on every
+%% TinyMUX database — a platform constant, not a package dbref):
+@tel SR4 Writer <swr>=#2
+@tel SR4 Data Dictionary <sdd>=#2
+@tel SR4 Stat Setter <sss>=#2
+@tel SR4 Roller <sro>=#2
+@tel SR4 Sheet <ssh>=#2
+@tel SR4 Tracks <str>=#2
+@tel SR4 Boot Fixups <sbf>=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Writer <swr>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Writer <swr> - the ONLY object that writes character stats. Global commands validate, then @trigger tr.set / tr.setstage / tr.wipe here. Pattern proven on Chicago 4203. Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&OBJ.HEADER SR4 Writer <swr>=SR4 Writer <swr> - the ONLY object that writes character stats. Global commands validate, then @trigger tr.set / tr.setstage / tr.wipe here. Pattern proven on Chicago 4203. Owner spec: SR4-SYSTEM-SPEC.md.
+&TR.PING SR4 Writer <swr>=@pemit %0=TRPING-FIRED for %0 by owner [owner(%!)]
+&TR.SET SR4 Writer <swr>=&%1 %0=%2
+&TR.SETSTAGE SR4 Writer <swr>=think [set(%0,%1:[get(%!/stage)])]
+&TR.WIPE SR4 Writer <swr>=@wipe %0/%1
+@set SR4 Writer <swr>=INHERIT
+@set SR4 Writer <swr>=SAFE
+%% NOTE: the live Writer also carries build-time proof-harness triggers
+%% (TR.SETX/TR.SETY/TR.SETZ, TR.MARK/TR.MARK2) that write test values
+%% onto scratch objects. They are proof residue, not engine code, and
+%% are deliberately NOT shipped. TR.SET / TR.SETSTAGE / TR.WIPE /
+%% TR.PING above are the complete production surface.
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Data Dictionary <sdd>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Data Dictionary <sdd> - ALL book data as rows read by generic code (SR4A core, verified from book text). A new book item is a data row here, never new code. Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&OBJ.HEADER SR4 Data Dictionary <sdd>=SR4 Data Dictionary <sdd> - ALL book data as rows read by generic code (SR4A core, verified from book text). A new book item is a data row here, never new code. Owner spec: SR4-SYSTEM-SPEC.md.
+@set SR4 Data Dictionary <sdd>=INHERIT
+@set SR4 Data Dictionary <sdd>=SAFE
+%% (The Dictionary's ~640 book-data rows are in the DATA section
+%% at the end of this file, per the packaging spec — code and
+%% data ship separated.)
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Stat Setter <sss>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Stat Setter <sss> - shared compute pipeline (f.eff/f.fxsum/f.essx/f.skill/f.pool/f.armor/f.nuyen) + all stat-writing $commands (+attr/+skill/+group/+spec/+quality/+nquality/+contact/+know/+ware/+sin). Every other system CALLS these helpers; nothing re-implements them. Writes route through <swr>. Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.ATTR SR4 Stat Setter <sss>=$+attr *=*:think [setq(t,extract(u(%!/f.split,%0),1,1))];think [setq(a,lcstr(extract(u(%!/f.split,%0),2,1)))];think [setq(m,get(%qt/sr.meta))];think [setq(u,ifelse(%qm,extract(get([get(me/ref.dict)]/meta.%qm.min),member(get([get(me/ref.dict)]/lists.attributes),%qa),1),0))];think [setq(v,ifelse(%qm,extract(get([get(me/ref.dict)]/meta.%qm.max),member(get([get(me/ref.dict)]/lists.attributes),%qa),1),0))];think [setq(b,switch(1,[not(u(%!/f.canedit,%qt))],1,[cand(member(get([get(me/ref.dict)]/lists.attributes),%qa),isnum(%1),gte(%1,%qu),lte(%1,%qv))],2,[cand(member(get([get(me/ref.dict)]/lists.attributes),%qa),isnum(%1))],4,[cand(member(get([get(me/ref.dict)]/lists.special),%qa),isnum(%1),gte(%1,0),lte(%1,7))],3,0))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.attr.%qa,%1;@pemit %#=SET: [capstr(%qa)] = %1 on [name(%qt)].},4,{@pemit %#=%qa must be between %qu and %qv for a [capstr(%qm)].},3,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.%qa,%1;@pemit %#=SET: [capstr(%qa)] = %1 on [name(%qt)].},{@pemit %#=Unknown attribute or bad value. Attributes: [get([get(me/ref.dict)]/lists.attributes)] [get([get(me/ref.dict)]/lists.special)]}
+&CMD.CONTACT SR4 Stat Setter <sss>=$+contact *=*:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(cand(isnum(extract(%1,1,1,/)),isnum(extract(%1,2,1,/))))],2,0))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Syntax: +contact <name>=<Connection>/<Loyalty> (BP cost = Connection + Loyalty).},{@trigger [get(me/ref.writer)]/tr.set=%#,sr.contact.[edit(lcstr(%0),%b,_)],[extract(%1,1,1,/)] [extract(%1,2,1,/)];@pemit %#=SET: contact [capstr(%0)] (Connection [extract(%1,1,1,/)], Loyalty [extract(%1,2,1,/)]) = [add(extract(%1,1,1,/),extract(%1,2,1,/))] BP.}
+&CMD.GEAR SR4 Stat Setter <sss>=$+gear *:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(member(get([get(me/ref.dict)]/lists.gear),lcstr(%0)))],2,[member(get(%#/sr.gear),lcstr(%0))],3,[gt(add(u(%!/f.gearcost,%#),extract(get([get(me/ref.dict)]/gear.[lcstr(%0)]),1,1)),mul(ifelse(get(%#/sr.bpresources),get(%#/sr.bpresources),0),5000))],4,0))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Unknown gear. Available: [get([get(me/ref.dict)]/lists.gear)]},3,{@pemit %#=Already selected.},4,{@pemit %#=Not enough nuyen left for %0.},{@trigger [get(me/ref.writer)]/tr.set=%#,sr.gear,[setunion(get(%#/sr.gear),lcstr(%0))];@pemit %#=SELECTED: %0 ([extract(get([get(me/ref.dict)]/gear.[lcstr(%0)]),1,1)] nuyen). It will be issued when you enter the CharGen Waiting Room.}
+&CMD.GEARREMOVE SR4 Stat Setter <sss>=$+gear/remove *:think [setq(b,switch(1,[not(member(get(%#/sr.gear),%0))],1,0))];@switch %qb=1,{@pemit %#=Not selected.},{@trigger [get(me/ref.writer)]/tr.set=%#,sr.gear,[setdiff(get(%#/sr.gear),%0)];@pemit %#=REMOVED: %0 from selections. If already issued, it is reclaimed next time you enter the Waiting Room (chargen only).}
+&CMD.GROUP SR4 Stat Setter <sss>=$+group *=*:think [setq(b,switch(1,[not(u(%!/f.canedit,extract(u(%!/f.split,%0),1,1)))],1,[cand(member(get([get(me/ref.dict)]/lists.groups),lcstr(extract(u(%!/f.split,%0),2,1))),isnum(%1),gte(%1,0),lte(%1,4))],2,0))][setq(t,extract(u(%!/f.split,%0),1,1))][setq(a,lcstr(extract(u(%!/f.split,%0),2,1)))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.group.%qa,%1;@pemit %#=SET: skill group [capstr(%qa)] = %1 on [name(%qt)].},{@pemit %#=Unknown group or rating outside 0-4.}
+&CMD.KARMA SR4 Stat Setter <sss>=$+karma *=*:think [setq(b,switch(1,[not(orflags(%#,Wz))],1,[strmatch(pmatch(%0),#-1)],2,[not(cand(isnum(%1),gt(%1,0)))],3,4))];@switch %qb=1,{@pemit %#=Staff only: +karma <name>=<amount> awards Karma.},2,{@pemit %#=No such player.},3,{@pemit %#=Amount must be a positive number.},4,{@trigger [get(me/ref.writer)]/tr.set=[pmatch(%0)],sr.karma,[add(ifelse(get([pmatch(%0)]/sr.karma),get([pmatch(%0)]/sr.karma),0),%1)];@trigger [get(me/ref.writer)]/tr.set=[pmatch(%0)],sr.karmalife,[add(ifelse(get([pmatch(%0)]/sr.karmalife),get([pmatch(%0)]/sr.karmalife),0),%1)];@pemit %#=Awarded %1 Karma to %0. Lifetime earned drives Street Cred.}
+&CMD.KNOW SR4 Stat Setter <sss>=$+know *=*:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(cand(isnum(%1),gte(%1,0),lte(%1,6)))],2,0))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Rating must be 0-6.},{@trigger [get(me/ref.writer)]/tr.set=%#,sr.know.[edit(lcstr(%0),%b,_)],%1;@pemit %#=SET: knowledge [capstr(%0)] = %1. Free knowledge points = (Intuition + Logic) x 3; extra ratings cost 2 BP each.}
+&CMD.LANG SR4 Stat Setter <sss>=$+lang *=*:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(member(get([get(me/ref.dict)]/lists.langs),lcstr(%0)))],2,[not(cand(isnum(%1),gte(%1,1),lte(%1,6)))],3,4))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Languages: [get([get(me/ref.dict)]/lists.langs)] (your native tongue is free at rating N via +cg/native).},3,{@pemit %#=Language rating 1-6 (bought from the Knowledge pool).},4,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.lang.[lcstr(%0)],%1;@pemit %#=SET: language [capstr(%0)] = %1 (Knowledge pool).}
+&CMD.NOTO SR4 Stat Setter <sss>=$+noto *=*:think [setq(b,switch(1,[not(orflags(%#,Wz))],1,[strmatch(pmatch(%0),#-1)],2,[not(isnum(%1))],3,4))];@switch %qb=1,{@pemit %#=Staff only.},2,{@pemit %#=No such player.},3,{@pemit %#=Syntax: +noto <name>=<+/-amount>},4,{@trigger [get(me/ref.writer)]/tr.set=[pmatch(%0)],sr.notoadj,[add(ifelse(get([pmatch(%0)]/sr.notoadj),get([pmatch(%0)]/sr.notoadj),0),%1)];@pemit %#=Notoriety adjustment %1 applied to %0.}
+&CMD.NQUALITY SR4 Stat Setter <sss>=$+nquality *:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(member(get([get(me/ref.dict)]/lists.nqualities),lcstr(extract(%0,1,1,=))))],2,[strmatch(first(get([get(me/ref.dict)]/nqual.[lcstr(extract(%0,1,1,=))])),R)],3,4))];think [setq(k,lcstr(extract(%0,1,1,=)))];think [setq(v,extract(%0,2,1,=))];think [setq(u,extract(get([get(me/ref.dict)]/nqual.%qk),2,1))];think [setq(w,extract(get([get(me/ref.dict)]/nqual.%qk),3,1))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Unknown quality. See +cg/help for the list.},3,{@switch [cand(isnum(%qv),gte(%qv,%qu),lte(%qv,%qw))]=1,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.nquality.%qk,%qv;@pemit %#=SET: quality [capstr(%qk)] at %qv BP.},0,{@pemit %#=%qk costs between %qu and %qw BP - give the value: +nquality %qk=<bp>.}},4,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.nquality.%qk,[get([get(me/ref.dict)]/nqual.%qk)];@pemit %#=SET: quality [capstr(%qk)] at [get([get(me/ref.dict)]/nqual.%qk)] BP.}
+&CMD.QUALITY SR4 Stat Setter <sss>=$+quality *:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(member(get([get(me/ref.dict)]/lists.qualities),lcstr(extract(%0,1,1,=))))],2,[strmatch(first(get([get(me/ref.dict)]/qual.[lcstr(extract(%0,1,1,=))])),R)],3,4))];think [setq(k,lcstr(extract(%0,1,1,=)))];think [setq(v,extract(%0,2,1,=))];think [setq(u,extract(get([get(me/ref.dict)]/qual.%qk),2,1))];think [setq(w,extract(get([get(me/ref.dict)]/qual.%qk),3,1))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Unknown quality. See +cg/help for the list.},3,{@switch [cand(isnum(%qv),gte(%qv,%qu),lte(%qv,%qw))]=1,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.quality.%qk,%qv;@pemit %#=SET: quality [capstr(%qk)] at %qv BP.},0,{@pemit %#=%qk costs between %qu and %qw BP - give the value: +quality %qk=<bp>.}},4,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.quality.%qk,[get([get(me/ref.dict)]/qual.%qk)];@pemit %#=SET: quality [capstr(%qk)] at [get([get(me/ref.dict)]/qual.%qk)] BP.}
+&CMD.REP SR4 Stat Setter <sss>=$+rep:@pemit %#=REPUTATION - [name(%#)]: Street Cred [u(%!/f.cred,%#)] (lifetime Karma [ifelse(get(%#/sr.karmalife),get(%#/sr.karmalife),0)]/10, capped at Charisma) | Notoriety [u(%!/f.noto,%#)] | Public Awareness [u(%!/f.aware,%#)]. Unspent Karma: [ifelse(get(%#/sr.karma),get(%#/sr.karma),0)].
+&CMD.REPBURN SR4 Stat Setter <sss>=$+rep/burn:think [setq(b,switch(1,[lte(u(%!/f.noto,%#),0)],1,[lt(u(%!/f.cred,%#),2)],2,3))];@switch %qb=1,{@pemit %#=Your Notoriety is not above zero; nothing to burn.},2,{@pemit %#=Burning Notoriety takes 2 Street Cred: earn more lifetime Karma first. Current Cred [u(%!/f.cred,%#)], Notoriety [u(%!/f.noto,%#)].},3,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.karmalife,[sub(get(%#/sr.karmalife),20)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.notoadj,[sub(ifelse(get(%#/sr.notoadj),get(%#/sr.notoadj),0),1)];@pemit %#=You burn 2 Street Cred (20 lifetime Karma) to scrub your name: Notoriety drops by 1 (now [sub(u(%!/f.noto,%#),1)]).}
+&CMD.SIN SR4 Stat Setter <sss>=$+sin *=*:think [setq(k,first(%0))][setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[strmatch(%qk,fake)],2,[strmatch(%qk,real)],3,[strmatch(%qk,criminal)],4,0))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{think [setq(z,switch(1,[not(cand(isnum(%1),gte(%1,1),lte(%1,6)))],1,[gt(mul(%1,1000),u(%!/f.nuyen,%#))],2,3))];@switch %qz=1,{@pemit %#=Syntax: +sin fake=<rating 1-6> (cost: rating x 1000 nuyen).},2,{@pemit %#=Not enough nuyen left for a rating %1 fake SIN.},3,{think [setq(n,add(words(lattr(%#/sr.sin.fake*)),1))];@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.fake%qn,fake %1 0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.fake%qn.legalname,[name(%#)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.fake%qn.authority,UCAS;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.fake%qn.status,active;@pemit %#=FAKE SIN fake%qn created (rating %1, [mul(%1,1000)] nuyen). Set identity with +sin/set fake%qn/<field>=<value> (legalname dob citizenship address occupation). Present it with +sin/present fake%qn.}},3,{think [setq(z,switch(1,[cand(not(hasattr(%#,sr.nquality.sinner)),not(orflags(%#,Wz)))],1,2))];@switch %qz=1,{@pemit %#=A real SIN comes only from the SINner quality (runners are SINless by default).},2,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.real,real 0 0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.real.legalname,[name(%#)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.real.authority,UCAS;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.real.status,active;@pemit %#=REAL SIN recorded (from SINner). Identity fields pull from chargen data; set details with +sin/set real/<field>=<value>.}},4,{think [setq(z,switch(1,[cand(not(hasattr(%#,sr.nquality.sinner)),not(orflags(%#,Wz)))],1,2))];@switch %qz=1,{@pemit %#=A criminal SIN is issued on arrest (staff) or from the SINner quality at the criminal grade.},2,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.criminal,criminal 0 0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.criminal.authority,UCAS;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.criminal.status,active;@pemit %#=CRIMINAL SIN recorded. It sets no identity fields of its own.}},{@pemit %#=Syntax: +sin fake=<rating> | +sin real=x | +sin criminal=x}
+&CMD.SINPRESENT SR4 Stat Setter <sss>=$+sin/present *:think [setq(b,switch(1,[not(hasattr(%#,sr.sin.%0))],1,2))];@switch %qb=1,{@pemit %#=No SIN %0 on record.},2,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.sin.presented,%0;@pemit %#=Now presenting SIN %0 ([u(%!/f.sinnum,%#,%0)]). Your commlink broadcasts these credentials encrypted.}
+&CMD.SINSET SR4 Stat Setter <sss>=$+sin/set *=*:think [setq(b,switch(1,[not(hasattr(%#,sr.sin.[extract(%0,1,1,/)]) )],1,[cand(hasattr(%#,sr.sin.[extract(%0,1,1,/)].history),not(orflags(%#,Wz)))],4,[not(member(legalname dob citizenship address occupation authority,lcstr(extract(%0,2,1,/))))],2,3))];@switch %qb=1,{@pemit %#=No SIN [extract(%0,1,1,/)] on record.},4,{@pemit %#=That identity is locked - its backstopped history is already on file. Re-issue the fake to change it.},2,{@pemit %#=Fields: legalname dob citizenship address occupation authority.},3,{&stage [get(me/ref.writer)]=%1;@trigger [get(me/ref.writer)]/tr.setstage=%#,sr.sin.[extract(%0,1,1,/)].[lcstr(extract(%0,2,1,/))];@pemit %#=SIN [extract(%0,1,1,/)] field [lcstr(extract(%0,2,1,/))] set.}
+&CMD.SINSHOW SR4 Stat Setter <sss>=$+sin:@pemit %#=[center(SINs - [name(%#)],60,=)]%r[iter(lattr(%#/sr.sin.*),[switch(gt(member(real fake criminal,extract(get(%#/##),1,1)),0),1,{[setq(i,lcstr(edit(##,SR.SIN.,)))]%r[capstr(%qi)]: kind [extract(get(%#/##),1,1)] rating [extract(get(%#/##),2,1)] burn [extract(get(%#/##),3,1)] number [u(%!/f.sinnum,%#,%qi)] name [ifelse(get(%#/sr.sin.%qi.legalname),get(%#/sr.sin.%qi.legalname),-)] authority [ifelse(get(%#/sr.sin.%qi.authority),get(%#/sr.sin.%qi.authority),-)]},)],,%b)]%rPresented: [ifelse(get(%#/sr.sin.presented),get(%#/sr.sin.presented),none - you are SINless in public)]
+&CMD.SKILL SR4 Stat Setter <sss>=$+skill *=*:think [setq(b,switch(1,[not(u(%!/f.canedit,extract(u(%!/f.split,%0),1,1)))],1,[cand(member(get([get(me/ref.dict)]/lists.skills),lcstr(extract(u(%!/f.split,%0),2,1))),isnum(%1),gte(%1,0),lte(%1,6))],2,0))][setq(t,extract(u(%!/f.split,%0),1,1))][setq(a,lcstr(extract(u(%!/f.split,%0),2,1)))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.skill.%qa,%1;@pemit %#=SET: skill [capstr(%qa)] = %1 on [name(%qt)].},{@pemit %#=Unknown skill or rating outside 0-6.}
+&CMD.SPEC SR4 Stat Setter <sss>=$+spec *=*:@switch [u(%!/f.canedit,%#)]=0,{@pemit %#=You may only set your own stats.},[member(get([get(me/ref.dict)]/lists.skills),lcstr(%0))]=0,{@pemit %#=Unknown skill %0.},1,{&stage [get(me/ref.writer)]=%1;@trigger [get(me/ref.writer)]/tr.setstage=%#,sr.spec.[lcstr(%0)];@pemit %#=SET: specialization [capstr(%0)] ([%1]) - +2 dice when it applies.}
+&CMD.WARE SR4 Stat Setter <sss>=$+ware *=*:think [setq(k,lcstr(extract(%0,1,1,/)))];think [setq(g,ifelse(strmatch(%0,*/*),lcstr(extract(%0,2,1,/)),standard))];think [setq(r,switch(1,[not(u(%!/f.canedit,%#))],1,[not(strmatch(get(%#/sr.status),chargen))],11,[not(member(get([get(me/ref.dict)]/lists.ware),%qk))],2,[not(member(get([get(me/ref.dict)]/lists.grades),%qg))],3,[hasattr(%#,sr.ware.%qk)],4,[not(cand(isnum(%1),gte(%1,ifelse(gt(get([get(me/ref.dict)]/ware.%qk.max),0),1,0)),lte(%1,get([get(me/ref.dict)]/ware.%qk.max))))],5,[cand(strmatch(get(%#/sr.status),chargen),gt(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.avail),%1),12))],6,0))];think [setq(y,mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.cost),%1),get([get(me/ref.dict)]/grade.%qg.cost)))];think [setq(m,match(get([get(me/ref.dict)]/ware.%qk.fx),ip:*))];think [setq(z,u(%!/f.essx,%#,%qk,%qg,%1,none))];think [setq(x,cand(gt(%qm,0),gt(u(%!/f.fxsum,%#,ip),0)))];think [setq(n,u(%!/f.nuyen,%#))];think [ifelse(not(%qr),setq(r,switch(1,[gt(%qy,%qn)],7,[lte(%qz,0)],8,[%qx],9,10)),)];think [setq(k,lcstr(extract(%0,1,1,/)))];think [setq(g,ifelse(strmatch(%0,*/*),lcstr(extract(%0,2,1,/)),standard))];@switch %qr=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=Unknown ware. Available: [get([get(me/ref.dict)]/lists.ware)]},3,{@pemit %#=Grades in chargen: standard alpha.},4,{@pemit %#=%qk is already installed. Remove it first with +ware/remove %qk.},5,{@pemit %#=Bad rating for %qk (max [get([get(me/ref.dict)]/ware.%qk.max)]).},6,{@pemit %#=Availability exceeds the chargen limit of 12.},7,{@pemit %#=Not enough nuyen left ([u(%!/f.nuyen,%#)] available).},8,{@pemit %#=Essence would fall to [u(%!/f.essx,%#,%qk,%qg,%1,none)] - a character cannot survive Essence 0 or less.},9,{@pemit %#=Initiative-pass conflict: you already have an Initiative enhancement and %qk cannot combine with it.},11,{@pemit %#=Augmentation after chargen is fitted at a clinic, not with this command. See +clinic (+help +clinic).},10,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.ware.%qk,%qg %1;@pemit %#=INSTALLED: %qk ([%qg], rating %1) for [mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.cost),%1),get([get(me/ref.dict)]/grade.%qg.cost))] nuyen. Essence: [u(%!/f.ess,%#)] -> [u(%!/f.essx,%#,%qk,%qg,%1,none)]. Sheet, Initiative, armour and pools update automatically.}
+&CMD.WAREREMOVE SR4 Stat Setter <sss>=$+ware/remove *:think [setq(b,switch(1,[not(u(%!/f.canedit,%#))],1,[not(hasattr(%#,sr.ware.%0))],2,[not(strmatch(get(%#/sr.status),chargen))],3,4))];@switch %qb=1,{@pemit %#=You may only set your own stats.},2,{@pemit %#=%0 is not installed.},3,{@pemit %#=Post-chargen removal happens at a clinic (Essence-hole rules), not with this command.},4,{@trigger [get(me/ref.writer)]/tr.wipe=%#,sr.ware.%0;@pemit %#=REMOVED: %0. Essence: [u(%!/f.ess,%#)] -> [u(%!/f.essx,%#,none,standard,0,%0)]. Full chargen refund applied; every derived value reverts.}
+&F.ARMOR SR4 Stat Setter <sss>=[setq(a,u(%!/f.fxsum,%0,armor[lcstr(%1)]))][iter(lcon(%0),[ifelse(cand(hasattr(##,item.worn),strmatch(get(##/item.worn),1),strmatch(get(##/item.type),armor)),setq(a,add(%qa,get(##/item.armor[lcstr(%1)]))),)])][add(%qa,ifelse(strmatch(get(%0/sr.meta),troll),1,0))]
+&F.AWARE SR4 Stat Setter <sss>=[floor(fdiv(add(u(%!/f.cred,%0),u(%!/f.noto,%0)),3))]
+&F.BASE SR4 Stat Setter <sss>=[switch(%1,edge,get(%0/sr.edge),magic,get(%0/sr.magic),resonance,get(%0/sr.resonance),ifelse(get(%0/sr.attr.%1),get(%0/sr.attr.%1),0))]
+&F.CANEDIT SR4 Stat Setter <sss>=[or(eq(%#,%0),orflags(%#,Wz))]
+&F.CRED SR4 Stat Setter <sss>=[min(round(fdiv(ifelse(get(%0/sr.karmalife),get(%0/sr.karmalife),0),10)),u(%!/f.eff,%0,charisma))]
+&F.EFF SR4 Stat Setter <sss>=[switch(%1,edge,get(%0/sr.edge),magic,get(%0/sr.magic),resonance,get(%0/sr.resonance),essence,u(%!/f.ess,%0),[setq(b,ifelse(get(%0/sr.attr.%1),get(%0/sr.attr.%1),0))][setq(n,u(%!/f.fxsum,%0,%1))][switch(get(%0/sr.meta),,[add(%qb,%qn)],[min(add(%qb,%qn),extract(get([get(me/ref.dict)]/meta.[get(%0/sr.meta)].aug),member(get([get(me/ref.dict)]/lists.attributes),%1),1))])])]
+&F.ESS SR4 Stat Setter <sss>=[u(%!/f.essx,%0,none,standard,0,none)]
+&F.ESSX SR4 Stat Setter <sss>=[setq(c,0)][setq(b,0)][setq(d,0)][setq(a,0)][setq(y,)][setq(z,)][iter(lattr(%0/sr.ware.*),[setq(k,lcstr(edit(##,SR.WARE.,)))][switch(strmatch(%qk,%4),0,[setq(e,round(mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.ess),extract(get(%0/##),2,1)),get([get(me/ref.dict)]/grade.[extract(get(%0/##),1,1)])),2))][ifelse(strmatch(get([get(me/ref.dict)]/ware.%qk.type),cyber),setq(c,add(%qc,%qe)),setq(b,add(%qb,%qe)))],1,[setq(d,round(mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.ess),extract(get(%0/##),2,1)),get([get(me/ref.dict)]/grade.[extract(get(%0/##),1,1)])),2))][setq(y,get([get(me/ref.dict)]/ware.%qk.type))])])][switch(strmatch(%1,none),0,[setq(e,round(mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%1.ess),%3),get([get(me/ref.dict)]/grade.%2)),2))][setq(a,%qe)][setq(z,get([get(me/ref.dict)]/ware.%1.type))][ifelse(strmatch(get([get(me/ref.dict)]/ware.%1.type),cyber),setq(c,add(%qc,%qe)),setq(b,add(%qb,%qe)))])][setq(h,ifelse(cand(not(strmatch(get(%0/sr.status),chargen)),hasattr(%0,sr.hole.cyber)),get(%0/sr.hole.cyber),0))][setq(i,ifelse(cand(not(strmatch(get(%0/sr.status),chargen)),hasattr(%0,sr.hole.bio)),get(%0/sr.hole.bio),0))][ifelse(strmatch(%qy,cyber),setq(h,add(%qh,%qd)),ifelse(strmatch(%qy,bio),setq(i,add(%qi,%qd)),))][setq(p,add(%qc,%qh))][setq(s,add(%qb,%qi))][ifelse(strmatch(%qz,cyber),setq(p,sub(%qp,min(%qa,%qh))),ifelse(strmatch(%qz,bio),setq(s,sub(%qs,min(%qa,%qi))),))][round(sub(6,ifelse(gte(%qp,%qs),add(%qp,fdiv(%qs,2)),add(%qs,fdiv(%qp,2)))),2)]
+&F.FXONE SR4 Stat Setter <sss>=[setq(k,lcstr(edit(%1,SR.WARE.,)))][setq(w,match(get([get(me/ref.dict)]/ware.%qk.fx),%2:*))][ifelse(%qw,[setq(d,extract(extract(get([get(me/ref.dict)]/ware.%qk.fx),%qw,1),2,1,:))][ifelse(strmatch(%qd,R),extract(get(%0/%1),2,1),%qd)],0)]
+&F.FXSUM SR4 Stat Setter <sss>=[ladd(iter(lattr(%0/sr.ware.*),u(%!/f.fxone,%0,##,%1),,%b))]
+&F.GEARCOST SR4 Stat Setter <sss>=[setq(s,0)][iter(get(%0/sr.gear),setq(s,add(%qs,extract(get([get(me/ref.dict)]/gear.##),1,1))))]%qs
+&F.NOTO SR4 Stat Setter <sss>=[add(ifelse(get(%0/sr.notoadj),get(%0/sr.notoadj),0),ladd(iter(lattr(%0/sr.nquality.*),ifelse(get([get(me/ref.dict)]/nqual.[lcstr(edit(##,SR.NQUALITY.,))].noto),1,0),,%b)),sub(0,ladd(iter(lattr(%0/sr.quality.*),ifelse(get([get(me/ref.dict)]/qual.[lcstr(edit(##,SR.QUALITY.,))].noto),1,0),,%b))))]
+&F.NUYEN SR4 Stat Setter <sss>=[switch(get(%0/sr.sticks),1,[setq(s,ifelse(get(%0/sr.nuyen2),get(%0/sr.nuyen2),0))][iter(lcon(%0),[ifelse(strmatch(get(##/item.key),credstick),setq(s,add(%qs,u(%!/f.stickbal,##))),)])]%qs,sub(mul(ifelse(get(%0/sr.bpresources),get(%0/sr.bpresources),0),5000),add(u(%!/f.warecost,%0),u(%!/f.gearcost,%0),u(%!/f.sincost,%0))))]
+&F.POOL SR4 Stat Setter <sss>=[max(0,sub(ladd(iter(edit(%1,+,%b),u(%!/f.poolone,%0,##),,%b)),add(idiv(ifelse(get(%0/sr.dmg.phys),get(%0/sr.dmg.phys),0),3),idiv(ifelse(get(%0/sr.dmg.stun),get(%0/sr.dmg.stun),0),3))))]
+&F.POOLONE SR4 Stat Setter <sss>=[ifelse(isnum(%1),%1,ifelse(gt(member(get([get(me/ref.dict)]/lists.attributes),%1),0),u(%!/f.eff,%0,%1),ifelse(gt(member(get([get(me/ref.dict)]/lists.special),%1),0),u(%!/f.base,%0,%1),ifelse(gt(member(get([get(me/ref.dict)]/lists.skills),%1),0),add(u(%!/f.skill,%0,%1),ifelse(hasattr(%0,sr.spec.%1),2,0),ifelse(gt(member(get([get(me/ref.dict)]/lists.attributes.physical),extract(get([get(me/ref.dict)]/skill.%1),1,1)),0),u(%!/f.fxsum,%0,physpool),0)),0))))]
+&F.SINCOST SR4 Stat Setter <sss>=[setq(s,0)][iter(lattr(%0/sr.sin.*),[switch(strmatch(##,SR.SIN.*.*),0,[ifelse(strmatch(extract(get(%0/##),1,1),fake),setq(s,add(%qs,mul(extract(get(%0/##),2,1),1000))),)])])][iter(lattr(%0/sr.sinlic.*),setq(s,add(%qs,mul(get(%0/##),100))))]%qs
+&F.SINNUM SR4 Stat Setter <sss>=[setq(a,ifelse(get(%0/sr.sin.%1.authority),get(%0/sr.sin.%1.authority),UCAS))][setq(d,ifelse(get(%0/sr.sin.%1.dob),edit(get(%0/sr.sin.%1.dob),-,),20500101))][setq(s,mod(add(mul(extract(%qd,1,4),7),mul(extract(%qd,5,2),3),mul(extract(%qd,7,2),11),strlen(get(%0/sr.sin.%1.legalname))),10))][strcat(%qa,-,%qd,-,[mid(strcat(0000,secs()),6,4)],-,%qs)]
+&F.SKILL SR4 Stat Setter <sss>=[setq(i,ifelse(get(%0/sr.skill.%1),get(%0/sr.skill.%1),0))][setq(g,extract(get([get(me/ref.dict)]/skill.%1),2,1))][max(%qi,ifelse(strmatch(%qg,none),0,ifelse(get(%0/sr.group.%qg),get(%0/sr.group.%qg),0)))]
+&F.SPLIT SR4 Stat Setter <sss>=[ifelse(strmatch(%0,*/*),strcat(pmatch(extract(%0,1,1,/)),%b,extract(%0,2,1,/)),strcat(%#,%b,%0))]
+&F.STICKBAL SR4 Stat Setter <sss>=[extract(extract(get(%0/item.ledger),words(get(%0/item.ledger)),1),3,1,:)]
+&F.WARECOST SR4 Stat Setter <sss>=[setq(s,0)][iter(lattr(%0/sr.ware.*),[setq(k,lcstr(edit(##,SR.WARE.,)))][setq(s,add(%qs,mul(u(%!/f.wareval,get([get(me/ref.dict)]/ware.%qk.cost),extract(get(%0/##),2,1)),get([get(me/ref.dict)]/grade.[extract(get(%0/##),1,1)].cost))))])]%qs
+&F.WAREVAL SR4 Stat Setter <sss>=[switch(first(%0),L,extract(%0,add(%1,1),1),P,mul(extract(%0,2,1),%1),F,extract(%0,2,1),0)]
+&OBJ.HEADER SR4 Stat Setter <sss>=SR4 Stat Setter <sss> - shared compute pipeline (f.eff/f.fxsum/f.essx/f.skill/f.pool/f.armor/f.nuyen) + all stat-writing $commands (+attr/+skill/+group/+spec/+quality/+nquality/+contact/+know/+ware/+sin). Every other system CALLS these helpers; nothing re-implements them. Writes route through <swr>. Owner spec: SR4-SYSTEM-SPEC.md.
+@set SR4 Stat Setter <sss>=INHERIT
+@set SR4 Stat Setter <sss>=SAFE
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Roller <sro>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Roller <sro> - THE roll engine: f.dice/f.rollres serve threshold, opposed, extended and Edge rolls; pools come from <sss> f.pool. Glitch = half or more of pool are 1s (SR4A p.62); critical glitch = glitch with 0 hits. Rule of Six only when Edge is spent. Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.EXT SR4 Roller <sro>=$+ext *=*:think [setq(b,switch(1,[not(cand(isnum(%1),gt(%1,0)))],1,2))];@switch %qb=1,{@pemit %#=Syntax: +ext <expr>=<threshold> (Extended Test, SR4A p.64: cumulative -1 die after the first roll).},2,{[setq(p,u([get(me/ref.setter)]/f.pool,%#,%0))][setq(t,0)][setq(n,0)][setq(l,)][setq(g,0)][iter(lnum(1,%qp),[ifelse(lt(%qt,%1),[setq(c,sub(%qp,sub(##,1)))][setq(r,u(%!/f.rollres,%qc,0))][setq(t,add(%qt,extract(%qr,2,1,|)))][setq(n,add(%qn,1))][setq(l,strcat(%ql,ifelse(%ql,%b,),extract(%qr,2,1,|)))][ifelse(extract(%qr,4,1,|),setq(g,1),)],)])]@pemit %#=EXTENDED [name(%#)]: %0 (start pool %qp) vs threshold %1 -> rolls: %qn, hits per roll: %ql, total %qt: [ifelse(gte(%qt,%1),COMPLETE,INCOMPLETE - ran out of dice)][ifelse(%qg,%b(GLITCHED during the test),)];@remit %l=[name(%#)] works at %0 (Extended): %qt/[ %1 ] hits in %qn rolls.}
+&CMD.ROLL SR4 Roller <sro>=$+roll *:[setq(p,u([get(me/ref.setter)]/f.pool,%#,%0))][setq(r,u(%!/f.rollres,%qp,0))]@pemit %#=ROLL [name(%#)]: %0 = pool %qp -> dice: [extract(%qr,1,1,|)] | hits: [extract(%qr,2,1,|)][ifelse(extract(%qr,4,1,|),%bGLITCH!,)][ifelse(extract(%qr,5,1,|),%bCRITICAL GLITCH!,)];@remit %l=[name(%#)] rolls %0: [extract(%qr,2,1,|)] hits.
+&CMD.ROLLEDGE SR4 Roller <sro>=$+roll/edge *:@switch [gt(ifelse(get(%#/sr.edgeleft),get(%#/sr.edgeleft),0),0)]=0,{@pemit %#=No Edge left to spend.},1,{think [setq(p,add(u([get(me/ref.setter)]/f.pool,%#,%0),u([get(me/ref.setter)]/f.eff,%#,edge)))];think [setq(r,u(%!/f.rollres,%qp,1))];@trigger [get(me/ref.writer)]/tr.set=%#,sr.edgeleft,[sub(get(%#/sr.edgeleft),1)];@pemit %#=ROLL (EDGE) [name(%#)]: %0 = pool %qp (incl. Edge, Rule of Six) -> dice: [extract(%qr,1,1,|)] | hits: [extract(%qr,2,1,|)][ifelse(extract(%qr,4,1,|),%bGLITCH!,)][ifelse(extract(%qr,5,1,|),%bCRITICAL GLITCH!,)] - Edge left: [sub(get(%#/sr.edgeleft),1)];@remit %l=[name(%#)] burns Edge and rolls %0: [extract(%qr,2,1,|)] hits.}
+&CMD.ROLLSECRET SR4 Roller <sro>=$+roll/secret *:@switch [strmatch(%0,)]=1,{@pemit %#=Syntax: +roll/secret <expr> (result goes to staff only - e.g. Language tests).},0,{think [setq(p,u([get(me/ref.setter)]/f.pool,%#,%0))];think [setq(r,u(%!/f.rollres,%qp,0))];@trigger %!/tr.secret=%#,%0 = pool %qp -> dice: [extract(%qr,1,1,|)] | hits: [extract(%qr,2,1,|)][ifelse(extract(%qr,4,1,|),%bGLITCH!,)][ifelse(extract(%qr,5,1,|),%bCRITICAL GLITCH!,)],[lwho()];@pemit %#=Secret roll made (%0). The result goes to staff only.}
+&CMD.ROLLTHR SR4 Roller <sro>=$+roll/* *:@switch [strmatch(%0,edge)]=1,{},0,{[setq(p,u([get(me/ref.setter)]/f.pool,%#,%1))][setq(r,u(%!/f.rollres,%qp,0))]@pemit %#=ROLL [name(%#)]: %1 = pool %qp -> dice: [extract(%qr,1,1,|)] | hits: [extract(%qr,2,1,|)] vs threshold %0: [ifelse(gte(extract(%qr,2,1,|),%0),SUCCESS,FAILURE)][ifelse(extract(%qr,4,1,|),%bGLITCH!,)][ifelse(extract(%qr,5,1,|),%bCRITICAL GLITCH!,)];@remit %l=[name(%#)] rolls %1 vs threshold %0: [extract(%qr,2,1,|)] hits.}
+&CMD.VS SR4 Roller <sro>=$+vs *=*:think [setq(b,switch(1,[strmatch(pmatch(extract(%1,1,1,/)),#-1)],1,2))];@switch %qb=1,{@pemit %#=No such player: [extract(%1,1,1,/)].},2,{[setq(t,pmatch(extract(%1,1,1,/)))][setq(e,extract(%1,2,1,/))][setq(p,u([get(me/ref.setter)]/f.pool,%#,%0))][setq(r,u(%!/f.rollres,%qp,0))][setq(u,u([get(me/ref.setter)]/f.pool,%qt,%qe))][setq(s,u(%!/f.rollres,%qu,0))]@pemit %#=OPPOSED [name(%#)] %0 (pool %qp, hits [extract(%qr,2,1,|)]) vs [name(%qt)] %qe (pool %qu, hits [extract(%qs,2,1,|)]): [switch(1,gt(extract(%qr,2,1,|),extract(%qs,2,1,|)),YOU WIN,lt(extract(%qr,2,1,|),extract(%qs,2,1,|)),YOU LOSE,TIE)];@remit %l=[name(%#)] vs [name(%qt)]: [extract(%qr,2,1,|)] to [extract(%qs,2,1,|)] hits.}
+&F.DICE SR4 Roller <sro>=[iter(lnum(1,%0),add(rand(6),1),,%b)]
+&F.DICEX SR4 Roller <sro>=[iter(%0,ifelse(eq(##,6),strcat(6,%b,u(%!/f.dicex,add(rand(6),1))),##),,%b)]
+&F.HITS SR4 Roller <sro>=[ladd(iter(%0,ifelse(gte(##,5),1,0),,%b))]
+&F.ONES SR4 Roller <sro>=[ladd(iter(%0,ifelse(eq(##,1),1,0),,%b))]
+&F.ROLLRES SR4 Roller <sro>=[setq(d,ifelse(%1,u(%!/f.dicex,u(%!/f.dice,%0)),u(%!/f.dice,%0)))][setq(h,u(%!/f.hits,%qd))][setq(o,u(%!/f.ones,%qd))][setq(g,and(gt(%0,0),gte(mul(%qo,2),%0)))]%qd|%qh|%qo|%qg|[and(%qg,eq(%qh,0))]
+&OBJ.HEADER SR4 Roller <sro>=SR4 Roller <sro> - THE roll engine: f.dice/f.rollres serve threshold, opposed, extended and Edge rolls; pools come from <sss> f.pool. Glitch = half or more of pool are 1s (SR4A p.62); critical glitch = glitch with 0 hits. Rule of Six only when Edge is spent. Owner spec: SR4-SYSTEM-SPEC.md.
+&TR.SECRET SR4 Roller <sro>=@switch [not(%2)]=1,,0,{@switch [orflags(first(%2),Wz)]=1,{@pemit [first(%2)]=SECRET ROLL by [name(%0)]: %1},0,{};@trigger %!/tr.secret=%0,%1,[rest(%2)]}
+@set SR4 Roller <sro>=INHERIT
+@set SR4 Roller <sro>=SAFE
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Sheet <ssh>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Sheet <ssh> - +sheet: every number is computed live by <sss> f.eff/f.pool/f.armor, so ware, wounds and armour are always current. Format: base (effective) when they differ. Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.LEXICON SR4 Sheet <ssh>=$+lexicon *:@pemit %#=The Seattle lexicon is still being compiled (the dictionary reserves the lexicon table kind: term, language/register, meaning, usage, register flags, citation). No entry for "%0" yet.
+&CMD.REFERENCE SR4 Sheet <ssh>=$+reference *:think [setq(z,lcstr(%0))];think [setq(b,switch(1,[hasattr([get(me/ref.dict)],ware.%qz.summary)],1,[hasattr([get(me/ref.dict)],gear.%qz.summary)],2,[hasattr([get(me/ref.dict)],qual.%qz.summary)],3,[hasattr([get(me/ref.dict)],nqual.%qz.summary)],4,[hasattr([get(me/ref.dict)],meta.%qz.bp)],5,0))];@switch %qb=1,{@pemit %#=[center(REFERENCE - [capstr(%qz)] - WARE,66,=)]%r[get([get(me/ref.dict)]/ware.%qz.summary)]%rType [get([get(me/ref.dict)]/ware.%qz.type)] | Essence [get([get(me/ref.dict)]/ware.%qz.ess)] | Availability [get([get(me/ref.dict)]/ware.%qz.avail)] | Cost [get([get(me/ref.dict)]/ware.%qz.cost)]%r[u(%!/f.refline,ware.%qz)]},2,{@pemit %#=[center(REFERENCE - [capstr(%qz)] - GEAR,66,=)]%r[get([get(me/ref.dict)]/gear.%qz.summary)]%rCost [extract(get([get(me/ref.dict)]/gear.%qz),1,1)] nuyen | Availability [extract(get([get(me/ref.dict)]/gear.%qz),2,1)]%r[u(%!/f.refline,gear.%qz)]},3,{@pemit %#=[center(REFERENCE - [capstr(%qz)] - QUALITY,66,=)]%r[get([get(me/ref.dict)]/qual.%qz.summary)]%rCost [get([get(me/ref.dict)]/qual.%qz)] BP%r[u(%!/f.refline,qual.%qz)]},4,{@pemit %#=[center(REFERENCE - [capstr(%qz)] - NEGATIVE QUALITY,66,=)]%r[get([get(me/ref.dict)]/nqual.%qz.summary)]%rBonus [get([get(me/ref.dict)]/nqual.%qz)] BP%r[u(%!/f.refline,nqual.%qz)]},5,{@pemit %#=[center(REFERENCE - [capstr(%qz)] - METATYPE,66,=)]%r[get([get(me/ref.dict)]/meta.%qz.summary)]%rCost [get([get(me/ref.dict)]/meta.%qz.bp)] BP | [get([get(me/ref.dict)]/meta.%qz.notes)]%r[u(%!/f.refline,meta.%qz)]},0,{@pemit %#=No reference entry for "%0" yet. Reference coverage grows with the data-ingestion tranches; everything in the dictionary carries its book and page.}
+&CMD.SHEET SR4 Sheet <ssh>=$+sheet *:think [setq(b,switch(1,[strmatch(%0,)],1,[strmatch(pmatch(%0),#-1)],2,[not(cand(eq(pmatch(%0),%#),orflags(%#,Wz),orflags(pmatch(%0),Wz)))],3,4))];think [setq(t,pmatch(%0))];@switch %qb=1,{@pemit %#=Syntax: +sheet <name>},2,{@pemit %#=No such player: %0},3,{@pemit %#=Sheets are private; staff may view any.},4,{@pemit %#=[center(SHADOWRUN - [name(%qt)] - [capstr(ifelse(get(%qt/sr.meta),get(%qt/sr.meta),?))] - [ifelse(get(%qt/sr.status),get(%qt/sr.status),no chargen)],72,=)];@pemit %#=Attributes (base/augmented):%rBOD: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,body),u([get(me/ref.setter)]/f.eff,%qt,body)),u([get(me/ref.setter)]/f.eff,%qt,body),strcat(u([get(me/ref.setter)]/f.base,%qt,body),/,u([get(me/ref.setter)]/f.eff,%qt,body)))] | AGI: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,agility),u([get(me/ref.setter)]/f.eff,%qt,agility)),u([get(me/ref.setter)]/f.eff,%qt,agility),strcat(u([get(me/ref.setter)]/f.base,%qt,agility),/,u([get(me/ref.setter)]/f.eff,%qt,agility)))] | REA: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,reaction),u([get(me/ref.setter)]/f.eff,%qt,reaction)),u([get(me/ref.setter)]/f.eff,%qt,reaction),strcat(u([get(me/ref.setter)]/f.base,%qt,reaction),/,u([get(me/ref.setter)]/f.eff,%qt,reaction)))] | STR: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,strength),u([get(me/ref.setter)]/f.eff,%qt,strength)),u([get(me/ref.setter)]/f.eff,%qt,strength),strcat(u([get(me/ref.setter)]/f.base,%qt,strength),/,u([get(me/ref.setter)]/f.eff,%qt,strength)))]%rCHA: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,charisma),u([get(me/ref.setter)]/f.eff,%qt,charisma)),u([get(me/ref.setter)]/f.eff,%qt,charisma),strcat(u([get(me/ref.setter)]/f.base,%qt,charisma),/,u([get(me/ref.setter)]/f.eff,%qt,charisma)))] | INT: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,intuition),u([get(me/ref.setter)]/f.eff,%qt,intuition)),u([get(me/ref.setter)]/f.eff,%qt,intuition),strcat(u([get(me/ref.setter)]/f.base,%qt,intuition),/,u([get(me/ref.setter)]/f.eff,%qt,intuition)))] | LOG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,logic),u([get(me/ref.setter)]/f.eff,%qt,logic)),u([get(me/ref.setter)]/f.eff,%qt,logic),strcat(u([get(me/ref.setter)]/f.base,%qt,logic),/,u([get(me/ref.setter)]/f.eff,%qt,logic)))] | WIL: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,willpower),u([get(me/ref.setter)]/f.eff,%qt,willpower)),u([get(me/ref.setter)]/f.eff,%qt,willpower),strcat(u([get(me/ref.setter)]/f.base,%qt,willpower),/,u([get(me/ref.setter)]/f.eff,%qt,willpower)))]%rEDG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,edge),u([get(me/ref.setter)]/f.eff,%qt,edge)),u([get(me/ref.setter)]/f.eff,%qt,edge),strcat(u([get(me/ref.setter)]/f.base,%qt,edge),/,u([get(me/ref.setter)]/f.eff,%qt,edge)))] (left: [ifelse(get(%qt/sr.edgeleft),get(%qt/sr.edgeleft),0)]) | ESS: [u([get(me/ref.setter)]/f.ess,%qt)] | MAG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,magic),u([get(me/ref.setter)]/f.eff,%qt,magic)),u([get(me/ref.setter)]/f.eff,%qt,magic),strcat(u([get(me/ref.setter)]/f.base,%qt,magic),/,u([get(me/ref.setter)]/f.eff,%qt,magic)))] | RES: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,resonance),u([get(me/ref.setter)]/f.eff,%qt,resonance)),u([get(me/ref.setter)]/f.eff,%qt,resonance),strcat(u([get(me/ref.setter)]/f.base,%qt,resonance),/,u([get(me/ref.setter)]/f.eff,%qt,resonance)))] | BP: [u([get(me/ref.chargen)]/f.bp,%qt)]/400;@pemit %#=Initiative: [add(u([get(me/ref.setter)]/f.eff,%qt,intuition),u([get(me/ref.setter)]/f.eff,%qt,reaction))] | Initiative Passes: [add(1,u([get(me/ref.setter)]/f.fxsum,%qt,ip))] | Armour B/I: [u([get(me/ref.setter)]/f.armor,%qt,B)]/[u([get(me/ref.setter)]/f.armor,%qt,I)] | Nuyen: [u([get(me/ref.setter)]/f.nuyen,%qt)];@pemit %#=Damage - Physical: [ifelse(get(%qt/sr.dmg.phys),get(%qt/sr.dmg.phys),0)]/[u([get(me/ref.tracks)]/f.max,%qt,phys)] (overflow [u([get(me/ref.tracks)]/f.max,%qt,overflow)]) | Stun: [ifelse(get(%qt/sr.dmg.stun),get(%qt/sr.dmg.stun),0)]/[u([get(me/ref.tracks)]/f.max,%qt,stun)];@pemit %#=REPUTATION - Street Cred: [u([get(me/ref.setter)]/f.cred,%qt)] | Notoriety: [u([get(me/ref.setter)]/f.noto,%qt)] | Public Awareness: [u([get(me/ref.setter)]/f.aware,%qt)] | Karma: [ifelse(get(%qt/sr.karma),get(%qt/sr.karma),0)] unspent / [ifelse(get(%qt/sr.karmalife),get(%qt/sr.karmalife),0)] lifetime;@pemit %#=Skills: [iter(get([get(me/ref.dict)]/lists.skills),u(me/f.skilline,%qt,##),,%b)];@pemit %#=Qualities: [iter(lattr(%qt/sr.quality.*),u(me/f.qualine,%qt,##),,%b)] [iter(lattr(%qt/sr.nquality.*),u(me/f.nqualine,%qt,##),,%b)];@pemit %#=Ware: [iter(lattr(%qt/sr.ware.*),u(me/f.wareline,%qt,##),,%b)] - Essence totalled by the two-pool rule.;@pemit %#=Gear selected: [ifelse(get(%qt/sr.gear),get(%qt/sr.gear),none)] | SINs: [iter(lattr(%qt/sr.sin.*),switch(strmatch(##,SR.SIN.*.*),0,strcat(lcstr(edit(##,SR.SIN.,)),%b,)),,%b)] presented: [ifelse(get(%qt/sr.sin.presented),get(%qt/sr.sin.presented),none)];@pemit %#=Contacts: [iter(lattr(%qt/sr.contact.*),u(me/f.contactline,%qt,##),,%b)] | Knowledge: [iter(lattr(%qt/sr.know.*),u(me/f.knowline,%qt,##),,%b)]}
+&CMD.SHEETME SR4 Sheet <ssh>=$+sheet:think [setq(t,%#)];@switch [not(get(%#/sr.meta))]=1,{@pemit %#=No chargen started. Run +cg/start <metatype>.},0,{@pemit %#=[center(SHADOWRUN - [name(%qt)] - [capstr(ifelse(get(%qt/sr.meta),get(%qt/sr.meta),?))] - [ifelse(get(%qt/sr.status),get(%qt/sr.status),no chargen)],72,=)];@pemit %#=Attributes (base/augmented):%rBOD: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,body),u([get(me/ref.setter)]/f.eff,%qt,body)),u([get(me/ref.setter)]/f.eff,%qt,body),strcat(u([get(me/ref.setter)]/f.base,%qt,body),/,u([get(me/ref.setter)]/f.eff,%qt,body)))] | AGI: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,agility),u([get(me/ref.setter)]/f.eff,%qt,agility)),u([get(me/ref.setter)]/f.eff,%qt,agility),strcat(u([get(me/ref.setter)]/f.base,%qt,agility),/,u([get(me/ref.setter)]/f.eff,%qt,agility)))] | REA: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,reaction),u([get(me/ref.setter)]/f.eff,%qt,reaction)),u([get(me/ref.setter)]/f.eff,%qt,reaction),strcat(u([get(me/ref.setter)]/f.base,%qt,reaction),/,u([get(me/ref.setter)]/f.eff,%qt,reaction)))] | STR: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,strength),u([get(me/ref.setter)]/f.eff,%qt,strength)),u([get(me/ref.setter)]/f.eff,%qt,strength),strcat(u([get(me/ref.setter)]/f.base,%qt,strength),/,u([get(me/ref.setter)]/f.eff,%qt,strength)))]%rCHA: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,charisma),u([get(me/ref.setter)]/f.eff,%qt,charisma)),u([get(me/ref.setter)]/f.eff,%qt,charisma),strcat(u([get(me/ref.setter)]/f.base,%qt,charisma),/,u([get(me/ref.setter)]/f.eff,%qt,charisma)))] | INT: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,intuition),u([get(me/ref.setter)]/f.eff,%qt,intuition)),u([get(me/ref.setter)]/f.eff,%qt,intuition),strcat(u([get(me/ref.setter)]/f.base,%qt,intuition),/,u([get(me/ref.setter)]/f.eff,%qt,intuition)))] | LOG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,logic),u([get(me/ref.setter)]/f.eff,%qt,logic)),u([get(me/ref.setter)]/f.eff,%qt,logic),strcat(u([get(me/ref.setter)]/f.base,%qt,logic),/,u([get(me/ref.setter)]/f.eff,%qt,logic)))] | WIL: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,willpower),u([get(me/ref.setter)]/f.eff,%qt,willpower)),u([get(me/ref.setter)]/f.eff,%qt,willpower),strcat(u([get(me/ref.setter)]/f.base,%qt,willpower),/,u([get(me/ref.setter)]/f.eff,%qt,willpower)))]%rEDG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,edge),u([get(me/ref.setter)]/f.eff,%qt,edge)),u([get(me/ref.setter)]/f.eff,%qt,edge),strcat(u([get(me/ref.setter)]/f.base,%qt,edge),/,u([get(me/ref.setter)]/f.eff,%qt,edge)))] (left: [ifelse(get(%qt/sr.edgeleft),get(%qt/sr.edgeleft),0)]) | ESS: [u([get(me/ref.setter)]/f.ess,%qt)] | MAG: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,magic),u([get(me/ref.setter)]/f.eff,%qt,magic)),u([get(me/ref.setter)]/f.eff,%qt,magic),strcat(u([get(me/ref.setter)]/f.base,%qt,magic),/,u([get(me/ref.setter)]/f.eff,%qt,magic)))] | RES: [ifelse(eq(u([get(me/ref.setter)]/f.base,%qt,resonance),u([get(me/ref.setter)]/f.eff,%qt,resonance)),u([get(me/ref.setter)]/f.eff,%qt,resonance),strcat(u([get(me/ref.setter)]/f.base,%qt,resonance),/,u([get(me/ref.setter)]/f.eff,%qt,resonance)))] | BP: [u([get(me/ref.chargen)]/f.bp,%qt)]/400;@pemit %#=Initiative: [add(u([get(me/ref.setter)]/f.eff,%qt,intuition),u([get(me/ref.setter)]/f.eff,%qt,reaction))] | Initiative Passes: [add(1,u([get(me/ref.setter)]/f.fxsum,%qt,ip))] | Armour B/I: [u([get(me/ref.setter)]/f.armor,%qt,B)]/[u([get(me/ref.setter)]/f.armor,%qt,I)] | Nuyen: [u([get(me/ref.setter)]/f.nuyen,%qt)];@pemit %#=Damage - Physical: [ifelse(get(%qt/sr.dmg.phys),get(%qt/sr.dmg.phys),0)]/[u([get(me/ref.tracks)]/f.max,%qt,phys)] (overflow [u([get(me/ref.tracks)]/f.max,%qt,overflow)]) | Stun: [ifelse(get(%qt/sr.dmg.stun),get(%qt/sr.dmg.stun),0)]/[u([get(me/ref.tracks)]/f.max,%qt,stun)];@pemit %#=REPUTATION - Street Cred: [u([get(me/ref.setter)]/f.cred,%qt)] | Notoriety: [u([get(me/ref.setter)]/f.noto,%qt)] | Public Awareness: [u([get(me/ref.setter)]/f.aware,%qt)] | Karma: [ifelse(get(%qt/sr.karma),get(%qt/sr.karma),0)] unspent / [ifelse(get(%qt/sr.karmalife),get(%qt/sr.karmalife),0)] lifetime;@pemit %#=Skills: [iter(get([get(me/ref.dict)]/lists.skills),u(me/f.skilline,%qt,##),,%b)];@pemit %#=Qualities: [iter(lattr(%qt/sr.quality.*),u(me/f.qualine,%qt,##),,%b)] [iter(lattr(%qt/sr.nquality.*),u(me/f.nqualine,%qt,##),,%b)];@pemit %#=Ware: [iter(lattr(%qt/sr.ware.*),u(me/f.wareline,%qt,##),,%b)] - Essence totalled by the two-pool rule.;@pemit %#=Gear selected: [ifelse(get(%qt/sr.gear),get(%qt/sr.gear),none)] | SINs: [iter(lattr(%qt/sr.sin.*),switch(strmatch(##,SR.SIN.*.*),0,strcat(lcstr(edit(##,SR.SIN.,)),%b,)),,%b)] presented: [ifelse(get(%qt/sr.sin.presented),get(%qt/sr.sin.presented),none)];@pemit %#=Contacts: [iter(lattr(%qt/sr.contact.*),u(me/f.contactline,%qt,##),,%b)] | Knowledge: [iter(lattr(%qt/sr.know.*),u(me/f.knowline,%qt,##),,%b)]}
+&CMD.STAT SR4 Sheet <ssh>=$+stat *:think [setq(z,lcstr(%0))];think [setq(b,switch(1,[hasattr([get(me/ref.dict)],ware.%qz.summary)],1,[hasattr([get(me/ref.dict)],gear.%qz.summary)],2,0))];@switch %qb=1,{@pemit %#=[center(STAT - [capstr(%qz)] - WARE,66,=)]%r[get([get(me/ref.dict)]/ware.%qz.summary)]%rEssence [get([get(me/ref.dict)]/ware.%qz.ess)] | Avail [get([get(me/ref.dict)]/ware.%qz.avail)] | Cost [get([get(me/ref.dict)]/ware.%qz.cost)] | Effects [get([get(me/ref.dict)]/ware.%qz.fx)] [get([get(me/ref.dict)]/ware.%qz.notes)]%r[u(%!/f.refline,ware.%qz)]},2,{@pemit %#=[center(STAT - [capstr(%qz)] - GEAR,66,=)]%r[get([get(me/ref.dict)]/gear.%qz.summary)]%rCost [extract(get([get(me/ref.dict)]/gear.%qz),1,1)] nuyen | Availability [extract(get([get(me/ref.dict)]/gear.%qz),2,1)]%r[u(%!/f.refline,gear.%qz)]},0,{@pemit %#=No stat block for "%0" yet. Stat blocks are category-formatted (ware, gear; vehicle and program blocks join at their tranches).}
+&F.CONTACTLINE SR4 Sheet <ssh>=[strcat(capstr(lcstr(edit(%1,SR.CONTACT.,))),%bC,extract(get(%0/%1),1,1),/L,extract(get(%0/%1),2,1),%b|%b)]
+&F.KNOWLINE SR4 Sheet <ssh>=[strcat(capstr(lcstr(edit(%1,SR.KNOW.,))),%b,get(%0/%1),%b|%b)]
+&F.NQUALINE SR4 Sheet <ssh>=[strcat(capstr(lcstr(edit(%1,SR.NQUALITY.,))),%b%(,-,get(%0/%1),%bBP%),%b|%b)]
+&F.QUALINE SR4 Sheet <ssh>=[strcat(capstr(lcstr(edit(%1,SR.QUALITY.,))),%b%(,get(%0/%1),%bBP%),%b|%b)]
+&F.REFLINE SR4 Sheet <ssh>=[ifelse(get([get(me/ref.dict)]/%0.ref.book),strcat(Source: ,get([get(me/ref.dict)]/%0.ref.book),ifelse(get([get(me/ref.dict)]/%0.ref.page),strcat(%b p.,get([get(me/ref.dict)]/%0.ref.page)),),ifelse(get([get(me/ref.dict)]/%0.ref.verified),%b(verified against the book text),%b(page citation pending ingestion - treat as unverified))),No citation recorded yet.)]
+&F.SKILLINE SR4 Sheet <ssh>=[setq(v,u([get(me/ref.setter)]/f.skill,%0,%1))][ifelse(%qv,strcat(capstr(%1),%b,%qv,ifelse(get(%0/sr.spec.%1),strcat(%b%(,get(%0/sr.spec.%1),%)),),%b|%b),)]
+&F.WARELINE SR4 Sheet <ssh>=[strcat(capstr(lcstr(edit(%1,SR.WARE.,))),%b%(,extract(get(%0/%1),1,1),%bR,extract(get(%0/%1),2,1),%bEss,u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.[lcstr(edit(%1,SR.WARE.,))].ess),extract(get(%0/%1),2,1)),%),%b|%b)]
+&OBJ.HEADER SR4 Sheet <ssh>=SR4 Sheet <ssh> - +sheet: every number is computed live by <sss> f.eff/f.pool/f.armor, so ware, wounds and armour are always current. Format: base (effective) when they differ. Owner spec: SR4-SYSTEM-SPEC.md.
+@set SR4 Sheet <ssh>=INHERIT
+@set SR4 Sheet <ssh>=SAFE
+%% NOTE: the Sheet object's +census attributes ship in vael-census-sr4.txt
+%% and its DIAG.* stamp attributes in vael-diag.txt — both are add-on
+%% sections for this same object, applied after this package.
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Tracks <str>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Tracks <str> - damage tracks and Edge. Track max: Physical 8+ceil(Body/2), Stun 8+ceil(Willpower/2), Overflow = Body (SR4A). tr.apply is the single damage entry point (fire, falls, spells all route here). Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.EDGE SR4 Tracks <str>=$+edge *:@switch %0=spend,{@switch [gt(ifelse(get(%#/sr.edgeleft),get(%#/sr.edgeleft),0),0)]=0,{@pemit %#=No Edge left.},1,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.edgeleft,[sub(get(%#/sr.edgeleft),1)];@pemit %#=Edge spent. Edge left: [sub(get(%#/sr.edgeleft),1)]/[u([get(me/ref.setter)]/f.eff,%#,edge)].}},refresh,{@switch [orflags(%#,Wz)]=0,{@pemit %#=Only staff refresh Edge.},1,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.edgeleft,[u([get(me/ref.setter)]/f.eff,%#,edge)];@pemit %#=Edge refreshed to [u([get(me/ref.setter)]/f.eff,%#,edge)].}},1,{@pemit %#=Syntax: +edge spend | +edge refresh (staff)}
+&CMD.HEAL SR4 Tracks <str>=$+heal *=*:think [setq(b,switch(1,[not(u([get(me/ref.setter)]/f.canedit,extract(u([get(me/ref.setter)]/f.split,%0),1,1)))],1,[not(cand(member(phys stun,extract(u([get(me/ref.setter)]/f.split,%0),2,1)),isnum(%1),gt(%1,0)))],2,3))];think [setq(t,extract(u([get(me/ref.setter)]/f.split,%0),1,1))];think [setq(a,extract(u([get(me/ref.setter)]/f.split,%0),2,1))];think [setq(v,ifelse(get(%qt/sr.dmg.%qa),get(%qt/sr.dmg.%qa),0))];think [setq(n,max(0,sub(%qv,%1)))];@switch %qb=1,{@pemit %#=You may only affect your own tracks.},2,{@pemit %#=Syntax: +heal [name/]phys|stun=<amount>},3,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.dmg.%qa,%qn;@pemit %#=HEAL: [name(%qt)] %qa damage %qv -> %qn/[u(%!/f.max,%qt,%qa)].}
+%% PACKAGING FIX (see the KNOWN DEFECT note after the
+%% header): CMD.HURT reordered to the CMD.HEAL shape —
+%% as exported, its pre-switch f.max call clobbered %qb
+%% via F.EFF's setq(b) scratch and +hurt silently no-oped.
+&CMD.HURT SR4 Tracks <str>=$+hurt *=*:think [setq(b,switch(1,[not(u([get(me/ref.setter)]/f.canedit,extract(u([get(me/ref.setter)]/f.split,%0),1,1)))],1,[not(cand(member(phys stun,extract(u([get(me/ref.setter)]/f.split,%0),2,1)),isnum(%1),gt(%1,0)))],2,3))];think [setq(t,extract(u([get(me/ref.setter)]/f.split,%0),1,1))];think [setq(a,extract(u([get(me/ref.setter)]/f.split,%0),2,1))];think [setq(v,ifelse(get(%qt/sr.dmg.%qa),get(%qt/sr.dmg.%qa),0))];@switch %qb=1,{@pemit %#=You may only affect your own tracks.},2,{@pemit %#=Syntax: +hurt [name/]phys|stun=<amount>},3,{@trigger [get(me/ref.writer)]/tr.set=%qt,sr.dmg.%qa,[min(u(%!/f.max,%qt,%qa),add(%qv,%1))];@pemit %#=HURT: [name(%qt)] %qa damage %qv -> [min(u(%!/f.max,%qt,%qa),add(%qv,%1))]/[u(%!/f.max,%qt,%qa)].}
+&F.MAX SR4 Tracks <str>=[switch(%1,phys,add(8,idiv(add(u([get(me/ref.setter)]/f.eff,%0,body),1),2)),stun,add(8,idiv(add(u([get(me/ref.setter)]/f.eff,%0,willpower),1),2)),overflow,u([get(me/ref.setter)]/f.eff,%0,body),0)]
+&OBJ.HEADER SR4 Tracks <str>=SR4 Tracks <str> - damage tracks and Edge. Track max: Physical 8+ceil(Body/2), Stun 8+ceil(Willpower/2), Overflow = Body (SR4A). tr.apply is the single damage entry point (fire, falls, spells all route here). Owner spec: SR4-SYSTEM-SPEC.md.
+&TR.APPLY SR4 Tracks <str>=@trigger [get(me/ref.writer)]/tr.set=%0,sr.dmg.%1,[min(u(%!/f.max,%0,%1),add(ifelse(get(%0/sr.dmg.%1),get(%0/sr.dmg.%1),0),%2))]
+@set SR4 Tracks <str>=INHERIT
+@set SR4 Tracks <str>=SAFE
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Boot Fixups <sbf>
+%% System: SR4-ENGINE
+%% Purpose: SR4 Boot Fixups <sbf> - holds the object registry and the SHARED ACCRUAL TICK (accrual.subscribers + tr.tick): one login/accrual hook that later systems (rent/lifestyle, rumors, SIN burn review) subscribe to instead of building their own timers. The SR4 engine needs no other boot fixups: no @functions, no @flag aliases, fully restart-safe.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&OBJ.HEADER SR4 Boot Fixups <sbf>=SR4 Boot Fixups <sbf> - holds the object registry and the SHARED ACCRUAL TICK (accrual.subscribers + tr.tick): one login/accrual hook that later systems (rent/lifestyle, rumors, SIN burn review) subscribe to instead of building their own timers. The SR4 engine needs no other boot fixups: no @functions, no @flag aliases, fully restart-safe.
+&FIXUP.NOTES SR4 Boot Fixups <sbf>=SR4 engine needs NO @flag aliases and NO @function registrations: character status lives in sr.status, all writes route through the Writer by @trigger, so the engine is fully restart-safe. Re-run nothing after a restart.
+&REGISTRY SR4 Boot Fixups <sbf>=SR4 ENGINE REGISTRY%rSR4 Data Dictionary <sdd> - all book data as rows (metatypes, skills, groups, qualities, ware, gear, grades, credstick tiers).%rSR4 Stat Setter <sss> - shared helpers (f.eff effect pipeline, f.pool, f.essx two-pool Essence, f.armor, f.nuyen, f.cred/f.noto/f.aware) + setter/ware/gear/SIN/reputation commands.%rSR4 Roller <sro> - f.dice/f.rollres; +roll, +roll/<thr>, +roll/edge, +vs, +ext.%rSR4 Sheet <ssh> - +sheet.%rSR4 Tracks <str> - f.max, tr.apply (single damage entry), +hurt/+heal/+edge.%rSR4 CharGen <scg> - chargen + grant engine (vael-chargen-sr4.txt).%rSR4 Boot Fixups <sbf> - Boot Fixups + this registry. Restart-safe: no @function registrations or @flag aliases are used by the engine (status lives in sr.status).%rSR4 Writer <swr> - tr.set / tr.setstage / tr.wipe; the only write path into character sr.* data.%rLater packages add their own REGISTRY.<SYSTEM> lines here as they install.
+&TR.TICK SR4 Boot Fixups <sbf>=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@switch [not(%1)]=1,,0,{think [setq(o,extract(first(%1),1,1,/))];think [setq(a,extract(first(%1),2,1,/))];@trigger %qo/%qa=%0;@trigger %!/tr.tick=%0,[rest(%1)]}
+&TRIGGER-AT-SUNRISE SR4 Boot Fixups <sbf>=@trigger me/tr.tick=KERAN-DAWN, [v(accrual.subscribers)]
+@set SR4 Boot Fixups <sbf>=INHERIT
+@set SR4 Boot Fixups <sbf>=SAFE
+%% ====================================================================
+%% CONFIG — wire the engine's cross-references
+%% ====================================================================
+%% Every cross-object reference in the code above resolves
+%% through a REF.* attribute on the referencing object. Set
+%% each line below, replacing <DBREF:object name> with the
+%% dbref YOUR server printed when that object was created.
+%% (The Writer and the Dictionary are referenced by name in
+%% prose only and need no REF lines of their own.)
+
+&REF.DICT SR4 Stat Setter <sss>=#<DBREF:SR4 Data Dictionary>
+&REF.WRITER SR4 Stat Setter <sss>=#<DBREF:SR4 Writer>
+&REF.SETTER SR4 Roller <sro>=#<DBREF:SR4 Stat Setter>
+&REF.WRITER SR4 Roller <sro>=#<DBREF:SR4 Writer>
+%% OPTIONAL — the Sheet's BP readout calls CharGen's f.bp.
+%% Set this line when vael-chargen-sr4.txt installs (its CONFIG
+%% repeats it live). Until then the sheet shows "BP: /400" and
+%% everything else works:
+%% &REF.CHARGEN SR4 Sheet <ssh>=#<DBREF:SR4 CharGen>
+&REF.DICT SR4 Sheet <ssh>=#<DBREF:SR4 Data Dictionary>
+&REF.SETTER SR4 Sheet <ssh>=#<DBREF:SR4 Stat Setter>
+&REF.TRACKS SR4 Sheet <ssh>=#<DBREF:SR4 Tracks>
+&REF.SETTER SR4 Tracks <str>=#<DBREF:SR4 Stat Setter>
+&REF.WRITER SR4 Tracks <str>=#<DBREF:SR4 Writer>
+%% ====================================================================
+%% DATA SECTION — SR4 Data Dictionary book-data rows.
+%% Every row is book data (SR4A core unless the row's own
+%% REF.BOOK/REF.PAGE citation says otherwise), loaded onto
+%% the Dictionary verbatim. Adding a book item to your game
+%% means adding a row here in the same shape — never code.
+%% The GEAR.*.PARENT rows are NOT here: they point at the
+%% item-parent objects and are set by vael-chargen-sr4.txt's
+%% CONFIG step, which creates those parents.
+%% ====================================================================
+
+&GEAR.ACTIONEER SR4 Data Dictionary <sdd>=1500 15
+&GEAR.ACTIONEER.AVAIL SR4 Data Dictionary <sdd>=8
+&GEAR.ACTIONEER.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.ACTIONEER.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.ACTIONEER.NAME SR4 Data Dictionary <sdd>=Actioneer Business Clothes
+&GEAR.ACTIONEER.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ACTIONEER.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.ACTIONEER.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ACTIONEER.STATS SR4 Data Dictionary <sdd>=Ballistic 5 / Impact 3
+&GEAR.ACTIONEER.SUMMARY SR4 Data Dictionary <sdd>=Armour that passes in a boardroom. (SR4A)
+&GEAR.AK97 SR4 Data Dictionary <sdd>=500 5
+&GEAR.AK97.AMMO SR4 Data Dictionary <sdd>=38
+&GEAR.AK97.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.AK97.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.AK97.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.AK97.NAME SR4 Data Dictionary <sdd>=AK-97
+&GEAR.AK97.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.AK97.REF.PAGE SR4 Data Dictionary <sdd>=321
+&GEAR.AK97.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.AK97.STATS SR4 Data Dictionary <sdd>=DV 6P, AP -1, SA/BF/FA, Ammo 38(c)
+&GEAR.AK97.SUMMARY SR4 Data Dictionary <sdd>=The assault rifle that never dies. (SR4A)
+&GEAR.AMERICA36 SR4 Data Dictionary <sdd>=150 2
+&GEAR.AMERICA36.AMMO SR4 Data Dictionary <sdd>=11
+&GEAR.AMERICA36.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.AMERICA36.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.AMERICA36.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.AMERICA36.NAME SR4 Data Dictionary <sdd>=Colt America L36
+&GEAR.AMERICA36.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.AMERICA36.REF.PAGE SR4 Data Dictionary <sdd>=317
+&GEAR.AMERICA36.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.AMERICA36.STATS SR4 Data Dictionary <sdd>=DV 4P, AP -, SA, Ammo 11(c)
+&GEAR.AMERICA36.SUMMARY SR4 Data Dictionary <sdd>=Light pistol, cheap and everywhere. (SR4A)
+&GEAR.ARESALPHA SR4 Data Dictionary <sdd>=1700 17
+&GEAR.ARESALPHA.AMMO SR4 Data Dictionary <sdd>=42
+&GEAR.ARESALPHA.AVAIL SR4 Data Dictionary <sdd>=12F
+&GEAR.ARESALPHA.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.ARESALPHA.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.ARESALPHA.NAME SR4 Data Dictionary <sdd>=Ares Alpha
+&GEAR.ARESALPHA.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ARESALPHA.REF.PAGE SR4 Data Dictionary <sdd>=321
+&GEAR.ARESALPHA.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ARESALPHA.STATS SR4 Data Dictionary <sdd>=DV 6P, AP -1, SA/BF/FA, Ammo 42(c)
+&GEAR.ARESALPHA.SUMMARY SR4 Data Dictionary <sdd>=Firewatch assault rifle with underbarrel launcher. Forbidden. (SR4A)
+&GEAR.ARMORCLOTHING SR4 Data Dictionary <sdd>=500 5
+&GEAR.ARMORCLOTHING.AVAIL SR4 Data Dictionary <sdd>=2
+&GEAR.ARMORCLOTHING.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.ARMORCLOTHING.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.ARMORCLOTHING.NAME SR4 Data Dictionary <sdd>=Armor Clothing
+&GEAR.ARMORCLOTHING.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ARMORCLOTHING.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.ARMORCLOTHING.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ARMORCLOTHING.STATS SR4 Data Dictionary <sdd>=Ballistic 4 / Impact 0
+&GEAR.ARMORCLOTHING.SUMMARY SR4 Data Dictionary <sdd>=Armoured street clothes. (SR4A)
+&GEAR.ARMORJACKET SR4 Data Dictionary <sdd>=900 2
+&GEAR.ARMORJACKET.AVAIL SR4 Data Dictionary <sdd>=2
+&GEAR.ARMORJACKET.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.ARMORJACKET.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.ARMORJACKET.NAME SR4 Data Dictionary <sdd>=Armor Jacket
+&GEAR.ARMORJACKET.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ARMORJACKET.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.ARMORJACKET.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ARMORJACKET.STATS SR4 Data Dictionary <sdd>=Ballistic 8 / Impact 6
+&GEAR.ARMORJACKET.SUMMARY SR4 Data Dictionary <sdd>=Armour jacket, Ballistic 8 / Impact 6. Blends into street fashion about as well as armour ever does.
+&GEAR.ARMORVEST SR4 Data Dictionary <sdd>=600 6
+&GEAR.ARMORVEST.AVAIL SR4 Data Dictionary <sdd>=4
+&GEAR.ARMORVEST.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.ARMORVEST.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.ARMORVEST.NAME SR4 Data Dictionary <sdd>=Armor Vest
+&GEAR.ARMORVEST.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ARMORVEST.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.ARMORVEST.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ARMORVEST.STATS SR4 Data Dictionary <sdd>=Ballistic 6 / Impact 4
+&GEAR.ARMORVEST.SUMMARY SR4 Data Dictionary <sdd>=Concealable torso protection. (SR4A)
+&GEAR.CAMOSUIT SR4 Data Dictionary <sdd>=1200 12
+&GEAR.CAMOSUIT.AVAIL SR4 Data Dictionary <sdd>=4
+&GEAR.CAMOSUIT.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.CAMOSUIT.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.CAMOSUIT.NAME SR4 Data Dictionary <sdd>=Camouflage Suit
+&GEAR.CAMOSUIT.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.CAMOSUIT.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.CAMOSUIT.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.CAMOSUIT.STATS SR4 Data Dictionary <sdd>=Ballistic 8 / Impact 6
+&GEAR.CAMOSUIT.SUMMARY SR4 Data Dictionary <sdd>=Full suit in patterned camo. (SR4A)
+&GEAR.CHAMELEON SR4 Data Dictionary <sdd>=8000 80
+&GEAR.CHAMELEON.AVAIL SR4 Data Dictionary <sdd>=10R
+&GEAR.CHAMELEON.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.CHAMELEON.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.CHAMELEON.NAME SR4 Data Dictionary <sdd>=Chameleon Suit
+&GEAR.CHAMELEON.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.CHAMELEON.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.CHAMELEON.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.CHAMELEON.STATS SR4 Data Dictionary <sdd>=Ballistic 6 / Impact 4
+&GEAR.CHAMELEON.SUMMARY SR4 Data Dictionary <sdd>=Ruthenium-polymer stealth suit. (SR4A)
+&GEAR.CLIMBINGGEAR SR4 Data Dictionary <sdd>=200 2
+&GEAR.CLIMBINGGEAR.AVAIL SR4 Data Dictionary <sdd>=-
+&GEAR.CLIMBINGGEAR.CAT SR4 Data Dictionary <sdd>=gear
+&GEAR.CLIMBINGGEAR.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.CLIMBINGGEAR.NAME SR4 Data Dictionary <sdd>=Climbing Gear
+&GEAR.CLIMBINGGEAR.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.CLIMBINGGEAR.REF.PAGE SR4 Data Dictionary <sdd>=337
+&GEAR.CLIMBINGGEAR.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.CLIMBINGGEAR.STATS SR4 Data Dictionary <sdd>=Harness, gloves, carabiners, crampons
+&GEAR.CLIMBINGGEAR.SUMMARY SR4 Data Dictionary <sdd>=Ascent/descent kit. (SR4A)
+&GEAR.EXSHOCKER SR4 Data Dictionary <sdd>=150 2
+&GEAR.EXSHOCKER.AMMO SR4 Data Dictionary <sdd>=4
+&GEAR.EXSHOCKER.AVAIL SR4 Data Dictionary <sdd>=-
+&GEAR.EXSHOCKER.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.EXSHOCKER.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.EXSHOCKER.NAME SR4 Data Dictionary <sdd>=Defiance EX Shocker
+&GEAR.EXSHOCKER.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.EXSHOCKER.REF.PAGE SR4 Data Dictionary <sdd>=317
+&GEAR.EXSHOCKER.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.EXSHOCKER.STATS SR4 Data Dictionary <sdd>=DV 8S(e), AP -half, SS, Ammo 4(m)
+&GEAR.EXSHOCKER.SUMMARY SR4 Data Dictionary <sdd>=Taser. Legal almost everywhere. (SR4A)
+&GEAR.FICHETTI600 SR4 Data Dictionary <sdd>=450 5
+&GEAR.FICHETTI600.AMMO SR4 Data Dictionary <sdd>=30
+&GEAR.FICHETTI600.AVAIL SR4 Data Dictionary <sdd>=6R
+&GEAR.FICHETTI600.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.FICHETTI600.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.FICHETTI600.NAME SR4 Data Dictionary <sdd>=Fichetti Security 600
+&GEAR.FICHETTI600.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.FICHETTI600.REF.PAGE SR4 Data Dictionary <sdd>=317
+&GEAR.FICHETTI600.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.FICHETTI600.STATS SR4 Data Dictionary <sdd>=DV 4P, AP -, SA, Ammo 30(c)
+&GEAR.FICHETTI600.SUMMARY SR4 Data Dictionary <sdd>=Light pistol with a huge magazine. (SR4A)
+&GEAR.FLASHLIGHT SR4 Data Dictionary <sdd>=25 1
+&GEAR.FLASHLIGHT.AVAIL SR4 Data Dictionary <sdd>=-
+&GEAR.FLASHLIGHT.CAT SR4 Data Dictionary <sdd>=gear
+&GEAR.FLASHLIGHT.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.FLASHLIGHT.NAME SR4 Data Dictionary <sdd>=Flashlight
+&GEAR.FLASHLIGHT.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.FLASHLIGHT.REF.PAGE SR4 Data Dictionary <sdd>=337
+&GEAR.FLASHLIGHT.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.FLASHLIGHT.STATS SR4 Data Dictionary <sdd>=Handheld light
+&GEAR.FLASHLIGHT.SUMMARY SR4 Data Dictionary <sdd>=A torch. It makes light. (SR4A)
+&GEAR.FNHAR SR4 Data Dictionary <sdd>=1000 10
+&GEAR.FNHAR.AMMO SR4 Data Dictionary <sdd>=35
+&GEAR.FNHAR.AVAIL SR4 Data Dictionary <sdd>=8R
+&GEAR.FNHAR.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.FNHAR.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.FNHAR.NAME SR4 Data Dictionary <sdd>=FN HAR
+&GEAR.FNHAR.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.FNHAR.REF.PAGE SR4 Data Dictionary <sdd>=321
+&GEAR.FNHAR.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.FNHAR.STATS SR4 Data Dictionary <sdd>=DV 6P, AP -1, SA/BF/FA, Ammo 35(c)
+&GEAR.FNHAR.SUMMARY SR4 Data Dictionary <sdd>=Assault rifle popular with corporate response teams. (SR4A)
+&GEAR.FULLBODY SR4 Data Dictionary <sdd>=6000 60
+&GEAR.FULLBODY.AVAIL SR4 Data Dictionary <sdd>=14R
+&GEAR.FULLBODY.CAT SR4 Data Dictionary <sdd>=armour
+&GEAR.FULLBODY.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.FULLBODY.NAME SR4 Data Dictionary <sdd>=Full Body Armor
+&GEAR.FULLBODY.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.FULLBODY.REF.PAGE SR4 Data Dictionary <sdd>=327
+&GEAR.FULLBODY.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.FULLBODY.STATS SR4 Data Dictionary <sdd>=Ballistic 10 / Impact 8
+&GEAR.FULLBODY.SUMMARY SR4 Data Dictionary <sdd>=Sealed full-body armour system. (SR4A)
+&GEAR.GASMASK SR4 Data Dictionary <sdd>=200 2
+&GEAR.GASMASK.AVAIL SR4 Data Dictionary <sdd>=-
+&GEAR.GASMASK.CAT SR4 Data Dictionary <sdd>=gear
+&GEAR.GASMASK.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.GASMASK.NAME SR4 Data Dictionary <sdd>=Gas Mask
+&GEAR.GASMASK.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.GASMASK.REF.PAGE SR4 Data Dictionary <sdd>=337
+&GEAR.GASMASK.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.GASMASK.STATS SR4 Data Dictionary <sdd>=Full-face air-supplied respirator
+&GEAR.GASMASK.SUMMARY SR4 Data Dictionary <sdd>=Complete protection from inhaled toxins. (SR4A)
+&GEAR.HEGRENADE SR4 Data Dictionary <sdd>=45 1
+&GEAR.HEGRENADE.AVAIL SR4 Data Dictionary <sdd>=7F
+&GEAR.HEGRENADE.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.HEGRENADE.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.HEGRENADE.NAME SR4 Data Dictionary <sdd>=High Explosive Grenade
+&GEAR.HEGRENADE.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.HEGRENADE.REF.PAGE SR4 Data Dictionary <sdd>=324
+&GEAR.HEGRENADE.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.HEGRENADE.STATS SR4 Data Dictionary <sdd>=DV 10P, AP -2, Blast -2/m
+&GEAR.HEGRENADE.SUMMARY SR4 Data Dictionary <sdd>=High-explosive grenade, standard military pattern. (SR4A)
+&GEAR.INGRAMX SR4 Data Dictionary <sdd>=650 7
+&GEAR.INGRAMX.AMMO SR4 Data Dictionary <sdd>=32
+&GEAR.INGRAMX.AVAIL SR4 Data Dictionary <sdd>=6R
+&GEAR.INGRAMX.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.INGRAMX.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.INGRAMX.NAME SR4 Data Dictionary <sdd>=Ingram Smartgun X
+&GEAR.INGRAMX.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.INGRAMX.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.INGRAMX.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.INGRAMX.STATS SR4 Data Dictionary <sdd>=DV 5P, AP -, BF/FA, Ammo 32(c)
+&GEAR.INGRAMX.SUMMARY SR4 Data Dictionary <sdd>=SMG with integral smartgun and suppressor. (SR4A)
+&GEAR.MANHUNTER SR4 Data Dictionary <sdd>=300 3
+&GEAR.MANHUNTER.AMMO SR4 Data Dictionary <sdd>=16
+&GEAR.MANHUNTER.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.MANHUNTER.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.MANHUNTER.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.MANHUNTER.NAME SR4 Data Dictionary <sdd>=Colt Manhunter
+&GEAR.MANHUNTER.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.MANHUNTER.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.MANHUNTER.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.MANHUNTER.STATS SR4 Data Dictionary <sdd>=DV 5P, AP -1, SA, Ammo 16(c)
+&GEAR.MANHUNTER.SUMMARY SR4 Data Dictionary <sdd>=Heavy pistol favoured by law enforcement. (SR4A)
+&GEAR.MOSSBERG SR4 Data Dictionary <sdd>=1000 10
+&GEAR.MOSSBERG.AMMO SR4 Data Dictionary <sdd>=10
+&GEAR.MOSSBERG.AVAIL SR4 Data Dictionary <sdd>=12R
+&GEAR.MOSSBERG.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.MOSSBERG.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.MOSSBERG.NAME SR4 Data Dictionary <sdd>=Mossberg AM-CMDT
+&GEAR.MOSSBERG.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.MOSSBERG.REF.PAGE SR4 Data Dictionary <sdd>=321
+&GEAR.MOSSBERG.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.MOSSBERG.STATS SR4 Data Dictionary <sdd>=DV 9P(f), AP +5, SA/BF/FA, Ammo 10(c)
+&GEAR.MOSSBERG.SUMMARY SR4 Data Dictionary <sdd>=Combat shotgun, smartgun-ready. (SR4A)
+&GEAR.PREDATOR4 SR4 Data Dictionary <sdd>=350 4
+&GEAR.PREDATOR4.AMMO SR4 Data Dictionary <sdd>=15
+&GEAR.PREDATOR4.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.PREDATOR4.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.PREDATOR4.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.PREDATOR4.NAME SR4 Data Dictionary <sdd>=Ares Predator IV
+&GEAR.PREDATOR4.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.PREDATOR4.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.PREDATOR4.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.PREDATOR4.STATS SR4 Data Dictionary <sdd>=DV 5P, AP -1, SA, Ammo 15(c)
+&GEAR.PREDATOR4.SUMMARY SR4 Data Dictionary <sdd>=Ares Predator IV heavy pistol. DV 5P, AP -1, SA, RC 0, ammo 15(c). The street standard.
+&GEAR.PULSAR SR4 Data Dictionary <sdd>=150 2
+&GEAR.PULSAR.AMMO SR4 Data Dictionary <sdd>=4
+&GEAR.PULSAR.AVAIL SR4 Data Dictionary <sdd>=-
+&GEAR.PULSAR.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.PULSAR.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.PULSAR.NAME SR4 Data Dictionary <sdd>=Yamaha Pulsar
+&GEAR.PULSAR.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.PULSAR.REF.PAGE SR4 Data Dictionary <sdd>=317
+&GEAR.PULSAR.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.PULSAR.STATS SR4 Data Dictionary <sdd>=DV 6S(e), AP -half, SA, Ammo 4(m)
+&GEAR.PULSAR.SUMMARY SR4 Data Dictionary <sdd>=Taser with a semi-auto action. (SR4A)
+&GEAR.REMINGTON990 SR4 Data Dictionary <sdd>=550 6
+&GEAR.REMINGTON990.AMMO SR4 Data Dictionary <sdd>=8
+&GEAR.REMINGTON990.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.REMINGTON990.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.REMINGTON990.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.REMINGTON990.NAME SR4 Data Dictionary <sdd>=Remington 990
+&GEAR.REMINGTON990.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.REMINGTON990.REF.PAGE SR4 Data Dictionary <sdd>=321
+&GEAR.REMINGTON990.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.REMINGTON990.STATS SR4 Data Dictionary <sdd>=DV 7P, AP -1, SA, Ammo 8(m)
+&GEAR.REMINGTON990.SUMMARY SR4 Data Dictionary <sdd>=Shotgun with imaging scope. (SR4A)
+&GEAR.ROOMSWEEPER SR4 Data Dictionary <sdd>=250 3
+&GEAR.ROOMSWEEPER.AMMO SR4 Data Dictionary <sdd>=8
+&GEAR.ROOMSWEEPER.AVAIL SR4 Data Dictionary <sdd>=6R
+&GEAR.ROOMSWEEPER.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.ROOMSWEEPER.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.ROOMSWEEPER.NAME SR4 Data Dictionary <sdd>=Remington Roomsweeper
+&GEAR.ROOMSWEEPER.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.ROOMSWEEPER.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.ROOMSWEEPER.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.ROOMSWEEPER.STATS SR4 Data Dictionary <sdd>=DV 5P, AP -1, SA, Ammo 8(m)
+&GEAR.ROOMSWEEPER.SUMMARY SR4 Data Dictionary <sdd>=Heavy pistol with shotgun manners. (SR4A)
+&GEAR.STREETLINE SR4 Data Dictionary <sdd>=100 1
+&GEAR.STREETLINE.AMMO SR4 Data Dictionary <sdd>=6
+&GEAR.STREETLINE.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.STREETLINE.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.STREETLINE.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.STREETLINE.NAME SR4 Data Dictionary <sdd>=Streetline Special
+&GEAR.STREETLINE.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.STREETLINE.REF.PAGE SR4 Data Dictionary <sdd>=317
+&GEAR.STREETLINE.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.STREETLINE.STATS SR4 Data Dictionary <sdd>=DV 4P, AP -, SS, Ammo 6(c)
+&GEAR.STREETLINE.SUMMARY SR4 Data Dictionary <sdd>=Hold-out pistol, disposable price. (SR4A)
+&GEAR.SUPERWARHAWK SR4 Data Dictionary <sdd>=250 3
+&GEAR.SUPERWARHAWK.AMMO SR4 Data Dictionary <sdd>=6
+&GEAR.SUPERWARHAWK.AVAIL SR4 Data Dictionary <sdd>=3R
+&GEAR.SUPERWARHAWK.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.SUPERWARHAWK.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.SUPERWARHAWK.NAME SR4 Data Dictionary <sdd>=Ruger Super Warhawk
+&GEAR.SUPERWARHAWK.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.SUPERWARHAWK.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.SUPERWARHAWK.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.SUPERWARHAWK.STATS SR4 Data Dictionary <sdd>=DV 6P, AP -2, SS, Ammo 6(cy)
+&GEAR.SUPERWARHAWK.SUMMARY SR4 Data Dictionary <sdd>=Big single-action revolver. (SR4A)
+&GEAR.SURVIVALKIT SR4 Data Dictionary <sdd>=100 1
+&GEAR.SURVIVALKIT.AVAIL SR4 Data Dictionary <sdd>=4
+&GEAR.SURVIVALKIT.CAT SR4 Data Dictionary <sdd>=gear
+&GEAR.SURVIVALKIT.LIC SR4 Data Dictionary <sdd>=-
+&GEAR.SURVIVALKIT.NAME SR4 Data Dictionary <sdd>=Survival Kit
+&GEAR.SURVIVALKIT.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.SURVIVALKIT.REF.PAGE SR4 Data Dictionary <sdd>=337
+&GEAR.SURVIVALKIT.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.SURVIVALKIT.STATS SR4 Data Dictionary <sdd>=Rugged bag of survival essentials
+&GEAR.SURVIVALKIT.SUMMARY SR4 Data Dictionary <sdd>=The basics for staying alive outdoors. (SR4A)
+&GEAR.UZI4 SR4 Data Dictionary <sdd>=500 5
+&GEAR.UZI4.AMMO SR4 Data Dictionary <sdd>=24
+&GEAR.UZI4.AVAIL SR4 Data Dictionary <sdd>=4R
+&GEAR.UZI4.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.UZI4.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.UZI4.NAME SR4 Data Dictionary <sdd>=Uzi IV
+&GEAR.UZI4.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.UZI4.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.UZI4.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.UZI4.STATS SR4 Data Dictionary <sdd>=DV 5P, AP -, BF, Ammo 24(c)
+&GEAR.UZI4.SUMMARY SR4 Data Dictionary <sdd>=Compact SMG with folding stock and laser sight. (SR4A)
+&GEAR.VIPERSLIVERGUN SR4 Data Dictionary <sdd>=500 5
+&GEAR.VIPERSLIVERGUN.AMMO SR4 Data Dictionary <sdd>=30
+&GEAR.VIPERSLIVERGUN.AVAIL SR4 Data Dictionary <sdd>=5R
+&GEAR.VIPERSLIVERGUN.CAT SR4 Data Dictionary <sdd>=weapon
+&GEAR.VIPERSLIVERGUN.LIC SR4 Data Dictionary <sdd>=firearms
+&GEAR.VIPERSLIVERGUN.NAME SR4 Data Dictionary <sdd>=Ares Viper Slivergun
+&GEAR.VIPERSLIVERGUN.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&GEAR.VIPERSLIVERGUN.REF.PAGE SR4 Data Dictionary <sdd>=318
+&GEAR.VIPERSLIVERGUN.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&GEAR.VIPERSLIVERGUN.STATS SR4 Data Dictionary <sdd>=DV 8P(f), AP +2, SA/BF, Ammo 30(c)
+&GEAR.VIPERSLIVERGUN.SUMMARY SR4 Data Dictionary <sdd>=Heavy pistol built for flechette loads. (SR4A)
+&GRADE.ALPHA SR4 Data Dictionary <sdd>=0.8
+&GRADE.ALPHA.COST SR4 Data Dictionary <sdd>=2
+&GRADE.BETA SR4 Data Dictionary <sdd>=0.7
+&GRADE.BETA.COST SR4 Data Dictionary <sdd>=4
+&GRADE.DELTA SR4 Data Dictionary <sdd>=0.5
+&GRADE.DELTA.COST SR4 Data Dictionary <sdd>=10
+&GRADE.STANDARD SR4 Data Dictionary <sdd>=1
+&GRADE.STANDARD.COST SR4 Data Dictionary <sdd>=1
+&GROUP.ATHLETICS SR4 Data Dictionary <sdd>=climbing gymnastics running swimming
+&GROUP.BIOTECH SR4 Data Dictionary <sdd>=cybertechnology firstaid medicine
+&GROUP.CLOSECOMBAT SR4 Data Dictionary <sdd>=blades clubs unarmed
+&GROUP.CONJURING SR4 Data Dictionary <sdd>=banishing binding summoning
+&GROUP.CRACKING SR4 Data Dictionary <sdd>=cybercombat electronicwarfare hacking
+&GROUP.ELECTRONICS SR4 Data Dictionary <sdd>=computer datasearch hardware software
+&GROUP.FIREARMS SR4 Data Dictionary <sdd>=automatics longarms pistols
+&GROUP.INFLUENCE SR4 Data Dictionary <sdd>=con etiquette leadership negotiation
+&GROUP.MECHANIC SR4 Data Dictionary <sdd>=aeronauticsmech automotivemech industrialmech nauticalmech
+&GROUP.OUTDOORS SR4 Data Dictionary <sdd>=navigation survival tracking
+&GROUP.SORCERY SR4 Data Dictionary <sdd>=counterspelling ritualspellcasting spellcasting
+&GROUP.STEALTH SR4 Data Dictionary <sdd>=disguise infiltration palming shadowing
+&GROUP.TASKING SR4 Data Dictionary <sdd>=compiling decompiling registering
+&LISTS.ATTRIBUTES SR4 Data Dictionary <sdd>=body agility reaction strength charisma intuition logic willpower
+&LISTS.ATTRIBUTES.PHYSICAL SR4 Data Dictionary <sdd>=body agility reaction strength
+&LISTS.GEAR SR4 Data Dictionary <sdd>=predator4 armorjacket
+&LISTS.GRADES SR4 Data Dictionary <sdd>=standard alpha
+&LISTS.GROUPS SR4 Data Dictionary <sdd>=athletics biotech closecombat cracking electronics firearms influence mechanic outdoors sorcery stealth tasking conjuring
+&LISTS.LANGS SR4 Data Dictionary <sdd>=english japanese spanish mandarin cantonese korean russian german french italian salish sioux sperethiel orzet nahuatl arabic hindi vietnamese tagalog polish ukrainian
+&LISTS.METATYPES SR4 Data Dictionary <sdd>=human ork dwarf elf troll
+&LISTS.NQUALITIES SR4 Data Dictionary <sdd>=astralbeacon badluck codeblock combatparalysis elfposer incompetent infirm lowpaintolerance orkposer scorched sensitiveneural sensitivesystem simsensevertigo spiritbane uncouth uneducated weakimmune addiction allergy gremlins pacifist sinner
+&LISTS.QUALITIES SR4 Data Dictionary <sdd>=adept magician mysticadept technomancer ambidextrous animalempathy aptitude astralchameleon blandness codeslinger doublejointed exceptionalattribute firstimpression guts homeground humanlooking lucky mentorspirit murkylink naturalhardening photographicmemory quickhealer spiritaffinity toughness erased focusedconcentration magicresistance naturalimmunity resistance highpaintolerance willtolive
+&LISTS.SKILLS SR4 Data Dictionary <sdd>=archery automatics blades clubs dodge exoticmelee exoticranged gunnery gymnastics heavyweapons infiltration locksmith longarms palming parachuting perception pistols throwing unarmed climbing diving escapeartist running swimming aeronauticsmech armorer automotivemech cybertechnology demolitions firstaid industrialmech medicine nauticalmech animalhandling con disguise etiquette instruction intimidation leadership negotiation shadowing artisan assensing astralcombat banishing binding counterspelling ritualspellcasting spellcasting summoning arcana enchanting computer cybercombat datasearch electronicwarfare hacking hardware software compiling decompiling registering navigation pilotaerospace pilotaircraft pilotanthroform pilotexotic pilotground pilotwatercraft survival tracking
+&LISTS.SPECIAL SR4 Data Dictionary <sdd>=edge magic resonance
+&LISTS.STICKS SR4 Data Dictionary <sdd>=ebony platinum gold silver standard
+&LISTS.WARE SR4 Data Dictionary <sdd>=wiredreflexes musclereplacement dermalplating synapticbooster enhancedarticulation
+&META.DWARF.AUG SR4 Data Dictionary <sdd>=10 9 7 12 9 9 9 10
+&META.DWARF.BP SR4 Data Dictionary <sdd>=25
+&META.DWARF.EDGE SR4 Data Dictionary <sdd>=1
+&META.DWARF.MAX SR4 Data Dictionary <sdd>=7 6 5 8 6 6 6 7
+&META.DWARF.MIN SR4 Data Dictionary <sdd>=2 1 1 3 1 1 1 2
+&META.DWARF.NOTES SR4 Data Dictionary <sdd>=Thermographic Vision. +2 Body dice vs pathogens/toxins.
+&META.DWARF.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&META.DWARF.REF.PAGE SR4 Data Dictionary <sdd>=80
+&META.DWARF.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&META.DWARF.SUMMARY SR4 Data Dictionary <sdd>=Short, tough metatype. Thermographic Vision, +2 Body vs pathogens and toxins.
+&META.ELF.AUG SR4 Data Dictionary <sdd>=9 10 9 9 12 9 9 9
+&META.ELF.BP SR4 Data Dictionary <sdd>=30
+&META.ELF.EDGE SR4 Data Dictionary <sdd>=1
+&META.ELF.MAX SR4 Data Dictionary <sdd>=6 7 6 6 8 6 6 6
+&META.ELF.MIN SR4 Data Dictionary <sdd>=1 2 1 1 3 1 1 1
+&META.ELF.NOTES SR4 Data Dictionary <sdd>=Low-Light Vision.
+&META.ELF.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&META.ELF.REF.PAGE SR4 Data Dictionary <sdd>=80
+&META.ELF.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&META.ELF.SUMMARY SR4 Data Dictionary <sdd>=Tall, graceful, long-lived metatype. Low-Light Vision.
+&META.HUMAN.AUG SR4 Data Dictionary <sdd>=9 9 9 9 9 9 9 9
+&META.HUMAN.BP SR4 Data Dictionary <sdd>=0
+&META.HUMAN.EDGE SR4 Data Dictionary <sdd>=2
+&META.HUMAN.MAX SR4 Data Dictionary <sdd>=6 6 6 6 6 6 6 6
+&META.HUMAN.MIN SR4 Data Dictionary <sdd>=1 1 1 1 1 1 1 1
+&META.HUMAN.NOTES SR4 Data Dictionary <sdd>=Edge 2 start. No vision mods.
+&META.HUMAN.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&META.HUMAN.REF.PAGE SR4 Data Dictionary <sdd>=80
+&META.HUMAN.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&META.HUMAN.SUMMARY SR4 Data Dictionary <sdd>=Baseline metatype. No attribute modifiers, Edge starts at 2.
+&META.ORK.AUG SR4 Data Dictionary <sdd>=13 9 9 12 7 9 7 9
+&META.ORK.BP SR4 Data Dictionary <sdd>=20
+&META.ORK.EDGE SR4 Data Dictionary <sdd>=1
+&META.ORK.MAX SR4 Data Dictionary <sdd>=9 6 6 8 5 6 5 6
+&META.ORK.MIN SR4 Data Dictionary <sdd>=4 1 1 3 1 1 1 1
+&META.ORK.NOTES SR4 Data Dictionary <sdd>=Low-Light Vision.
+&META.ORK.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&META.ORK.REF.PAGE SR4 Data Dictionary <sdd>=80
+&META.ORK.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&META.ORK.SUMMARY SR4 Data Dictionary <sdd>=Big, strong, fast-breeding metatype. Low-Light Vision.
+&META.TROLL.AUG SR4 Data Dictionary <sdd>=15 7 9 15 6 7 7 9
+&META.TROLL.BP SR4 Data Dictionary <sdd>=40
+&META.TROLL.EDGE SR4 Data Dictionary <sdd>=1
+&META.TROLL.MAX SR4 Data Dictionary <sdd>=10 5 6 10 4 5 5 6
+&META.TROLL.MIN SR4 Data Dictionary <sdd>=5 1 1 5 1 1 1 1
+&META.TROLL.NOTES SR4 Data Dictionary <sdd>=Thermographic Vision. +1 Reach. +1 natural armour.
+&META.TROLL.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&META.TROLL.REF.PAGE SR4 Data Dictionary <sdd>=80
+&META.TROLL.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&META.TROLL.SUMMARY SR4 Data Dictionary <sdd>=Huge horned metatype. Thermographic Vision, +1 Reach, dermal deposits (+1 natural armour).
+&NQUAL.ADDICTION SR4 Data Dictionary <sdd>=R 5 30
+&NQUAL.ALLERGY SR4 Data Dictionary <sdd>=R 5 20
+&NQUAL.ASTRALBEACON SR4 Data Dictionary <sdd>=5
+&NQUAL.ASTRALBEACON.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.BADLUCK SR4 Data Dictionary <sdd>=20
+&NQUAL.BADLUCK.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.BADLUCK.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&NQUAL.BADLUCK.REF.PAGE SR4 Data Dictionary <sdd>=90-96
+&NQUAL.BADLUCK.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&NQUAL.BADLUCK.SUMMARY SR4 Data Dictionary <sdd>=Fortune hates you: when you spend Edge and roll, extra 1s turn success sour (gamemaster adjudicated).
+&NQUAL.CODEBLOCK SR4 Data Dictionary <sdd>=5
+&NQUAL.CODEBLOCK.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.COMBATPARALYSIS SR4 Data Dictionary <sdd>=20
+&NQUAL.COMBATPARALYSIS.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.ELFPOSER SR4 Data Dictionary <sdd>=5
+&NQUAL.ELFPOSER.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.GREMLINS SR4 Data Dictionary <sdd>=R 5 20
+&NQUAL.GREMLINS.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.INCOMPETENT SR4 Data Dictionary <sdd>=5
+&NQUAL.INCOMPETENT.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.INFIRM SR4 Data Dictionary <sdd>=20
+&NQUAL.INFIRM.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.LOWPAINTOLERANCE SR4 Data Dictionary <sdd>=10
+&NQUAL.LOWPAINTOLERANCE.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.ORKPOSER SR4 Data Dictionary <sdd>=5
+&NQUAL.ORKPOSER.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.PACIFIST SR4 Data Dictionary <sdd>=R 5 10
+&NQUAL.SCORCHED SR4 Data Dictionary <sdd>=5
+&NQUAL.SCORCHED.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.SENSITIVENEURAL SR4 Data Dictionary <sdd>=5
+&NQUAL.SENSITIVENEURAL.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.SENSITIVESYSTEM SR4 Data Dictionary <sdd>=15
+&NQUAL.SENSITIVESYSTEM.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.SIMSENSEVERTIGO SR4 Data Dictionary <sdd>=10
+&NQUAL.SIMSENSEVERTIGO.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.SINNER SR4 Data Dictionary <sdd>=R 5 10
+&NQUAL.SINNER.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&NQUAL.SINNER.REF.PAGE SR4 Data Dictionary <sdd>=90-96
+&NQUAL.SINNER.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&NQUAL.SINNER.SUMMARY SR4 Data Dictionary <sdd>=You were born with a real SIN on file. The system knows your name.
+&NQUAL.SPIRITBANE SR4 Data Dictionary <sdd>=10
+&NQUAL.SPIRITBANE.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.UNCOUTH SR4 Data Dictionary <sdd>=20
+&NQUAL.UNCOUTH.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.UNEDUCATED SR4 Data Dictionary <sdd>=20
+&NQUAL.UNEDUCATED.NOTO SR4 Data Dictionary <sdd>=1
+&NQUAL.WEAKIMMUNE SR4 Data Dictionary <sdd>=5
+&NQUAL.WEAKIMMUNE.NOTO SR4 Data Dictionary <sdd>=1
+&QUAL.ADEPT SR4 Data Dictionary <sdd>=5
+&QUAL.ADEPT.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&QUAL.ADEPT.REF.PAGE SR4 Data Dictionary <sdd>=90-96
+&QUAL.ADEPT.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&QUAL.ADEPT.SUMMARY SR4 Data Dictionary <sdd>=You are an Adept: a magician who channels mana inward to enhance body and skill. Grants Magic 1.
+&QUAL.AMBIDEXTROUS SR4 Data Dictionary <sdd>=5
+&QUAL.ANIMALEMPATHY SR4 Data Dictionary <sdd>=10
+&QUAL.APTITUDE SR4 Data Dictionary <sdd>=10
+&QUAL.ASTRALCHAMELEON SR4 Data Dictionary <sdd>=5
+&QUAL.BLANDNESS SR4 Data Dictionary <sdd>=10
+&QUAL.BLANDNESS.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.CODESLINGER SR4 Data Dictionary <sdd>=10
+&QUAL.DOUBLEJOINTED SR4 Data Dictionary <sdd>=5
+&QUAL.ERASED SR4 Data Dictionary <sdd>=R 5 10
+&QUAL.EXCEPTIONALATTRIBUTE SR4 Data Dictionary <sdd>=20
+&QUAL.FIRSTIMPRESSION SR4 Data Dictionary <sdd>=5
+&QUAL.FIRSTIMPRESSION.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.FOCUSEDCONCENTRATION SR4 Data Dictionary <sdd>=R 10 20
+&QUAL.GUTS SR4 Data Dictionary <sdd>=5
+&QUAL.GUTS.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.HIGHPAINTOLERANCE SR4 Data Dictionary <sdd>=R 5 15
+&QUAL.HOMEGROUND SR4 Data Dictionary <sdd>=10
+&QUAL.HUMANLOOKING SR4 Data Dictionary <sdd>=5
+&QUAL.HUMANLOOKING.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.LUCKY SR4 Data Dictionary <sdd>=20
+&QUAL.LUCKY.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&QUAL.LUCKY.REF.PAGE SR4 Data Dictionary <sdd>=90-96
+&QUAL.LUCKY.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&QUAL.LUCKY.SUMMARY SR4 Data Dictionary <sdd>=Fortune favours you: +1 Edge.
+&QUAL.MAGICIAN SR4 Data Dictionary <sdd>=15
+&QUAL.MAGICIAN.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&QUAL.MAGICIAN.REF.PAGE SR4 Data Dictionary <sdd>=90-96
+&QUAL.MAGICIAN.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&QUAL.MAGICIAN.SUMMARY SR4 Data Dictionary <sdd>=You are a full Magician, able to cast spells, summon spirits and perceive the astral. Grants Magic 1.
+&QUAL.MAGICRESISTANCE SR4 Data Dictionary <sdd>=R 5 20
+&QUAL.MENTORSPIRIT SR4 Data Dictionary <sdd>=5
+&QUAL.MURKYLINK SR4 Data Dictionary <sdd>=10
+&QUAL.MYSTICADEPT SR4 Data Dictionary <sdd>=10
+&QUAL.NATURALHARDENING SR4 Data Dictionary <sdd>=10
+&QUAL.NATURALHARDENING.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.NATURALIMMUNITY SR4 Data Dictionary <sdd>=R 5 15
+&QUAL.PHOTOGRAPHICMEMORY SR4 Data Dictionary <sdd>=10
+&QUAL.PHOTOGRAPHICMEMORY.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.QUICKHEALER SR4 Data Dictionary <sdd>=10
+&QUAL.QUICKHEALER.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.RESISTANCE SR4 Data Dictionary <sdd>=R 5 10
+&QUAL.SPIRITAFFINITY SR4 Data Dictionary <sdd>=10
+&QUAL.SPIRITAFFINITY.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.TECHNOMANCER SR4 Data Dictionary <sdd>=5
+&QUAL.TOUGHNESS SR4 Data Dictionary <sdd>=10
+&QUAL.TOUGHNESS.NOTO SR4 Data Dictionary <sdd>=-1
+&QUAL.WILLTOLIVE SR4 Data Dictionary <sdd>=R 5 15
+&SCHEMA.NOTE SR4 Data Dictionary <sdd>=DICTIONARY SCHEMA (REFERENCE-SPEC, Billy 2026-11-28): every row in every table carries citation fields <row>.ref.book (short title), <row>.ref.page (printed page), <row>.ref.verified (1 = checked against the book text), and <row>.summary (short original-words description for +stat). Table kinds: meta.* (metatypes), skill.* / group.*, qual.* / nqual.*, ware.*, gear.*, stick.* (credstick tiers), grade.*, and the RESERVED lexicon.* kind (TERM, LANGUAGE/REGISTER, MEANING, USAGE, register/rudeness flags, citation) for the later lexicon tranche - no lexicon rows in Phase 1. Content ingestion (all sourcebooks) is a later tranche; the fields exist from day one so nothing needs retrofitting.
+&SKILL.AERONAUTICSMECH SR4 Data Dictionary <sdd>=logic mechanic
+&SKILL.ANIMALHANDLING SR4 Data Dictionary <sdd>=charisma none
+&SKILL.ARCANA SR4 Data Dictionary <sdd>=logic none
+&SKILL.ARCHERY SR4 Data Dictionary <sdd>=agility none
+&SKILL.ARMORER SR4 Data Dictionary <sdd>=logic none
+&SKILL.ARTISAN SR4 Data Dictionary <sdd>=intuition none
+&SKILL.ASSENSING SR4 Data Dictionary <sdd>=intuition none
+&SKILL.ASTRALCOMBAT SR4 Data Dictionary <sdd>=willpower none
+&SKILL.AUTOMATICS SR4 Data Dictionary <sdd>=agility firearms
+&SKILL.AUTOMOTIVEMECH SR4 Data Dictionary <sdd>=logic mechanic
+&SKILL.BANISHING SR4 Data Dictionary <sdd>=magic conjuring
+&SKILL.BINDING SR4 Data Dictionary <sdd>=magic conjuring
+&SKILL.BLADES SR4 Data Dictionary <sdd>=agility closecombat
+&SKILL.CLIMBING SR4 Data Dictionary <sdd>=strength athletics
+&SKILL.CLUBS SR4 Data Dictionary <sdd>=agility closecombat
+&SKILL.COMPILING SR4 Data Dictionary <sdd>=resonance tasking
+&SKILL.COMPUTER SR4 Data Dictionary <sdd>=logic electronics
+&SKILL.CON SR4 Data Dictionary <sdd>=charisma influence
+&SKILL.COUNTERSPELLING SR4 Data Dictionary <sdd>=magic sorcery
+&SKILL.CYBERCOMBAT SR4 Data Dictionary <sdd>=logic cracking
+&SKILL.CYBERTECHNOLOGY SR4 Data Dictionary <sdd>=logic biotech
+&SKILL.DATASEARCH SR4 Data Dictionary <sdd>=logic electronics
+&SKILL.DECOMPILING SR4 Data Dictionary <sdd>=resonance tasking
+&SKILL.DEMOLITIONS SR4 Data Dictionary <sdd>=logic none
+&SKILL.DISGUISE SR4 Data Dictionary <sdd>=intuition stealth
+&SKILL.DIVING SR4 Data Dictionary <sdd>=body none
+&SKILL.DODGE SR4 Data Dictionary <sdd>=reaction none
+&SKILL.ELECTRONICWARFARE SR4 Data Dictionary <sdd>=logic cracking
+&SKILL.ENCHANTING SR4 Data Dictionary <sdd>=magic none
+&SKILL.ESCAPEARTIST SR4 Data Dictionary <sdd>=agility none
+&SKILL.ETIQUETTE SR4 Data Dictionary <sdd>=charisma influence
+&SKILL.EXOTICMELEE SR4 Data Dictionary <sdd>=agility none
+&SKILL.EXOTICRANGED SR4 Data Dictionary <sdd>=agility none
+&SKILL.FIRSTAID SR4 Data Dictionary <sdd>=logic biotech
+&SKILL.GUNNERY SR4 Data Dictionary <sdd>=agility none
+&SKILL.GYMNASTICS SR4 Data Dictionary <sdd>=agility athletics
+&SKILL.HACKING SR4 Data Dictionary <sdd>=logic cracking
+&SKILL.HARDWARE SR4 Data Dictionary <sdd>=logic electronics
+&SKILL.HEAVYWEAPONS SR4 Data Dictionary <sdd>=agility none
+&SKILL.INDUSTRIALMECH SR4 Data Dictionary <sdd>=logic mechanic
+&SKILL.INFILTRATION SR4 Data Dictionary <sdd>=agility stealth
+&SKILL.INSTRUCTION SR4 Data Dictionary <sdd>=charisma none
+&SKILL.INTIMIDATION SR4 Data Dictionary <sdd>=charisma none
+&SKILL.LEADERSHIP SR4 Data Dictionary <sdd>=charisma influence
+&SKILL.LOCKSMITH SR4 Data Dictionary <sdd>=agility none
+&SKILL.LONGARMS SR4 Data Dictionary <sdd>=agility firearms
+&SKILL.MEDICINE SR4 Data Dictionary <sdd>=logic biotech
+&SKILL.NAUTICALMECH SR4 Data Dictionary <sdd>=logic mechanic
+&SKILL.NAVIGATION SR4 Data Dictionary <sdd>=intuition outdoors
+&SKILL.NEGOTIATION SR4 Data Dictionary <sdd>=charisma influence
+&SKILL.PALMING SR4 Data Dictionary <sdd>=agility stealth
+&SKILL.PARACHUTING SR4 Data Dictionary <sdd>=body none
+&SKILL.PERCEPTION SR4 Data Dictionary <sdd>=intuition none
+&SKILL.PILOTAEROSPACE SR4 Data Dictionary <sdd>=reaction none
+&SKILL.PILOTAIRCRAFT SR4 Data Dictionary <sdd>=reaction none
+&SKILL.PILOTANTHROFORM SR4 Data Dictionary <sdd>=agility none
+&SKILL.PILOTEXOTIC SR4 Data Dictionary <sdd>=reaction none
+&SKILL.PILOTGROUND SR4 Data Dictionary <sdd>=reaction none
+&SKILL.PILOTWATERCRAFT SR4 Data Dictionary <sdd>=reaction none
+&SKILL.PISTOLS SR4 Data Dictionary <sdd>=agility firearms
+&SKILL.REGISTERING SR4 Data Dictionary <sdd>=resonance tasking
+&SKILL.RITUALSPELLCASTING SR4 Data Dictionary <sdd>=magic sorcery
+&SKILL.RUNNING SR4 Data Dictionary <sdd>=strength athletics
+&SKILL.SHADOWING SR4 Data Dictionary <sdd>=intuition stealth
+&SKILL.SOFTWARE SR4 Data Dictionary <sdd>=logic electronics
+&SKILL.SPELLCASTING SR4 Data Dictionary <sdd>=magic sorcery
+&SKILL.SUMMONING SR4 Data Dictionary <sdd>=magic conjuring
+&SKILL.SURVIVAL SR4 Data Dictionary <sdd>=willpower outdoors
+&SKILL.SWIMMING SR4 Data Dictionary <sdd>=strength athletics
+&SKILL.THROWING SR4 Data Dictionary <sdd>=agility none
+&SKILL.TRACKING SR4 Data Dictionary <sdd>=intuition outdoors
+&SKILL.UNARMED SR4 Data Dictionary <sdd>=agility closecombat
+&STICK.EBONY SR4 Data Dictionary <sdd>=1000000
+&STICK.GOLD SR4 Data Dictionary <sdd>=100000
+&STICK.PLATINUM SR4 Data Dictionary <sdd>=500000
+&STICK.SILVER SR4 Data Dictionary <sdd>=20000
+&STICK.STANDARD SR4 Data Dictionary <sdd>=5000
+&WARE.DERMALPLATING.AVAIL SR4 Data Dictionary <sdd>=P 5
+&WARE.DERMALPLATING.COST SR4 Data Dictionary <sdd>=P 5000
+&WARE.DERMALPLATING.ESS SR4 Data Dictionary <sdd>=P 0.5
+&WARE.DERMALPLATING.FX SR4 Data Dictionary <sdd>=armorb:R armori:R
+&WARE.DERMALPLATING.MAX SR4 Data Dictionary <sdd>=3
+&WARE.DERMALPLATING.NOTES SR4 Data Dictionary <sdd>=Dermal Plating (SR4A p.342): +Rating Ballistic and Impact armour. Not with Orthoskin.
+&WARE.DERMALPLATING.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&WARE.DERMALPLATING.REF.PAGE SR4 Data Dictionary <sdd>=341-347
+&WARE.DERMALPLATING.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&WARE.DERMALPLATING.SUMMARY SR4 Data Dictionary <sdd>=Metal and plastic plates bonded under the skin: +Rating Ballistic and Impact armour.
+&WARE.DERMALPLATING.TYPE SR4 Data Dictionary <sdd>=cyber
+&WARE.ENHANCEDARTICULATION.AVAIL SR4 Data Dictionary <sdd>=F 12
+&WARE.ENHANCEDARTICULATION.COST SR4 Data Dictionary <sdd>=F 40000
+&WARE.ENHANCEDARTICULATION.ESS SR4 Data Dictionary <sdd>=F 0.3
+&WARE.ENHANCEDARTICULATION.FX SR4 Data Dictionary <sdd>=physpool:1
+&WARE.ENHANCEDARTICULATION.MAX SR4 Data Dictionary <sdd>=0
+&WARE.ENHANCEDARTICULATION.NOTES SR4 Data Dictionary <sdd>=Enhanced Articulation (SR4A p.346): +1 dice pool on tests involving Physical skills linked to Physical attributes.
+&WARE.ENHANCEDARTICULATION.REF.BOOK SR4 Data Dictionary <sdd>=Augmentation
+&WARE.ENHANCEDARTICULATION.REF.PAGE SR4 Data Dictionary <sdd>=/ SR4A 341-347
+&WARE.ENHANCEDARTICULATION.REF.VERIFIED SR4 Data Dictionary <sdd>=0
+&WARE.ENHANCEDARTICULATION.SUMMARY SR4 Data Dictionary <sdd>=Bioware joint and tendon enhancement: +1 dice pool for Physical-attribute-linked Physical skills.
+&WARE.ENHANCEDARTICULATION.TYPE SR4 Data Dictionary <sdd>=bio
+&WARE.MUSCLEREPLACEMENT.AVAIL SR4 Data Dictionary <sdd>=P 5
+&WARE.MUSCLEREPLACEMENT.COST SR4 Data Dictionary <sdd>=P 5000
+&WARE.MUSCLEREPLACEMENT.ESS SR4 Data Dictionary <sdd>=P 1
+&WARE.MUSCLEREPLACEMENT.FX SR4 Data Dictionary <sdd>=strength:R agility:R
+&WARE.MUSCLEREPLACEMENT.MAX SR4 Data Dictionary <sdd>=4
+&WARE.MUSCLEREPLACEMENT.NOTES SR4 Data Dictionary <sdd>=Muscle Replacement (SR4A p.342): +Rating Strength and Agility. Not with Muscle Augmentation/Toner.
+&WARE.MUSCLEREPLACEMENT.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&WARE.MUSCLEREPLACEMENT.REF.PAGE SR4 Data Dictionary <sdd>=341-347
+&WARE.MUSCLEREPLACEMENT.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&WARE.MUSCLEREPLACEMENT.SUMMARY SR4 Data Dictionary <sdd>=Vat-grown synthetic muscle replaces your own: +Rating Strength and +Rating Agility.
+&WARE.MUSCLEREPLACEMENT.TYPE SR4 Data Dictionary <sdd>=cyber
+&WARE.SYNAPTICBOOSTER.AVAIL SR4 Data Dictionary <sdd>=P 6
+&WARE.SYNAPTICBOOSTER.COST SR4 Data Dictionary <sdd>=P 80000
+&WARE.SYNAPTICBOOSTER.ESS SR4 Data Dictionary <sdd>=P 0.5
+&WARE.SYNAPTICBOOSTER.FX SR4 Data Dictionary <sdd>=reaction:R ip:R
+&WARE.SYNAPTICBOOSTER.MAX SR4 Data Dictionary <sdd>=3
+&WARE.SYNAPTICBOOSTER.NOTES SR4 Data Dictionary <sdd>=Synaptic Booster, cultured bioware (SR4A p.347): +Rating Reaction, +Rating Initiative Passes. No other Initiative enhancement.
+&WARE.SYNAPTICBOOSTER.REF.BOOK SR4 Data Dictionary <sdd>=Augmentation
+&WARE.SYNAPTICBOOSTER.REF.PAGE SR4 Data Dictionary <sdd>=164 / SR4A 341-347
+&WARE.SYNAPTICBOOSTER.REF.VERIFIED SR4 Data Dictionary <sdd>=0
+&WARE.SYNAPTICBOOSTER.SUMMARY SR4 Data Dictionary <sdd>=Cultured bioware neural accelerator: +Rating Reaction and +Rating Initiative Passes.
+&WARE.SYNAPTICBOOSTER.TYPE SR4 Data Dictionary <sdd>=bio
+&WARE.WIREDREFLEXES.AVAIL SR4 Data Dictionary <sdd>=L 8 12 20
+&WARE.WIREDREFLEXES.COST SR4 Data Dictionary <sdd>=L 11000 32000 100000
+&WARE.WIREDREFLEXES.ESS SR4 Data Dictionary <sdd>=L 2 3 5
+&WARE.WIREDREFLEXES.FX SR4 Data Dictionary <sdd>=reaction:R ip:R
+&WARE.WIREDREFLEXES.MAX SR4 Data Dictionary <sdd>=3
+&WARE.WIREDREFLEXES.NOTES SR4 Data Dictionary <sdd>=Wired Reflexes (SR4A p.342): +Rating Reaction, +Rating Initiative Passes. No other Initiative enhancement except Reaction Enhancers.
+&WARE.WIREDREFLEXES.REF.BOOK SR4 Data Dictionary <sdd>=SR4A
+&WARE.WIREDREFLEXES.REF.PAGE SR4 Data Dictionary <sdd>=341-347
+&WARE.WIREDREFLEXES.REF.VERIFIED SR4 Data Dictionary <sdd>=1
+&WARE.WIREDREFLEXES.SUMMARY SR4 Data Dictionary <sdd>=Implanted boosters that massively speed neural response: +Rating Reaction and +Rating Initiative Passes.
+&WARE.WIREDREFLEXES.TYPE SR4 Data Dictionary <sdd>=cyber
+%% ====================================================================
+%% HELP TEXT — append the block below to your game's +help file
+%% (text/plushelp.txt) and @restart / reload the help index.
+%% ====================================================================
+
+& +sheet
+------------------------------------------------------------------------------
++sheet [<character>]
+
+  Shows a character sheet: attributes, skills, qualities, gear, ware, damage
+  tracks, Edge, Essence, SIN and reputation. Your own sheet is always visible
+  to you; viewing another character's sheet is staff-only.
+
+  See also: +roll, +rep, +sin
+-----------------------------------------------------------------------------
+& +roll
+------------------------------------------------------------------------------
++roll <pool> [=<label>]
++roll/edge <pool> [=<label>]
++roll/secret <pool> [=<label>]
+
+  Rolls a dice pool under SR4A rules: 5s and 6s are hits; a glitch is half or
+  more of the pool showing 1s (SR4A p. 62); a critical glitch is a glitch with
+  no hits. <pool> may be a number or a sheet expression the roller can resolve
+  (an attribute, a skill, or attribute+skill).
+
+  /edge spends a point of Edge on the roll (rerolling failures per the Edge
+  rules). /secret hides the result from the room: only you (and staff) see it.
+  Language tests use /secret automatically (see +help +lang).
+
+  See also: +vs, +ext, +edge
+-----------------------------------------------------------------------------
+& +vs
+------------------------------------------------------------------------------
++vs <pool>=<opponent pool or character>
+
+  Opposed Test (SR4A p. 65): both pools are rolled and the hits compared.
+  Used for SIN verification, perception contests, social tests and the like.
+-----------------------------------------------------------------------------
+& +ext
+------------------------------------------------------------------------------
++ext <pool>=<threshold>
+
+  Extended Test (SR4A p. 64): the roller keeps rolling the pool across
+  intervals until the cumulative hits reach <threshold> or a glitch ends the
+  attempt. Fencing loot (SR4A p. 312) runs on an extended Negotiation test.
+-----------------------------------------------------------------------------
+& +attr
+------------------------------------------------------------------------------
++attr <attribute>=<rating>
+
+  Character generation / staff: set an attribute (Body, Agility, Reaction,
+  Strength, Charisma, Intuition, Logic, Willpower, Edge, Magic, Resonance).
+  In chargen this spends from your attribute pool and is checked by +cg/check.
+-----------------------------------------------------------------------------
+& +skill
+------------------------------------------------------------------------------
++skill <skill>=<rating>
+
+  Character generation / staff: set an active or knowledge skill rating.
+  Skill groups are set with +group; specialisations with +spec.
+-----------------------------------------------------------------------------
+& +group
+------------------------------------------------------------------------------
++group <skill group>=<rating>
+
+  Sets a whole skill group (SR4A p. 84) at one rating during chargen.
+-----------------------------------------------------------------------------
+& +spec
+------------------------------------------------------------------------------
++spec <skill>=<specialisation>
+
+  Adds a specialisation to a skill (+2 dice when it applies, SR4A p. 84).
+-----------------------------------------------------------------------------
+& +quality
+------------------------------------------------------------------------------
++quality <quality>            (positive quality)
++nquality <quality>           (negative quality)
+
+  Adds a quality in chargen. Positive qualities cost BP/Karma; negative
+  qualities grant it. Qualities also feed Notoriety (see +help +rep).
+-----------------------------------------------------------------------------
+& +nquality
+------------------------------------------------------------------------------
++nquality <quality>
+
+  Adds a negative quality. See +help +quality.
+-----------------------------------------------------------------------------
+& +contact
+------------------------------------------------------------------------------
++contact <name>=<loyalty>/<connection>
+
+  Records a contact with Loyalty and Connection ratings (SR4A p. 285).
+-----------------------------------------------------------------------------
+& +know
+------------------------------------------------------------------------------
++know <skill>=<rating>
+
+  Sets a knowledge skill. Language skills are handled by +lang / +cg/native.
+-----------------------------------------------------------------------------
+& +lang
+------------------------------------------------------------------------------
++lang <language>=<rating>
+
+  Sets a language skill rating. Your native language is free and never tested
+  (set it with +cg/native). Non-native speech in a room is rendered per
+  listener from their own language rating; failed secret Language Tests
+  (SR4A p. 135 thresholds) can mean a confidently wrong understanding.
+  Linguasofts are commlink programs and follow the same rules with a flat,
+  idiom-blind rendering.
+-----------------------------------------------------------------------------
+& +gear
+------------------------------------------------------------------------------
++gear <item>                  (chargen/staff: add an item)
++gear/remove <item>           (remove an item)
+
+  Adds or removes gear on a character. Chargen gear is granted as real items
+  from the item parents; availability and cost are checked against the data
+  dictionary (see +reference / +stat).
+-----------------------------------------------------------------------------
+& +gear/remove
+------------------------------------------------------------------------------
++gear/remove <item>
+
+  Removes a gear item. See +help +gear.
+-----------------------------------------------------------------------------
+& +ware
+------------------------------------------------------------------------------
++ware <implant>               (chargen/staff: install cyberware/bioware)
++ware/remove <implant>        (remove it)
+
+  Installs 'ware. Essence cost is applied under the two-pool rule (the lower
+  of the cyberware and bioware pools counts in full, the higher at half);
+  removing the piece reverts the sheet exactly. Grades and Essence costs are
+  in the dictionary (see +stat).
+-----------------------------------------------------------------------------
+& +ware/remove
+------------------------------------------------------------------------------
++ware/remove <implant>
+
+  Removes an implant and reverts its Essence cost exactly. See +help +ware.
+-----------------------------------------------------------------------------
+& +sin
+------------------------------------------------------------------------------
++sin                          (show your SIN/credstick summary)
++sin/set <field>=<value>      (set identity fields in chargen)
++sin/present                  (present your SIN to a scanner/checkpoint)
+
+  Your SIN is generated from your identity data with a rating-scaled
+  backstopped history. Verification is an Opposed Test of the fake rating
+  against the verifier (SR4A pp. 266-267); a tie means you are pulled aside
+  for questions. Credsticks carry their own balances with book caps
+  (Standard 5,000 / Silver 20,000 / Gold 100,000 / Platinum 500,000 /
+  Ebony 1,000,000 nuyen, SR4A p. 331). No balance is ever silently deleted.
+-----------------------------------------------------------------------------
+& +sin/set
+------------------------------------------------------------------------------
++sin/set <field>=<value>
+
+  Sets a SIN identity field in chargen. See +help +sin.
+-----------------------------------------------------------------------------
+& +sin/present
+------------------------------------------------------------------------------
++sin/present
+
+  Presents your SIN for verification (checkpoints, arcology entry, Lone Star
+  stops). See +help +sin.
+-----------------------------------------------------------------------------
+& +rep
+------------------------------------------------------------------------------
++rep                          (show your reputation)
++rep/burn                     (burn 2 Street Cred to reduce Notoriety by 1)
++noto [<amount>]              (staff: award/adjust Notoriety)
+
+  Reputation follows SR4A pp. 264-265 exactly. Street Cred is DERIVED:
+  lifetime Karma / 10, rounded normally. Notoriety comes from qualities and
+  logged staff awards. Public Awareness is DERIVED: (Cred + Notoriety) / 3,
+  rounded down. Per-faction standing is tracked separately and never changes
+  these formulas.
+-----------------------------------------------------------------------------
+& +rep/burn
+------------------------------------------------------------------------------
++rep/burn
+
+  Burns 2 points of Street Cred to reduce Notoriety by 1 (SR4A p. 265).
+-----------------------------------------------------------------------------
+& +noto
+------------------------------------------------------------------------------
++noto [<amount>]
+
+  Staff: log a Notoriety award/adjustment. Players: see +help +rep.
+-----------------------------------------------------------------------------
+& +karma
+------------------------------------------------------------------------------
++karma                        (show Karma totals)
+
+  Shows earned/lifetime Karma and what has been spent. Lifetime Karma drives
+  Street Cred (see +help +rep).
+-----------------------------------------------------------------------------
+& +hurt
+------------------------------------------------------------------------------
++hurt <character>=<boxes>/<type>
+
+  Staff/GM: apply damage to a character's Physical or Stun track (type P or
+  S). Overflow and wound modifiers follow SR4A p. 244.
+-----------------------------------------------------------------------------
+& +heal
+------------------------------------------------------------------------------
++heal <character>=<boxes>/<type>
+
+  Staff/GM: remove damage from a track (natural healing / medical care).
+-----------------------------------------------------------------------------
+& +edge
+------------------------------------------------------------------------------
++edge                         (show your Edge pool)
+
+  Shows current/maximum Edge and refresh state. Spend Edge on a roll with
+  +roll/edge. See SR4A p. 74.
+-----------------------------------------------------------------------------
+& +reference
+------------------------------------------------------------------------------
++reference <term>
+
+  Looks up a term in the game data dictionary: an own-words summary, the
+  game effect/system, and the source (book + printed page). Covers gear,
+  ware, weapons, spells, qualities, rules terms and more, each row cited
+  (e.g. SR4A p. 312). Also try +stat for numeric blocks and +lexicon for
+  street slang.
+-----------------------------------------------------------------------------
+& +stat
+------------------------------------------------------------------------------
++stat <item or category>
+
+  Shows the numeric stat block for an item/category from the dictionary
+  (damage, AP, cost, availability, Essence cost, capacity...), with its
+  source citation. See +help +reference.
+-----------------------------------------------------------------------------
+& +lexicon
+------------------------------------------------------------------------------
++lexicon <term or meaning>
+
+  The street lexicon: look up slang by term, or find the term for a meaning.
+  Register is flagged (street, corp, academic...). It is a term bank, not a
+  translator - for actual languages see +help +lang.
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — run as a wizard after CONFIG + DATA are loaded.
+%% Create a throwaway test character first if you like; the checks
+%% below run on YOU (a wizard is a player object for this purpose).
+%%
+%% 1. The Roller rolls and scores (expect a line of dice with a
+%%    hit count; run it a few times — hits vary, format must not):
+%%      +roll 6
+%% 2. The Writer is the only write path — exercise it directly
+%%    (character commands like +attr/+sheet need a chargen'd
+%%    character with a metatype and are proven by the chargen
+%%    package's verification on this same stack):
+%%      @pcreate Proof=pw12345
+%%      @trigger SR4 Writer <swr>/tr.set=<Proof's dbref>,sr.proof,7
+%%      think [get(<Proof's dbref>/sr.proof)]   -> 7
+%%    (Target a normal character object: TinyMUX will not let a
+%%    proxy object write attributes on #1 itself.)
+%% 3. Tracks move through the single damage entry point. The
+%%    +hurt/+heal syntax is +hurt <name>/phys|stun=<amount> (the
+%%    command's own syntax line; the +help text's form is stale).
+%%    With the marked CMD.HURT packaging fix applied (see the
+%%    KNOWN DEFECT note after the header):
+%%      @pcreate Proof=pw12345
+%%      +hurt Proof/phys=3   -> "HURT: Proof phys damage 0 -> 3/8."
+%%      +heal Proof/phys=3   -> "HEAL: Proof phys damage 3 -> 0/8."
+%%    (Damage lands in sr.dmg.phys via the Writer.)
+%% 4. The Dictionary answers lookups (expect the Ares Predator IV
+%%    book row with its citation; lookup is by exact key):
+%%      +reference predator4
+%% 5. Registry is in place:
+%%      think get(SR4 Boot Fixups <sbf>/registry)
+%%    (expect the SR4 ENGINE REGISTRY text, names not dbrefs)
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Book data is from
+%% Shadowrun, Fourth Edition (SR4A) and is present as game data
+%% rows with per-row citations; Shadowrun is a trademark of The
+%% Topps Company / Catalyst Game Labs — this is a fan work for a
+%% private game, not a commercial product. The single-Writer write
+%% path pattern was proven first on Billy's Chicago by Night game.
+%% ================================================================
