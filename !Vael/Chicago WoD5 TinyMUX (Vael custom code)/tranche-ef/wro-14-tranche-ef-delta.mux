@@ -1,0 +1,12 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Roller <wro> (#14)
+@@ Tranche E-F (f.impair frenzy exemption) - changed/new attributes only.
+@@ Apply on top of the base export of this object;
+@@ the full current object is also in that base file, refreshed from
+@@ checkpoint-rep1-final in this same export.
+@@ Source : diff of checkpoint-trancheef-final vs checkpoint-gridexpand-final (offline unload, 2026-11-28)
+@@ Runtime data attrs changed in the same window and EXCLUDED here
+@@ (not code): LAST.#21, LAST.#310 (last-roll storage).
+@@ ========================================================================
+&F.IMPAIR WoD5 Roller <wro>=[setq(h,ifelse(cand(gte(add(ifelse(get(%0/v.healths),get(%0/v.healths),0),ifelse(get(%0/v.healtha),get(%0/v.healtha),0)),add(get(%0/a.stamina),3)),gt(ladd(iter(%1,ifelse(member(strcat(get(#12/lists.attributes.physical),%b,get(#12/lists.skills.physical)),lcstr(trim(##))),1,0),+,%b)),0)),2,0))][setq(w,ifelse(cand(gte(add(ifelse(get(%0/v.wps),get(%0/v.wps),0),ifelse(get(%0/v.wpa),get(%0/v.wpa),0)),add(get(%0/a.composure),get(%0/a.resolve))),gt(ladd(iter(%1,ifelse(member(strcat(get(#12/lists.attributes.social),%b,get(#12/lists.attributes.mental),%b,get(#12/lists.skills.social),%b,get(#12/lists.skills.mental)),lcstr(trim(##))),1,0),+,%b)),0)),2,0))][ifelse(get(%0/state.frenzy),ifelse(strmatch(get(%0/bio.template),werewolf),0,%qw),max(%qh,%qw))]
