@@ -1,0 +1,136 @@
+%% ====================================================================
+%% DIAG — pull-based diagnostics: the +diag reader and the DIAG.* stamp convention (GENERIC)
+%% File: vael-diag.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Generic TinyMUX (built and proven on Shadowrun: Seattle 2072, TinyMUX 2.12.0.10)
+%%
+%% Diagnostics that pull instead of push: systems never emit debug output anywhere (a standing rule — code outputs to a channel only by design); instead, every participating object carries four stamp attributes — DIAG.LASTRUN, DIAG.RUNS, DIAG.LASTERROR, DIAG.LASTEVENT — which its own entry points update as they fire, and staff read them with one command: +diag <object>. The reader is fully object-agnostic (point it at anything carrying the stamps), so this package is the GENERIC core: reader command + stamp pattern + entry-point guidance. DECISION RECORD: Seattle's implementation was audited for this package and found NOT entangled with Seattle-specific objects — the reader references nothing but its target's stamps — so the generic file stands as designed; no vael-diag-sr4.txt fallback was needed. Seattle's host object (its Boot Fixups global) is the worked example.
+%%
+%% Commands provided: +diag <object> (staff tier)
+%%
+%% Requirements: Any TinyMUX 2.12 game. The reader needs a host global object to live on (any always-present staff global; the example uses the game's Boot Fixups). No other package required.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST
+%%
+%%   Host global (your game's own — the example is Seattle's
+%%   SR4 Boot Fixups <sbf>, created by vael-sr4-engine-sr4.txt):
+%%   this package ADDS the reader attributes to that existing
+%%   object. No new objects are created.
+%%
+%% THE STAMP CONVENTION (the whole system, in one paragraph):
+%% a participating object carries DIAG.LASTRUN (secs of last
+%% entry-point run, 0 = never), DIAG.RUNS (count), DIAG.LASTERROR
+%% (last error text, 'never' at birth), DIAG.LASTEVENT (last
+%% noteworthy event line). Its main triggers stamp LASTRUN/RUNS
+%% on entry; error paths stamp LASTERROR before returning;
+%% significant completions stamp LASTEVENT. Stamps are cheap,
+%% silent, and read on demand — nothing is ever broadcast.
+%%
+%% ENTRY-POINT GUIDANCE for adding diag to a new system:
+%%   1. Put the four attrs on the object at INITIAL values
+%%      (LASTRUN 0, RUNS 0, LASTERROR never, LASTEVENT installed).
+%%   2. At the head of each main trigger/command path, add:
+%%        &DIAG.LASTRUN me = [secs()];&DIAG.RUNS me =
+%%        [add(get(me/diag.runs), 1)];
+%%   3. On error exits, stamp DIAG.LASTERROR with the reason.
+%%   4. PLACEMENT LESSON (learned the hard way on Seattle): if
+%%      the stamped attribute is a ^listen attribute, the stamp
+%%      statements go AFTER the '^pattern:' colon, inside the
+%%      action list. Stamp code placed before the colon becomes
+%%      part of the pattern text and silently kills the listener.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Boot Fixups <sbf>
+%% System: DIAG-GENERIC
+%% Purpose: Host global — DIAG READER add-on. +diag <object> reads any object's DIAG.* stamps. (Seattle's host is its Boot Fixups global; yours can be any staff global.)
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.DIAG SR4 Boot Fixups <sbf>=$+diag *:@switch [orflags(%#, Wz)]=0,{@pemit %# = +diag is a staff command.},{@trigger me/tr.diag = %#, %0}
+&TR.DIAG SR4 Boot Fixups <sbf>=think [setq(t, pmatch(%1))];think [setq(t, ifelse(strmatch(%qt, #-*), ifelse(isdbref(%1), %1, num(%1)), %qt))];@switch [isdbref(%qt)]=0,{@pemit %0 = +diag: no such object.},1,{@pemit %0 = DIAG [name(%qt)] (%qt):;@pemit %0 = %b%bLast run: [ifelse(get(%qt/diag.lastrun), [get(%qt/diag.lastrun)] ([timefmt($a $b $d $H:$M:$S $Y, get(%qt/diag.lastrun))]), never)] - Runs: [ifelse(get(%qt/diag.runs), get(%qt/diag.runs), 0)];@pemit %0 = %b%bLast error: [ifelse(get(%qt/diag.lasterror), get(%qt/diag.lasterror), never)];@pemit %0 = %b%bLast event: [ifelse(get(%qt/diag.lastevent), get(%qt/diag.lastevent), -)]}
+@set SR4 Boot Fixups <sbf>=INHERIT
+@set SR4 Boot Fixups <sbf>=SAFE
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Boot Fixups <sbf>
+%% System: DIAG-GENERIC
+%% Purpose: The host's own stamps (it is itself a participating object), at initial values.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&DIAG.LASTERROR SR4 Boot Fixups <sbf>=never
+&DIAG.LASTEVENT SR4 Boot Fixups <sbf>=diag pattern installed 2026-11-28
+&DIAG.LASTRUN SR4 Boot Fixups <sbf>=0
+&DIAG.RUNS SR4 Boot Fixups <sbf>=0
+@set SR4 Boot Fixups <sbf>=INHERIT
+@set SR4 Boot Fixups <sbf>=SAFE
+%% ================================================================
+%% STAMP ADD-ON BLOCKS — Seattle's other participating objects,
+%% as worked examples of the convention. Apply the same four
+%% attributes (initial values) to any object you want +diag to
+%% read; the values below are the initial state only — the
+%% systems' own code does the stamping.
+%%
+%% SR4 Sheet <ssh> (from vael-sr4-engine-sr4.txt):
+&DIAG.LASTRUN SR4 Sheet <ssh>=0
+&DIAG.RUNS SR4 Sheet <ssh>=0
+&DIAG.LASTEVENT SR4 Sheet <ssh>=installed
+%% (Money, Shops, Clinics and the NPC parent in the Seattle
+%% packages carry their stamps inline in their own files, at
+%% initial values, exactly as here.)
+%% ================================================================
+
+%% ====================================================================
+%% CONFIG — diag wiring
+%% ====================================================================
+%% The reader has NO cross-object references — it reads its
+%% target's stamps directly. Nothing to wire.
+
+%% Optional registry note for games that keep one (the
+%% Seattle pattern, on its Boot Fixups):
+%% &REGISTRY.DIAG <your host>=+diag reader + DIAG.* stamp
+%% convention (vael-diag.txt, generic).
+
+%% ====================================================================
+%% HELP TEXT — staff tier: append to text/staffhelp.txt,
+%% then reload the help index.
+%% ====================================================================
+
+& +diag
+------------------------------------------------------------------------------
+STAFF: +diag <object or character>
+
+  Diagnostics on this game are PULL-BASED: there is no debug
+  channel and nothing streams system internals anywhere. Each
+  system object records its own diagnostic state in DIAG.*
+  attributes, and +diag reads it when a human asks:
+    DIAG.LASTRUN   - when the system last ran (secs + readable)
+    DIAG.RUNS      - how many runs since the pattern was installed
+    DIAG.LASTERROR - last handled error the system recorded
+    DIAG.LASTEVENT - last notable handled outcome
+  Instrumented so far: Money #622 (verification / licence /
+  shop-ledger entries), Shop parent #642 (buy/sell), Sheet #28
+  (+census), Boot Fixups #31 (the accrual tick). Systems from CS-3
+  onward ship instrumented. If a system misbehaves, +diag it FIRST -
+  then the tranche's scripted logs and findings, which are the
+  build's debugging record. A system whose DIAG.RUNS is not moving
+  when it should be is a finding, not a mystery.
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — as a wizard after installing:
+%%      +diag <your host global>
+%%    Expect: the DIAG block — Last run: never (or the stamp),
+%%    Runs: 0, Last error: never, Last event: installed.
+%%      +diag <any object WITHOUT stamps>
+%%    Expect: the same block with never/0 defaults — the reader
+%%    degrades gracefully; it must not error.
+%%      +diag nonsense-name
+%%    Expect: "+diag: no such object."
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's games and packaged
+%% for his code repository. The pull-based rule (systems stamp,
+%% staff pull, nothing broadcasts) is a standing standard across
+%% Billy's TinyMUX builds.
+%% ================================================================

@@ -1,0 +1,150 @@
+%% ====================================================================
+%% SR4 CENSUS — +census, the live population count (add-on for the SR4 Sheet)
+%% File: vael-census-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% A live-derived census for the SR4 engine: +census counts approved characters by metatype, magical path and SIN class from the character data itself (nothing is tallied by hand; a character counts the moment their data says so), and the staff tier adds faction/SIN detail with NO names. The scan walks the database up to CENSUS.CEILING (shipped 1500; the in-file +wizhelp note gives the raise procedure for bigger games). PACKAGING DECISION (recorded for the Chicago pass): census is packaged PER-GAME, because its categories are game data by design — metatype/path/SIN class here, splats in Chicago. The file therefore separates the COUNTING ENGINE (the scan + render scaffolding) from the CATEGORY TABLE (the classifier functions), so another game keeps the engine and rewrites only the table. Honesty rule carried from the source game: a category whose data no system writes yet reports uncounted, never zero.
+%%
+%% Commands provided: +census (player tier: counts only), +census/staff (staff tier: faction + SIN-class detail, no names)
+%%
+%% Requirements: vael-sr4-engine-sr4.txt installed first — this package is an add-on section for the SR4 Sheet object it creates. TinyMUX 2.12.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST
+%%
+%%   SR4 Sheet <ssh> (created by vael-sr4-engine-sr4.txt) — this
+%%   package adds the census attributes to that existing object.
+%%   No new objects are created.
+%%
+%% STRUCTURE OF THIS FILE (the per-game census pattern):
+%%   1. COUNTING ENGINE — CMD.CENSUS / CMD.CENSUSSTAFF /
+%%      TR.CENSUS / TR.CENSUSSTAFF / F.PLAYERS / F.COUNT /
+%%      F.APPROVED / F.INCHARGEN + CENSUS.CEILING. Game-agnostic
+%%      in shape: scan, classify, render.
+%%   2. CATEGORY TABLE — F.PATH / F.SINCLASS / F.SINKINDS /
+%%      F.HASFACTION / F.ADDN. THIS is the per-game part: the
+%%      categories a census counts, as small classifier
+%%      functions over character data. Rewrite these for another
+%%      game; keep the engine.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Sheet <ssh>
+%% System: SR4-CENSUS
+%% Purpose: SR4 Sheet <ssh> — CENSUS ADD-ON (counting engine). The Sheet object itself ships in vael-sr4-engine-sr4.txt; apply these attributes to it.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CENSUS.CEILING SR4 Sheet <ssh>=1500
+&CMD.CENSUS SR4 Sheet <ssh>=$+census:@trigger me/tr.census = %#
+&CMD.CENSUSSTAFF SR4 Sheet <ssh>=$+census/staff:@switch [orflags(%#, Wz)]=0,{@pemit %# = +census/staff is a staff view. The public count is +census.},1,{@trigger me/tr.censusstaff = %#}
+&TR.CENSUS SR4 Sheet <ssh>=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];think [setq(a, filter(me/f.approved, u(me/f.players)))];think [setq(m, iter(%qa, lcstr(get(##/sr.meta))))];think [setq(p, iter(%qa, u(me/f.path, ##)))];think [setq(t, iter(%qa, get(##/sr.tradition)))];@pemit %0 = CENSUS - Seattle [u([get(me/ref.timefunctions)]/system-year)] (live count, derived from character records when run);@pemit %0 = Approved characters: [words(%qa)];@pemit %0 = By metatype: [iter(sort(setunion(%qm, )), capstr(##) [u(me/f.count, %qm, ##)], , %b-%b)];@pemit %0 = By path: Mundane [u(me/f.count, %qp, mundane)] - Magician [u(me/f.count, %qp, magician)] - Adept [u(me/f.count, %qp, adept)] - Mystic Adept [u(me/f.count, %qp, mystic-adept)] - Technomancer [u(me/f.count, %qp, technomancer)][ifelse(u(me/f.count, %qp, awakened-unrecorded), %b- Awakened (path unrecorded) [u(me/f.count, %qp, awakened-unrecorded)], )];@pemit %0 = [ifelse(strlen(edit(%qt, %b, )), By tradition (of the Awakened): [iter(sort(setunion(%qt, )), capstr(##) [u(me/f.count, %qt, ##)], , %b-%b)], Traditions: uncounted - no tradition data is recorded on character sheets yet.)];@pemit %0 = Aggregates only - no names, at any tier. See +help +census.
+&TR.CENSUSSTAFF SR4 Sheet <ssh>=think [setq(a, filter(me/f.approved, u(me/f.players)))];think [setq(c, filter(me/f.inchargen, u(me/f.players)))];think [setq(s, iter(%qa, u(me/f.sinclass, ##)))];@pemit %0 = CENSUS (STAFF) - pipeline and status detail. No names are shown at any tier.;@pemit %0 = Pipeline: In CharGen [words(%qc)] - Approved [words(%qa)] (a distinct pending state is not recorded on sheets; characters mid-build read as In CharGen.);@pemit %0 = SIN status (approved): Real SIN [u(me/f.count, %qs, real)] - Fake only [u(me/f.count, %qs, fake-only)] - Criminal [u(me/f.count, %qs, criminal)] - SINless [u(me/f.count, %qs, sinless)];@pemit %0 = [ifelse(hasattr([get(me/ref.bootfixups)], registry.factions), Faction affiliations: [words(filter(me/f.hasfaction, %qa))] approved characters carry a recorded faction tie., Faction affiliations: uncounted - the faction standing layer is not built yet (CS-6).)];@pemit %0 = Run +census for the population breakdowns (metatype, path, tradition).
+&F.PLAYERS SR4 Sheet <ssh>=[iter(lnum(1, get(me/census.ceiling)), ifelse(cand(isdbref(strcat(#, ##)), strmatch(type(strcat(#, ##)), PLAYER)), strcat(#, ##), ))]
+&F.COUNT SR4 Sheet <ssh>=[fold(me/f.addn, iter(%0, strmatch(##, %1)), 0)]
+&F.APPROVED SR4 Sheet <ssh>=[strmatch(get(%0/sr.status), approved)]
+&F.INCHARGEN SR4 Sheet <ssh>=[strmatch(get(%0/sr.status), chargen)]
+@set SR4 Sheet <ssh>=INHERIT
+@set SR4 Sheet <ssh>=SAFE
+%% --------------------------------------------------------------------
+%% CATEGORY TABLE — the per-game part. These classifiers read
+%% Seattle's character data (sr.meta, sr.path, SIN records);
+%% another game rewrites this table only.
+%% --------------------------------------------------------------------
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Sheet <ssh>
+%% System: SR4-CENSUS
+%% Purpose: SR4 Sheet <ssh> — CENSUS ADD-ON (category table).
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&F.PATH SR4 Sheet <ssh>=[switch(1, gt(get(%0/sr.resonance), 0), technomancer, cand(gt(get(%0/sr.magic), 0), hasattr(%0, sr.quality.mysticadept)), mystic-adept, cand(gt(get(%0/sr.magic), 0), hasattr(%0, sr.quality.adept)), adept, cand(gt(get(%0/sr.magic), 0), hasattr(%0, sr.quality.magician)), magician, gt(get(%0/sr.magic), 0), awakened-unrecorded, mundane)]
+&F.SINCLASS SR4 Sheet <ssh>=[switch(1, member(u(me/f.sinkinds, %0), criminal), criminal, member(u(me/f.sinkinds, %0), real), real, gt(words(u(me/f.sinkinds, %0)), 0), fake-only, sinless)]
+&F.SINKINDS SR4 Sheet <ssh>=[iter(lattr(%0/sr.sin.*), ifelse(eq(words(##, .), 3), first(get(%0/##)), ))]
+&F.HASFACTION SR4 Sheet <ssh>=[gt(words(lattr(%0/sr.faction.*)), 0)]
+&F.ADDN SR4 Sheet <ssh>=[add(%0, %1)]
+@set SR4 Sheet <ssh>=INHERIT
+@set SR4 Sheet <ssh>=SAFE
+%% ====================================================================
+%% CONFIG — census wiring
+%% ====================================================================
+%% Census reads the Boot Fixups registry for the faction list
+%% (REGISTRY.FACTIONS is written by whichever system owns
+%% factions; until one does, the staff census reports factions
+%% as uncounted — by design).
+%% Cross-references used by the census attributes:
+
+&REF.BOOTFIXUPS SR4 Sheet <ssh>=#<DBREF:SR4 Boot Fixups>
+&REF.TIMEFUNCTIONS SR4 Sheet <ssh>=#<DBREF:Keran's Time Functions>
+
+%% Registry line (Boot Fixups):
+&REGISTRY.CENSUS SR4 Boot Fixups <sbf>=+census on SR4 Sheet: live-derived population counts (players / approved / in-chargen), metatype + path + SIN-class breakdown, staff tier with faction + SIN detail, no names. Scan ceiling in CENSUS.CEILING on the Sheet (raise when your db top passes it).
+
+%% ====================================================================
+%% HELP TEXT — player tier to text/plushelp.txt, staff tier to
+%% text/staffhelp.txt, then reload the help index.
+%% ====================================================================
+
+& +census
+------------------------------------------------------------------------------
++census                     (the game's population, counted live)
+
+  How many runners does Seattle have? +census counts the approved
+  characters on the game right now - by metatype, and by path
+  (Mundane, Magician, Adept, Mystic Adept, Technomancer), with
+  tradition counts for the Awakened when tradition data exists.
+  The count is derived from character records at the moment you run
+  it; nothing is a hand-kept list. It shows aggregates only - totals
+  and breakdowns, never names, at any tier.
+  Staff have a second view (+census/staff) with the approval
+  pipeline and SIN-status counts. See also: +sheet, +rep
+-----------------------------------------------------------------------------
+
+%% --- staff tier ---
+& +census
+------------------------------------------------------------------------------
+STAFF: +census AND +census/staff
+
+  +census is public: approved-character aggregates by metatype and
+  path, derived live from sheet records (sr.status = approved is
+  the count key). No names appear in either view - that is a design
+  rule of the command, not a display choice.
+  +census/staff adds: the approval pipeline (In CharGen / Approved -
+  sheets record no distinct pending state, so a finished-but-not-
+  yet-approved build still reads In CharGen; adjudicate accordingly),
+  SIN status of the approved base from CS-1 records (Real / Fake
+  only / Criminal / SINless - a character with several SINs classes
+  by the most serious: criminal, then real, then fake), and faction
+  affiliations once the CS-6 layer exists (until then the line
+  honestly reports uncounted rather than a false zero).
+  Honesty rules: any category whose sheet data does not exist yet
+  reports uncounted. Path and metatype counts must reconcile to the
+  approved total; an Awakened character with no recorded path
+  quality appears as "Awakened (path unrecorded)" so the arithmetic
+  still closes - if you see that line, the sheet needs staff review.
+  Unapproved accounts (including service accounts like the website
+  bot) are excluded from every count by construction.
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — as a wizard after installing:
+%%      +census
+%%    Expect: the population block — players found (at minimum
+%%    you), approved/in-chargen counts, metatype breakdown
+%%    reflecting any test characters you built for the other
+%%    packages' proofs.
+%%      +census/staff
+%%    Expect: the same plus SIN-class detail; factions report
+%%    uncounted until a faction system writes REGISTRY.FACTIONS.
+%% CEILING: if your database top passes CENSUS.CEILING (1500),
+%% raise it: &CENSUS.CEILING SR4 Sheet <ssh>=<new ceiling> —
+%% the scan silently stops at the ceiling otherwise.
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. The per-game census
+%% decision (engine shared, categories per game) was made for
+%% this programme and applies to the Chicago WoD5 census too.
+%% Shadowrun is a trademark of The Topps Company / Catalyst Game
+%% Labs — fan work for a private game.
+%% ================================================================
