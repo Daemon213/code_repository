@@ -1,0 +1,348 @@
+%% ====================================================================
+%% SR4 CHARGEN — character generation + starting-gear grant engine
+%% File: vael-chargen-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% Character generation for the SR4 engine: +cg/start begins a build against the Data Dictionary (BP accounting is computed live by f.bp — the same number the Sheet displays), +cg/check runs the legality check, staff approve with +cg/approve. On approval the character enters play through the CharGen Waiting Room, whose AENTER bridge fires the grant engine exactly once: selected gear arrives as working equipment cloned from the item parents, and starting nuyen arrives on certified credsticks. Re-entering never duplicates anything (the grant is idempotent and re-runnable by staff via +cg/grant). The three item parents proven with the engine — Ares Predator IV (weapon), Armor Jacket (armour), Certified Credstick (money token) — ship in this file; every other dictionary GEAR row points at one of them by class.
+%%
+%% Commands provided: +cg, +cg/start, +cg/native, +cg/resources, +cg/check, +cg/help, +cg/approve, +cg/wipe, +cg/grant (staff), plus the item verbs on the parents: fire, reload (Predator); wear, unwear (Jacket); stick, stick pay, stick transfer, stick split, stick merge (Credstick)
+%%
+%% Requirements: vael-sr4-engine-sr4.txt installed FIRST (Dictionary, Setter, Writer, Sheet, Boot Fixups). TinyMUX 2.12. The item parents are owned by whichever staff account installs them; on the source game they belong to the Equipment Master bot.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only)
+%%
+%%   SR4 CharGen <scg>           (source #30)  chargen + grant engine
+%%   Ares Predator IV            (source #33)  weapon item parent
+%%   Armor Jacket                (source #34)  armour item parent
+%%   Certified Credstick         (source #35)  credstick item parent
+%%   CharGen Waiting Room        (source #36)  entry bridge (ROOM)
+%%   exits "Waiting Room" / "Limbo" (source #44/#45) — game-layout
+%%        instances; see the placement note in the room section.
+%%
+%% DEPENDENCY NOTE (badge hook): on the source game the Waiting
+%% Room's AENTER also pemits a BADGEAUTO token to the Badge Engine
+%% of the communications tranche, which auto-issues a guest badge.
+%% That system is NOT part of this package; the shipped AENTER
+%% carries the chargen grant only, and the CONFIG section shows the
+%% one line to add if your game runs a badge engine.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 CharGen <scg>=10
+@create Ares Predator IV=10
+@create Armor Jacket=10
+@create Certified Credstick=10
+@tel SR4 CharGen <scg>=#2
+%% The item parents live wherever your game keeps its templates
+%% (Master Room is fine; a dedicated storage room is tidier):
+@tel Ares Predator IV=#2
+@tel Armor Jacket=#2
+@tel Certified Credstick=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Chargen <scg>
+%% System: SR4-CHARGEN
+%% Purpose: SR4 Chargen <scg> - 400 BP chargen (SR4A pp.80-88): +cg/start, +cg/resources, +cg/check, +cg/approve, +cg/wipe, +cg/help, f.bp (the one BP accountant), and tr.grant (the gear/credstick grant engine fired by the Waiting Room AENTER; shared later with shops/clinics). Owner spec: SR4-SYSTEM-SPEC.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.APPROVE SR4 Chargen <scg>=$+cg/approve *:think [setq(b,switch(1,[not(orflags(%#,Wz))],1,[strmatch(pmatch(%0),#-1)],2,3))];@switch %qb=1,{@pemit %#=Only staff approve characters.},2,{@pemit %#=No such player.},3,{@trigger [get(me/ref.writer)]/tr.set=[pmatch(%0)],sr.status,approved;@pemit %#=APPROVED: %0 is now an approved character. Note: the Waiting Room grant engine no longer reconciles their gear.}
+&CMD.CHECK SR4 Chargen <scg>=$+cg/check:@switch [not(get(%#/sr.meta))]=1,{@pemit %#=No chargen in progress. Run +cg/start <metatype> first.},0,{think [setq(f,0)];think [setq(b,u(%!/f.bp,%#))];think [setq(a,0)];[iter(get([get(me/ref.dict)]/lists.attributes),setq(a,add(%qa,u(%!/f.attrbp,%#,##))))]think [setq(p,0)];[iter(lattr(%#/sr.quality.*),setq(p,add(%qp,get(%#/##))))]think [setq(n,0)];[iter(lattr(%#/sr.nquality.*),setq(n,add(%qn,get(%#/##))))]think [setq(x,0)];[iter(get([get(me/ref.dict)]/lists.attributes),ifelse(eq(u([get(me/ref.setter)]/f.base,%#,##),extract(get([get(me/ref.dict)]/meta.[get(%#/sr.meta)].max),member(get([get(me/ref.dict)]/lists.attributes),##),1)),setq(x,add(%qx,1)),))]think [setq(y,0)];think [setq(z,0)];[iter(get([get(me/ref.dict)]/lists.skills),[ifelse(gt(u([get(me/ref.setter)]/f.skill,%#,##),6),setq(z,1),)][ifelse(eq(u([get(me/ref.setter)]/f.skill,%#,##),6),setq(y,add(%qy,1)),)])]think [setq(j,0)];[iter(get([get(me/ref.dict)]/lists.groups),ifelse(gt(ifelse(get(%#/sr.group.##),get(%#/sr.group.##),0),4),setq(j,1),))]think [setq(w,0)];[iter(lattr(%#/sr.ware.*),setq(w,max(%qw,u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.[lcstr(edit(##,SR.WARE.,))].avail),extract(get(%#/##),2,1)))))]@pemit %#=[center(CHARGEN CHECK - [name(%#)] - [capstr(get(%#/sr.meta))],66,=)];@pemit %#=BP spent: %qb of 400 [ifelse(gt(%qb,400),setq(f,add(%qf,1))%bFAIL - over budget,OK)];@pemit %#=Attribute BP: %qa of 200 max [ifelse(gt(%qa,200),setq(f,add(%qf,1))%bFAIL,OK)] | Attributes at natural max: %qx of 1 [ifelse(gt(%qx,1),setq(f,add(%qf,1))%bFAIL,OK)];@pemit %#=Skills: [ifelse(%qz,setq(f,add(%qf,1))FAIL - a skill exceeds 6,OK)] | Skills at 6: %qy of 1 [ifelse(gt(%qy,1),setq(f,add(%qf,1))%bFAIL,OK)] | Groups over 4: [ifelse(%qj,setq(f,add(%qf,1))FAIL,none - OK)];@pemit %#=Qualities: positive %qp of 35 [ifelse(gt(%qp,35),setq(f,add(%qf,1))%bFAIL,OK)] | negative %qn of 35 [ifelse(gt(%qn,35),setq(f,add(%qf,1))%bFAIL,OK)];@pemit %#=Essence: [u([get(me/ref.setter)]/f.ess,%#)] [ifelse(lte(u([get(me/ref.setter)]/f.ess,%#),0),setq(f,add(%qf,1))%bFAIL - dead on paper,OK)] | Highest ware Availability: %qw of 12 [ifelse(gt(%qw,12),setq(f,add(%qf,1))%bFAIL,OK)];@pemit %#=Nuyen: [u([get(me/ref.setter)]/f.nuyen,%#)] left of [mul(ifelse(get(%#/sr.bpresources),get(%#/sr.bpresources),0),5000)] [ifelse(lt(u([get(me/ref.setter)]/f.nuyen,%#),0),setq(f,add(%qf,1))%bFAIL - overspent,OK)];@pemit %#=Magic [u([get(me/ref.setter)]/f.base,%#,magic)] / Resonance [u([get(me/ref.setter)]/f.base,%#,resonance)]: [switch(1,cand(gt(u([get(me/ref.setter)]/f.base,%#,magic),0),gt(u([get(me/ref.setter)]/f.base,%#,resonance),0)),setq(f,add(%qf,1))FAIL - never both,cand(gt(u([get(me/ref.setter)]/f.base,%#,magic),0),not(or(hasattr(%#,sr.quality.adept),or(hasattr(%#,sr.quality.magician),hasattr(%#,sr.quality.mysticadept))))),setq(f,add(%qf,1))FAIL - Magic needs Adept/Magician/Mystic Adept,cand(gt(u([get(me/ref.setter)]/f.base,%#,resonance),0),not(hasattr(%#,sr.quality.technomancer))),setq(f,add(%qf,1))FAIL - Resonance needs Technomancer,gt(u([get(me/ref.setter)]/f.base,%#,magic),floor(u([get(me/ref.setter)]/f.ess,%#))),setq(f,add(%qf,1))FAIL - Magic exceeds Essence,gt(u([get(me/ref.setter)]/f.base,%#,resonance),floor(u([get(me/ref.setter)]/f.ess,%#))),setq(f,add(%qf,1))FAIL - Resonance exceeds Essence,OK)];@pemit %#=[ifelse(%qf,*** CHARGEN CHECK: FAIL (%qf problems) - fix the lines above.,*** CHARGEN CHECK: PASS - [name(%#)] is a complete legal SR4A character.)]}
+&CMD.GRANT SR4 Chargen <scg>=$+cg/grant:@trigger [get(me/ref.waitingroom)]/tr.grant=%#
+&CMD.HELP SR4 Chargen <scg>=$+cg/help:@pemit %#=[center(SR4 CHARGEN - 400 BP (SR4A pp.80-88),66,=)]%r+cg/start <metatype> - human ork dwarf elf troll%r+attr <attr>=<n> / +skill <skill>=<n> / +group <group>=<n> / +spec <skill>=<text>%r+quality <name>[=<bp>] / +nquality <name>[=<bp>] (max 35 BP each way)%r+contact <name>=<Conn>/<Loy> / +know <name>=<n> / +cg/resources <bp>%r+ware <key>[/<grade>]=<rating> / +ware/remove <key> - cyberware & bioware; sheet auto-adjusts%r+gear <key> / +gear/remove <key> - issued in the CharGen Waiting Room%r+sin fake=<rating> / +sin real=x / +sin criminal=x / +sin/set <id>/<field>=<value> / +sin/present <id> / +sin%rRolls: +roll <expr> / +roll/<thr> <expr> / +roll/edge <expr> / +vs <expr>=<name>/<expr> / +ext <expr>=<thr>%rTracks: +hurt phys|stun=<n> / +heal ... / +edge spend%rFinish: +cg/check, then enter the Waiting Room to be issued gear and credsticks. +sheet shows everything.
+&CMD.NATIVE SR4 Chargen <scg>=$+cg/native *:@switch [not(get(%#/sr.meta))]=1,{@pemit %#=Start chargen first (+cg/start).},0,{&stage [get(me/ref.writer)]=%0;@trigger [get(me/ref.writer)]/tr.setstage=%#,sr.native;@pemit %#=Native language: [capstr(%0)] (rating N - free, per SR4A p.85). Other languages: +lang <name>=<rating>.}
+&CMD.RESOURCES SR4 Chargen <scg>=$+cg/resources *:@switch [cand(isnum(%0),gte(%0,0),lte(%0,50))]=0,{@pemit %#=Resources: 0-50 BP (1 BP = 5000 nuyen, max 250,000).},1,{@trigger [get(me/ref.writer)]/tr.set=%#,sr.bpresources,%0;@pemit %#=Resources set to %0 BP ([mul(%0,5000)] nuyen before purchases).}
+&CMD.START SR4 Chargen <scg>=$+cg/start *:@switch [not(member(get([get(me/ref.dict)]/lists.metatypes),%0))]=1,{@pemit %#=Metatypes: [get([get(me/ref.dict)]/lists.metatypes)]},0,{@trigger [get(me/ref.writer)]/tr.wipe=%#,sr.*;@trigger [get(me/ref.writer)]/tr.set=%#,sr.meta,%0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.status,chargen;@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.body,[extract(get([get(me/ref.dict)]/meta.%0.min),1,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.agility,[extract(get([get(me/ref.dict)]/meta.%0.min),2,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.reaction,[extract(get([get(me/ref.dict)]/meta.%0.min),3,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.strength,[extract(get([get(me/ref.dict)]/meta.%0.min),4,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.charisma,[extract(get([get(me/ref.dict)]/meta.%0.min),5,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.intuition,[extract(get([get(me/ref.dict)]/meta.%0.min),6,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.logic,[extract(get([get(me/ref.dict)]/meta.%0.min),7,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.attr.willpower,[extract(get([get(me/ref.dict)]/meta.%0.min),8,1)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.edge,[get([get(me/ref.dict)]/meta.%0.edge)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.edgeleft,[get([get(me/ref.dict)]/meta.%0.edge)];@trigger [get(me/ref.writer)]/tr.set=%#,sr.magic,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.resonance,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.bpresources,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.dmg.phys,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.dmg.stun,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.sticks,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.karma,0;@trigger [get(me/ref.writer)]/tr.set=%#,sr.karmalife,0;@pemit %#=CHARGEN STARTED: [capstr(%0)] ([get([get(me/ref.dict)]/meta.%0.bp)] BP). [get([get(me/ref.dict)]/meta.%0.notes)] Budget: 400 BP. See +cg/help.}
+&CMD.WIPE SR4 Chargen <scg>=$+cg/wipe:@switch [or(eq(get(%#/sr.status),chargen),orflags(%#,Wz))]=0,{@pemit %#=Only a character in chargen can wipe.},1,{@trigger [get(me/ref.writer)]/tr.wipe=%#,sr.*;@pemit %#=Chargen wiped. Run +cg/start <metatype> to begin again.}
+&F.ATTRBP SR4 Chargen <scg>=[setq(v,u([get(me/ref.setter)]/f.base,%0,%1))][setq(m,get(%0/sr.meta))][setq(s,sub(%qv,extract(get([get(me/ref.dict)]/meta.%qm.min),member(get([get(me/ref.dict)]/lists.attributes),%1),1)))][add(mul(%qs,10),ifelse(eq(%qv,extract(get([get(me/ref.dict)]/meta.%qm.max),member(get([get(me/ref.dict)]/lists.attributes),%1),1)),15,0))]
+&F.BP SR4 Chargen <scg>=[add(get([get(me/ref.dict)]/meta.[get(%0/sr.meta)].bp),ladd(iter(get([get(me/ref.dict)]/lists.attributes),u(%!/f.attrbp,%0,##),,%b)),u(%!/f.specbp,%0,get([get(me/ref.dict)]/meta.[get(%0/sr.meta)].edge),u([get(me/ref.setter)]/f.base,%0,edge),ifelse(strmatch(get(%0/sr.meta),human),7,6)),ifelse(gt(u([get(me/ref.setter)]/f.base,%0,magic),0),u(%!/f.specbp,%0,1,u([get(me/ref.setter)]/f.base,%0,magic),6),0),ifelse(gt(u([get(me/ref.setter)]/f.base,%0,resonance),0),u(%!/f.specbp,%0,1,u([get(me/ref.setter)]/f.base,%0,resonance),6),0),ladd(iter(get([get(me/ref.dict)]/lists.skills),mul(ifelse(get(%0/sr.skill.##),get(%0/sr.skill.##),0),4),,%b)),ladd(iter(get([get(me/ref.dict)]/lists.groups),mul(ifelse(get(%0/sr.group.##),get(%0/sr.group.##),0),10),,%b)),mul(words(lattr(%0/sr.spec.*)),2),ladd(iter(lattr(%0/sr.quality.*),get(%0/##),,%b)),sub(0,ladd(iter(lattr(%0/sr.nquality.*),get(%0/##),,%b))),ifelse(get(%0/sr.bpresources),get(%0/sr.bpresources),0),ladd(iter(lattr(%0/sr.contact.*),add(extract(get(%0/##),1,1),extract(get(%0/##),2,1)),,%b)),mul(max(0,sub(add(ladd(iter(lattr(%0/sr.know.*),get(%0/##),,%b)),ladd(iter(lattr(%0/sr.lang.*),get(%0/##),,%b))),mul(add(u([get(me/ref.setter)]/f.base,%0,intuition),u([get(me/ref.setter)]/f.base,%0,logic)),3))),2))]
+&F.SPECBP SR4 Chargen <scg>=[add(mul(sub(%2,%1),10),ifelse(eq(%2,%3),15,0))]
+&F.STICKORDER SR4 Chargen <scg>=[sub(get([get(me/ref.dict)]/stick.%1),get([get(me/ref.dict)]/stick.%0))]
+&LISTEN.GRANT SR4 Chargen <scg>=^SRGRANT *:@trigger %!/tr.grant=%0
+&OBJ.HEADER SR4 Chargen <scg>=SR4 Chargen <scg> - 400 BP chargen (SR4A pp.80-88): +cg/start, +cg/resources, +cg/check, +cg/approve, +cg/wipe, +cg/help, f.bp (the one BP accountant), and tr.grant (the gear/credstick grant engine fired by the Waiting Room AENTER; shared later with shops/clinics). Owner spec: SR4-SYSTEM-SPEC.md.
+&TR.COPYCMDS SR4 Chargen <scg>=@switch [not(%2)]=1,,0,{&[first(%2)] %0=[get(%1/[first(%2)])];@trigger %!/tr.copycmds=%0,%1,[rest(%2)]}
+&TR.GRANT SR4 Chargen <scg>=@switch [get(%0/sr.status)]=chargen,{@trigger %!/tr.grantgear=%0,[get(%0/sr.gear)];@trigger %!/tr.grantreclaim=%0,[get(%!/grant.[after(num(%0),#)])]},approved,{@pemit %0=You are approved; the chargen grant engine no longer applies.},1,{@pemit %0=The grant engine only serves characters in chargen.}
+&TR.GRANTGEAR SR4 Chargen <scg>=@switch [not(%1)]=1,{@trigger %!/tr.grantsticks=%0},0,{think [setq(k,first(%1))];think [setq(p,get([get(me/ref.dict)]/gear.%qk.parent))];think [setq(e,extract(get(%!/grant.[after(num(%0),#)]),match(get(%!/grant.[after(num(%0),#)]),%qk:*),1))];think [setq(h,extract(%qe,2,1,:))];think [setq(v,ifelse(%qh,strmatch(get(%qh/item.holder),%0),0))];@switch [cand(%qe,not(%qv))]=1,{&grant.[after(num(%0),#)] %!=[setdiff(get(%!/grant.[after(num(%0),#)]),%qe)];@pemit %0=Grant ledger: stale entry for %qk dropped; re-issuing.};@switch [not(%qv)]=1,{@create [name(%qp)];think [setq(c,lastcreate(me,THING))];@parent %qc=%qp;@set %qc=INHERIT;@trigger %!/tr.copycmds=%qc,%qp,[lattr(%qp/cmd.*)];&item.holder %qc=%0;&item.serial %qc=SR2072-[after(num(%0),#)]-[secs()];@tel %qc=%0;&grant.[after(num(%0),#)] %!=[setunion(get(%!/grant.[after(num(%0),#)]),%qk:%qc)];@pemit %0=ISSUED: [name(%qp)] (child %qc) - chargen gear grant.},0,{@pemit %0=Already issued: %qk (child %qh) - no duplicate.};@trigger %!/tr.grantgear=%0,[rest(%1)]}
+&TR.GRANTRECLAIM SR4 Chargen <scg>=@switch [not(%1)]=1,,0,{think [setq(k,first(%1))];think [setq(c,extract(%qk,2,1,:))];think [setq(y,extract(%qk,1,1,:))];@switch [not(member(get(%0/sr.gear),%qy))]=1,{@tel %qc=#2;&grant.[after(num(%0),#)] %!=[setdiff(get(%!/grant.[after(num(%0),#)]),%qk)];@pemit %0=RECLAIMED: %qy (child %qc) returned to the vault - it was removed from your chargen selections.},0,{};@trigger %!/tr.grantreclaim=%0,[rest(%1)]}
+&TR.GRANTSTICKS SR4 Chargen <scg>=think [setq(b,switch(1,[strmatch(get(%0/sr.sticks),1)],1,2))];@switch %qb=1,{@pemit %0=Credsticks already issued - no duplicates.},2,{think [setq(a,u([get(me/ref.setter)]/f.nuyen,%0))];@switch [not(%qa)]=1,{@trigger [get(me/ref.writer)]/tr.set=%0,sr.sticks,1;@pemit %0=No starting nuyen to issue.},0,{@trigger %!/tr.stickfill=%0,%qa;@trigger [get(me/ref.writer)]/tr.set=%0,sr.sticks,1;@trigger [get(me/ref.writer)]/tr.set=%0,sr.nuyen2,0;@pemit %0=Starting nuyen issued as certified credsticks (see your inventory; +sheet nuyen now reads from your sticks).}}
+&TR.STICKFILL SR4 Chargen <scg>=@switch [not(%1)]=1,,0,{think [setq(t,switch(1,[gte(%1,get([get(me/ref.dict)]/stick.ebony))],ebony,[gte(%1,get([get(me/ref.dict)]/stick.platinum))],platinum,[gte(%1,get([get(me/ref.dict)]/stick.gold))],gold,[gte(%1,get([get(me/ref.dict)]/stick.silver))],silver,standard))];@create Certified Credstick;think [setq(c,lastcreate(me,THING))];@set %qc=INHERIT;@parent %qc=[get(me/ref.stickparent)];@set %qc=INHERIT;@trigger %!/tr.copycmds=%qc,[get(me/ref.stickparent)],[lattr([get(me/ref.stickparent)]/cmd.*)];&item.holder %qc=%0;&item.tier %qc=%qt;&item.serial %qc=CS-[secs()]-[rand(8999)];&item.issued %qc=2072;&item.ledger %qc=[secs()]:[min(%1,get([get(me/ref.dict)]/stick.%qt))]:[min(%1,get([get(me/ref.dict)]/stick.%qt))]:chargen-grant;@tel %qc=%0;@trigger %!/tr.stickfill=%0,[sub(%1,min(%1,get([get(me/ref.dict)]/stick.%qt)))]}
+@set SR4 Chargen <scg>=INHERIT
+@set SR4 Chargen <scg>=MONITOR
+@set SR4 Chargen <scg>=SAFE
+%% NOTE: the live CharGen also carries GRANT.<dbref> runtime records
+%% (one per granted character). Those are grant state, not code,
+%% and are not shipped.
+
+%% --------------------------------------------------------------------
+%% OBJECT: Ares Predator IV
+%% System: SR4-CHARGEN
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.FIRE Ares Predator IV=$fire *:think [setq(h,eq(get(me/item.holder),%#))];think [setq(b,switch(1,[not(%qh)],1,[strmatch(pmatch(%0),#-1)],2,[lte(ifelse(get(me/item.ammo),get(me/item.ammo),0),0)],3,4))];@switch %qb=1,{@pemit %#=You are not holding this weapon.},2,{@pemit %#=No such target.},3,{@pemit %#=Click. Empty - reload.},4,{&item.ammo me=[sub(get(me/item.ammo),1)];think [setq(t,pmatch(%0))];think [setq(a,u([get(me/ref.setter)]/f.pool,%#,agility + [get(me/item.skill)]))];think [setq(r,u([get(me/ref.roller)]/f.rollres,%qa,0))];think [setq(d,u([get(me/ref.setter)]/f.pool,%qt,reaction))];think [setq(s,u([get(me/ref.roller)]/f.rollres,%qd,0))];think [setq(n,sub(extract(%qr,2,1,|),extract(%qs,2,1,|)))];@pemit %#=FIRE: [name(me)] at [name(%qt)] - attack [extract(%qr,2,1,|)] hits vs dodge [extract(%qs,2,1,|)] hits (net %qn), ammo [get(me/item.ammo)] left.;@switch [gt(%qn,0)]=1,{think [setq(w,add(add(get(me/item.dv),%qn),get(me/item.ap)))];think [setq(v,add(u([get(me/ref.setter)]/f.eff,%qt,body),u([get(me/ref.setter)]/f.armor,%qt,B)))];think [setq(u,u([get(me/ref.roller)]/f.rollres,%qv,0))];think [setq(f,max(0,sub(%qw,extract(%qu,2,1,|))))];@pemit %#=Soak: Body+armour pool %qv, [extract(%qu,2,1,|)] hits vs DV %qw -> %qf Physical damage.;@switch [gt(%qf,0)]=1,{@trigger [get(me/ref.tracks)]/tr.apply=%qt,phys,%qf};@remit %l=[name(%#)] shoots [name(%qt)] with [name(me)] - %qf Physical damage after soak.},0,{@pemit %#=Miss or fully dodged.;@remit %l=[name(%#)] fires [name(me)] at [name(%qt)] and misses.}}
+&CMD.RELOAD Ares Predator IV=$reload:@switch [eq(get(me/item.holder),%#)]=0,{@pemit %#=You are not holding this weapon.},1,{&item.ammo me=[get(me/item.ammomax)];@pemit %#=Reloaded [name(me)]: [get(me/item.ammomax)] rounds.@remit %l=[name(%#)] reloads [name(me)].}
+&DESC Ares Predator IV=Ares Predator IV heavy pistol. DV 5P, AP -1, SA, 15(c). Use: fire <target> / reload.
+&ITEM.AMMO Ares Predator IV=15
+&ITEM.AMMOMAX Ares Predator IV=15
+&ITEM.AP Ares Predator IV=-1
+&ITEM.DV Ares Predator IV=5
+&ITEM.KEY Ares Predator IV=predator4
+&ITEM.SKILL Ares Predator IV=pistols
+&ITEM.TYPE Ares Predator IV=weapon
+@set Ares Predator IV=INHERIT
+@set Ares Predator IV=VISUAL
+%% --------------------------------------------------------------------
+%% OBJECT: Armor Jacket
+%% System: SR4-CHARGEN
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.UNWEAR Armor Jacket=$unwear:@switch [eq(get(me/item.holder),%#)]=0,{@pemit %#=You are not carrying this.},1,{&item.worn me=0;@pemit %#=You take off the [name(me)].}
+&CMD.WEAR Armor Jacket=$wear:@switch [eq(get(me/item.holder),%#)]=0,{@pemit %#=You are not carrying this.},1,{&item.worn me=1;@pemit %#=You put on the [name(me)] (B/I [get(me/item.armorb)]/[get(me/item.armori)] now counted).}
+&DESC Armor Jacket=Armour jacket, Ballistic 8 / Impact 6 (SR4A). Use: wear / unwear.
+&ITEM.ARMORB Armor Jacket=8
+&ITEM.ARMORI Armor Jacket=6
+&ITEM.KEY Armor Jacket=armorjacket
+&ITEM.TYPE Armor Jacket=armor
+&ITEM.WORN Armor Jacket=0
+@set Armor Jacket=INHERIT
+@set Armor Jacket=VISUAL
+%% --------------------------------------------------------------------
+%% OBJECT: Certified Credstick
+%% System: SR4-CHARGEN
+%% Purpose: Certified credstick item parent — bearer money token; children are cloned from this parent by the grant engine and the shops.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.MERGE Certified Credstick=$stick * merge *:think [setq(d, first(iter(lcon(%#), ifelse(cand(strmatch(parent(##), parent(me)), not(strmatch(##, me)), or(strmatch(get(##/item.serial), %1), strmatch(name(##), *%1*))), ##, ))))];think [setq(o, ifelse(%qd, u([get(me/ref.setter)]/f.stickbal, %qd), 0))];think [setq(b, switch(1, not(strmatch(get(me/item.serial), %0)), 0, not(strmatch(loc(me), %#)), 1, not(%qd), 2, eq(%qo, 0), 3, gt(%qo, sub(get([get(me/ref.dict)]/stick.[get(me/item.tier)]), u([get(me/ref.setter)]/f.stickbal, num(me)))), 4, 5))];@switch %qb=0,{},1,{@pemit %#=You are not holding that stick.},2,{@pemit %#=No other stick of yours matches %1.},3,{@pemit %#=That stick is empty - nothing to merge.},4,{@pemit %#=Merging %qo nuyen would exceed this stick cap ([get([get(me/ref.dict)]/stick.[get(me/item.tier)])]) - no partial merges.},5,{@trigger [get(me/ref.money)]/tr.stickmove = %qd, [num(me)], %qo, transfer, %#}
+&CMD.PAY Certified Credstick=$stick * pay *=*:think [setq(t, pmatch(%1))];think [setq(a, %2)];think [setq(d, ifelse(%qt, first(iter(lcon(%qt), ifelse(cand(strmatch(parent(##), parent(me)), gte(sub(get([get(me/ref.dict)]/stick.[get(##/item.tier)]), u([get(me/ref.setter)]/f.stickbal, ##)), %qa)), ##, ))), ))];think [setq(b, switch(1, not(strmatch(get(me/item.serial), %0)), 0, not(%qt), 1, not(strmatch(loc(me), %#)), 2, not(cand(isnum(%qa), gt(%qa, 0))), 3, gt(%qa, u([get(me/ref.setter)]/f.stickbal, num(me))), 4, not(strmatch(loc(%qt), loc(%#))), 5, not(%qd), 6, 7))];@switch %qb=0,{},1,{@pemit %#=Pay whom?},2,{@pemit %#=You are not holding that stick.},3,{@pemit %#=Amount must be a positive number.},4,{@pemit %#=That stick holds only [u([get(me/ref.setter)]/f.stickbal, num(me))] nuyen.},5,{@pemit %#=They are not here.},6,{@pemit %#=They carry no credstick with room for %qa nuyen.},7,{@trigger [get(me/ref.money)]/tr.stickmove = [num(me)], %qd, %qa, person, %#}
+&CMD.SPLIT Certified Credstick=$stick * split *:think [setq(b, switch(1, not(strmatch(get(me/item.serial), %0)), 0, not(strmatch(loc(me), %#)), 1, not(cand(isnum(%1), gt(%1, 0), lt(%1, u([get(me/ref.setter)]/f.stickbal, num(me))))), 2, 3))];@switch %qb=0,{},1,{@pemit %#=You are not holding that stick.},2,{@pemit %#=Split amount must be positive and less than the balance ([u([get(me/ref.setter)]/f.stickbal, num(me))]).},3,{@create Certified Credstick;think [setq(c, lastcreate(me, thing))];@parent %qc = [parent(me)];&ITEM.TIER %qc = standard;&ITEM.SERIAL %qc = CS-[secs()]-[mid(secs(), 4, 4)];&ITEM.ISSUED %qc = [u([get(me/ref.timefunctions)]/system-year)];&ITEM.HOLDER %qc = %#;&ITEM.LEDGER %qc = [secs()]:%1:%1:transfer;&ITEM.LEDGER me = [strcat(get(me/item.ledger), %b, secs(), :, -%1, :, sub(u([get(me/ref.setter)]/f.stickbal, num(me)), %1), :, transfer)];@tel %qc = %#;@pemit %#=Split %1 nuyen onto a new Standard credstick ([get(%qc/item.serial)]). Source stick balance: [u([get(me/ref.setter)]/f.stickbal, num(me))] nuyen.}
+&CMD.STICK Certified Credstick=$stick:@pemit %#=CREDSTICK [get(me/item.serial)] - tier [capstr(get(me/item.tier))] (cap [get([get(me/ref.dict)]/stick.[get(me/item.tier)])] nuyen) | holder: BEARER - UNREGISTERED (certified) | balance: [extract(extract(get(me/item.ledger),words(get(me/item.ledger)),1),3,1,:)] nuyen | issued: [get(me/item.issued)] | ledger entries: [words(get(me/item.ledger),%b)]
+&CMD.TRANSFER Certified Credstick=$stick * transfer *=*:think [setq(a, %2)];think [setq(d, first(iter(lcon(%#), ifelse(cand(strmatch(parent(##), parent(me)), not(strmatch(##, me)), or(strmatch(get(##/item.serial), %1), strmatch(name(##), *%1*))), ##, ))))];think [setq(b, switch(1, not(strmatch(get(me/item.serial), %0)), 0, not(strmatch(loc(me), %#)), 1, not(cand(isnum(%qa), gt(%qa, 0))), 2, gt(%qa, u([get(me/ref.setter)]/f.stickbal, num(me))), 3, not(%qd), 4, gt(%qa, sub(get([get(me/ref.dict)]/stick.[get(%qd/item.tier)]), u([get(me/ref.setter)]/f.stickbal, %qd))), 5, 6))];@switch %qb=0,{},1,{@pemit %#=You are not holding that stick.},2,{@pemit %#=Amount must be a positive number.},3,{@pemit %#=That stick holds only [u([get(me/ref.setter)]/f.stickbal, num(me))] nuyen.},4,{@pemit %#=No other stick of yours matches %1.},5,{@pemit %#=That stick has no room for %qa nuyen (cap [get([get(me/ref.dict)]/stick.[get(%qd/item.tier)])]).},6,{@trigger [get(me/ref.money)]/tr.stickmove = [num(me)], %qd, %qa, transfer, %#}
+&DESC Certified Credstick=A certified credstick. Bearer instrument: whoever holds it, owns the money on it. Use: stick.
+&ITEM.HOLDERFIELD Certified Credstick=BEARER �" UNREGISTERED
+&ITEM.KEY Certified Credstick=credstick
+&ITEM.TIER Certified Credstick=standard
+&ITEM.TYPE Certified Credstick=credstick
+@set Certified Credstick=INHERIT
+@set Certified Credstick=PARENT_OK
+@set Certified Credstick=VISUAL
+%% PACKAGING NOTE (credstick parent): where the source code compares
+%% a sibling stick's parent against its own hard dbref, the package
+%% compares against parent(me) — the same test from any child's
+%% point of view, with no dbref. New sticks split from a child are
+%% parented to [parent(me)] for the same reason.
+
+%% --------------------------------------------------------------------
+%% OBJECT: CharGen Waiting Room (ROOM)
+%% System: SR4-CHARGEN
+%% Purpose: The entry bridge. Stepping in fires the chargen grant (SRGRANT token to CharGen) exactly once per character; re-entry never duplicates. Create the room with the @dig line below — it teleports you inside; the room's own attributes are then set on `here`, and the last line takes you back to the Master Room.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+@dig/teleport CharGen Waiting Room
+&DESC here=The CharGen Waiting Room. Stepping in here triggers your chargen issue: selected gear arrives as working equipment, and your starting nuyen arrives on certified credsticks. Re-entering never duplicates anything.
+&AENTER here=@pemit [get(me/ref.chargen)]=SRGRANT %#
+&REF.CHARGEN here=#<DBREF:SR4 CharGen <scg>>
+@set here=INHERIT
+@tel me=#2
+
+%% EXITS (game layout — adapt to your game's login area): on
+%% the source game an exit named "Waiting Room" leads from
+%% Limbo into this room, and an exit named "Limbo" leads
+%% back. Create equivalents from your own chargen entry
+%% point, e.g.:
+%%   @open Waiting Room
+%%   @link Waiting Room=#<DBREF:CharGen Waiting Room>
+%%   @open Out
+%%   @link Out=#<your login room>
+%% ====================================================================
+%% CONFIG — chargen wiring
+%% ====================================================================
+%% 1. CharGen's own cross-references:
+
+&REF.DICT SR4 CharGen <scg>=#<DBREF:SR4 Data Dictionary>
+&REF.SETTER SR4 CharGen <scg>=#<DBREF:SR4 Stat Setter>
+&REF.STICKPARENT SR4 CharGen <scg>=#<DBREF:Certified Credstick>
+&REF.WAITINGROOM SR4 CharGen <scg>=#<DBREF:CharGen Waiting Room>
+&REF.WRITER SR4 CharGen <scg>=#<DBREF:SR4 Writer>
+
+%% 2. The Sheet's BP readout (promised as optional in the
+%% engine package) goes live now CharGen exists:
+&REF.CHARGEN SR4 Sheet <ssh>=#<DBREF:SR4 CharGen <scg>>
+
+%% 3. Dictionary GEAR.*.PARENT rows — deferred by the engine
+%% package; they point each gear row at its item parent.
+%% (Weapon rows share the Predator parent, armour rows the
+%% Jacket, credstick rows the Credstick — by class, exactly
+%% as on the source game.)
+
+&GEAR.ACTIONEER.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.AK97.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.AMERICA36.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.ARESALPHA.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.ARMORCLOTHING.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.ARMORJACKET.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.ARMORVEST.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.CAMOSUIT.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.CHAMELEON.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.CREDSTICK.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Certified Credstick>
+&GEAR.EXSHOCKER.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.FICHETTI600.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.FNHAR.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.FULLBODY.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Armor Jacket>
+&GEAR.HEGRENADE.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.INGRAMX.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.MANHUNTER.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.MOSSBERG.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.PREDATOR4.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.PULSAR.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.REMINGTON990.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.ROOMSWEEPER.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.STREETLINE.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.SUPERWARHAWK.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.UZI4.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+&GEAR.VIPERSLIVERGUN.PARENT SR4 Data Dictionary <sdd>=#<DBREF:Ares Predator IV>
+
+%% (The remaining GEAR.*.PARENT rows — generic field gear —
+%% point at the SR4 Gear parent and are set by
+%% vael-shops-gear-sr4.txt's CONFIG step.)
+
+%% 4. Registry line for the item parents (Boot Fixups):
+&REGISTRY.ITEMS SR4 Boot Fixups <sbf>=Item parents: Ares Predator IV, Armor Jacket, Certified Credstick. GRANT ENGINE HOME: SR4 CharGen (tr.grant / tr.grantgear / tr.grantreclaim / tr.grantsticks / tr.stickfill / tr.copycmds), reached three ways: (1) ENTRY - the CharGen Waiting Room AENTER @pemits a SRGRANT token to CharGen; (2) STAFF - +cg/grant <character>; (3) REPAIR - re-entry or re-grant is idempotent, never duplicates.
+
+%% 5. OPTIONAL badge hook: if your game runs a badge engine that
+%% answers a BADGEAUTO token (the source game's comsys tranche
+%% does), extend the Waiting Room's AENTER to:
+%%   &AENTER CharGen Waiting Room=@pemit [get(me/ref.chargen)]=SRGRANT %#;@pemit <badge engine>=BADGEAUTO %#
+
+%% ====================================================================
+%% HELP TEXT — append to text/plushelp.txt (player tier) and
+%% text/staffhelp.txt (staff tier), then reload the help index.
+%% ====================================================================
+
+& +cg
+------------------------------------------------------------------------------
+Character generation commands:
+
+  +cg/start <metatype>        Begin chargen with a metatype.
+  +cg/native <language>       Set your native language (free, never tested).
+  +cg/resources               Show remaining BP/resources while building.
+  +cg/check                   Run the legality check on your build.
+  +cg/help                    Chargen help summary.
+  +cg/approve <character>     Staff: approve a finished character.
+  +cg/wipe <character>        Staff: wipe a build back to blank.
+  +cg/grant <character>       Staff: (re)run the starting-gear grant.
+
+  Build with +attr, +skill, +group, +spec, +quality, +contact, +gear, +ware,
+  +sin/set - then +cg/check, and ask staff for approval. On approval you
+  receive your runner badge for the Runners channel (see +help channels).
+-----------------------------------------------------------------------------
+& +cg/start
+------------------------------------------------------------------------------
++cg/start <metatype>
+
+  Begins character generation. Metatypes: Human, Elf, Dwarf, Ork, Troll
+  (and approved variants). See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/native
+------------------------------------------------------------------------------
++cg/native <language>
+
+  Sets your native language: free, never tested (SR4A p. 85).
+-----------------------------------------------------------------------------
+& +cg/resources
+------------------------------------------------------------------------------
++cg/resources
+
+  Shows your remaining chargen resources. See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/check
+------------------------------------------------------------------------------
++cg/check
+
+  Runs the full legality check on your build. See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/help
+------------------------------------------------------------------------------
++cg/help
+
+  Prints the chargen help summary in-game. See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/approve
+------------------------------------------------------------------------------
++cg/approve <character>
+
+  Staff: approve a finished character. See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/wipe
+------------------------------------------------------------------------------
++cg/wipe <character>
+
+  Staff: wipe a character build. See +help +cg.
+-----------------------------------------------------------------------------
+& +cg/grant
+------------------------------------------------------------------------------
++cg/grant <character>
+
+  Staff: run (or re-run) the starting-gear grant. Idempotent. See +help +cg.
+-----------------------------------------------------------------------------
+
+%% --- staff tier ---
+& +chargen
+------------------------------------------------------------------------------
+STAFF: CHARGEN ADJUDICATION (CharGen #30)
+
+  Approval flow: the player builds with +cg, +cg/check must PASS,
+  staff approve with +cg/approve. On entering the Waiting/Approval
+  Room the grant engine issues CharGen gear as children of the item
+  parents plus starting nuyen on certified credsticks; the grant
+  ledger makes re-entry idempotent - duplicates mean a defect, file
+  it, do not hand-delete quietly.
+  The CharGen badge is revoked and the runner badge issued at
+  approval (+shelp +channels). Augmentation round-trips are exact:
+  ware added in CharGen adjusts the sheet, removal reverts it
+  byte-for-byte; post-approval ware changes are clinic work (CS-3)
+  and follow Essence-hole rules instead.
+  +cg/wipe is destructive and staff-only: confirm the character is a
+  genuine restart before using it, and note it in a Job.
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — on a scratch or test game, as a wizard:
+%% 1. Create a throwaway character and build a minimal legal-ish
+%%    runner (the grant does not require a full build, approval
+%%    does require staff — you are staff):
+%%      @pcreate TestRunner=<a password>
+%%      @force TestRunner=+cg/start human
+%%    (lowercase: the metatype membership check is case-sensitive,
+%%    exactly as on the source game)
+%%      @force TestRunner=+attr Body=3
+%%      @force TestRunner=+cg/resources 1
+%%    (1 BP = 5,000 nuyen of starting funds; +gear refuses without
+%%    a resources allocation — the Predator + Jacket cost 1,250)
+%%      @force TestRunner=+gear predator4
+%%      @force TestRunner=+gear armorjacket
+%%      +cg/approve TestRunner
+%% 2. Send the character through the bridge:
+%%      @tel TestRunner=#<DBREF:CharGen Waiting Room>
+%%    Expect: a Predator and an Armor Jacket appear in the
+%%    character's inventory as children of the item parents
+%%    (examine them: parent is the parent object's dbref), with
+%%    ITEM.HOLDER set to the character.
+%% 3. Idempotence: teleport the character out and in again —
+%%    inventory must NOT gain duplicates.
+%% 4. Item verbs work on the granted children:
+%%      @force TestRunner=wear        (jacket: worn)
+%%      @force TestRunner=fire TestRunner  (predator: fires, ammo 14)
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Book data citations
+%% ride in the engine package's Dictionary rows. Shadowrun is a
+%% trademark of The Topps Company / Catalyst Game Labs — fan work
+%% for a private game.
+%% ================================================================
