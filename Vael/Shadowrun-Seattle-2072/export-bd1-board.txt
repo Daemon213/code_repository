@@ -1,0 +1,212 @@
+# SR4 Board #726 + SR4 Board Spawner #742 + token bridges
+# BD-1 export, tranche-close decompile 2026-11-28 (hardened: shape-validated, double-read byte agreement, invariant asserts).
+# Owner: Job Tracker #25 (Board), Equipment Master #24 (Spawner).
+# Design: DOWNTIME-LOOP-SPEC.md (BD-1); record: BD1-FINDINGS.md (14 fix passes; the num()-hash normalization in TR.SPAWNITEM/TR.SPAWNCLIENT and the BDSTATE/BDMOVE/BDKILL control-wall routing are the load-bearing final forms below).
+# Excluded: live runtime records (POST.*, BNT.*, ACTIVE.*, SCAV.*, DONE.*, HIST.*) - formats fixed by the engine attrs; DIAG.*/BD.LOG/BD.RUMORLOG/BD.FLOAT are live values at decompile.
+# --- SR4 Board #726 ---
+&OBJ.HEADER #726=SR4 Board global <sbd> - BD-1 solo missions, bounties, scavenging (DOWNTIME-LOOP-SPEC). Postings generated from data tables on this object, paid from BD.FLOAT through SR4 Money #622 via the BOARDLEDGER token bridge; bounty delivery books through SR4 Precinct #725 via the BOUNTYBOOK token bridge. Staff: +board/staff. Pull-based DIAG.* state.
+&Created #726=Sat Nov 28 19:53:00.645691 2026
+&Modified #726=Sun Nov 29 05:03:18.413896 2026
+&DIAG.STATE #726=built
+&DIAG.LASTRUN #726=1795928554
+&DIAG.RUNS #726=405
+&DIAG.LASTEVENT #726=bdspawned
+&DIAG.LASTERROR #726=-
+&BD.FLOAT #726=40250
+&BD.FLOATSEED #726=50000
+&BD.REFILLBELOW #726=5000
+&BD.DRIVER #726=1
+&BD.PULSEPENDING #726=1
+&BD.PULSESECS #726=600
+&BD.SCAVINT #726=300
+&BD.CLIENTS #726=fixer suit ganger talismonger smuggler fence
+&BD.CLIENT.FIXER #726=Fixer|Everything is negotiable, nothing is named.
+&BD.CLIENT.SUIT #726=Corporate Mr. Johnson|Pays well for discretion.
+&BD.CLIENT.GANGER #726=Gang Lieutenant|Colours showing, business first.
+&BD.CLIENT.TALISMONGER #726=Talismonger|Keeper of reagents and oddments.
+&BD.CLIENT.SMUGGLER #726=Smuggler|Runs the routes nobody maps.
+&BD.CLIENT.FENCE #726=Fence|Moves goods, asks nothing.
+&BD.TYPES #726=courier pickup theft sabotage escort extraction
+&BD.TYPE.COURIER #726=Courier Run|none|package
+&BD.TYPE.PICKUP #726=Data Pickup|logic+computer|work
+&BD.TYPE.THEFT #726=Theft|agility+infiltration|work
+&BD.TYPE.SABOTAGE #726=Sabotage|logic+demolitions|work
+&BD.TYPE.ESCORT #726=Escort|charisma+negotiation|client
+&BD.TYPE.EXTRACTION #726=Extraction|charisma+intimidation|work
+&BD.DISTS #726=downtown bellevue tacoma everett renton auburn redmond puyallup
+&BD.DIST.DOWNTOWN #726=Downtown|B|#94|#92
+&BD.DIST.BELLEVUE #726=Bellevue|AAA|#139|#140
+&BD.DIST.TACOMA #726=Tacoma|AA|#207|#208
+&BD.DIST.EVERETT #726=Everett|A|#247|#256
+&BD.DIST.RENTON #726=Renton|A|#369|#370
+&BD.DIST.AUBURN #726=Auburn|B|#409|#416
+&BD.DIST.REDMOND #726=Redmond Barrens|C|#328|#333
+&BD.DIST.PUYALLUP #726=Puyallup Barrens|C|#492|#497
+&BD.BAND.AAA #726=2000|4
+&BD.BAND.AA #726=1200|4
+&BD.BAND.A #726=800|3
+&BD.BAND.B #726=500|2
+&BD.BAND.C #726=300|2
+&BD.BAND.Z #726=250|2
+&BD.TWISTS #726=none watched rushed fragile double
+&BD.TWISTPICK #726=none none none watched rushed fragile double
+&BD.TWIST.NONE #726=no complications|0|0
+&BD.TWIST.WATCHED #726=the route is watched|0|1
+&BD.TWIST.RUSHED #726=rush job - the deadline is tight|50|0
+&BD.TWIST.FRAGILE #726=the cargo is fragile|25|0
+&BD.TWIST.DOUBLE #726=a second party is interested|25|1
+&BD.BNTFIRST #726=Vex Dario Sable Kip Renzo Marta Joss Petra Hale Nadia
+&BD.BNTLAST #726=Marlowe Quinn Ashford Reyes Vane Kowalski Ivers Brandt Solano Fenn
+&BD.BNTOFFENCE #726=bail jumping|grand theft (vehicle)|extortion|smuggling|aggravated assault|arson of an unoccupied structure|felony evasion
+&BD.BNTDISTS #726=redmond puyallup tacoma auburn
+&BD.BNTPAY.AAA #726=2000
+&BD.BNTPAY.AA #726=1500
+&BD.BNTPAY.A #726=1250
+&BD.BNTPAY.B #726=1000
+&BD.BNTPAY.C #726=750
+&BD.BNTPAY.Z #726=750
+&BD.ROOMDIST.328 #726=redmond
+&BD.ROOMDIST.332 #726=redmond
+&BD.ROOMDIST.333 #726=redmond
+&BD.ROOMDIST.335 #726=redmond
+&BD.ROOMDIST.339 #726=redmond
+&BD.ROOMDIST.340 #726=redmond
+&BD.ROOMDIST.492 #726=puyallup
+&BD.ROOMDIST.497 #726=puyallup
+&BD.ROOMDIST.502 #726=puyallup
+&BD.ROOMDIST.503 #726=puyallup
+&BD.SCAV.REDMOND #726=intuition+perception|4|SCRAP 3 EPARTS 2 SALVAGE 2 REAGENT 1
+&BD.HUNT.REDMOND #726=intuition+tracking|5|REAGENT 2 SALVAGE 1 SCRAP 1
+&BD.SCAV.PUYALLUP #726=intuition+survival|4|SCRAP 2 SALVAGE 2 REAGENT 2
+&BD.HUNT.PUYALLUP #726=intuition+tracking|5|REAGENT 2 SALVAGE 2
+&F.FINDSTICK #726=[first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), #35), gte(sub(get(#12/stick.[get(##/item.tier)]), u(#26/f.stickbal, ##)), %1)), ##, )))]
+&TR.DIAG #726=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = %0
+&TR.LOG #726=&BD.LOG me = [extract(strcat(%0, |, get(me/bd.log)), 1, 20, |)]
+&TR.PAY #726=think [setq(s, u(me/f.findstick, %0, %1))];think [setq(b, switch(1, not(%qs), 0, lt(get(me/bd.float), %1), 2, 1))];@switch %qb = 0, {@pemit %0 = The Board cannot pay you: none of your credsticks can hold %1 yen. Free up a stick and try again - nothing is lost.}, 2, {@pemit %0 = The Board float cannot cover %1 yen right now. Tell staff - the job stays open.}, 1, {&BD.FLOAT me = [sub(get(me/bd.float), %1)];@pemit #622 = BOARDLEDGER %qs|[strcat(get(%qs/item.ledger), %b, secs(), :, +%1, :, add(u(#26/f.stickbal, %qs), %1), :, board)];@trigger me/%2 = %0, %1, %3, %4}
+&TR.FINMISSION #726=think [setq(a, get(me/active.[num(%0)]))];@switch [isdbref(extract(%qa, 8, 1, |))] = 1, {@pemit [get(me/bd.spawner)] = BDKILL [edit(extract(%qa, 8, 1, |), #, )]};@wipe me/active.[num(%0)];&DONE.[num(%0)] me = [add(ifelse(get(me/done.[num(%0)]), get(me/done.[num(%0)]), 0), 1)];&HIST.[num(%0)] me = [extract(strcat(secs(), :mission:, %1, :, [extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 1, 1, |)] in [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 1, 1, |)], |, get(me/hist.[num(%0)])), 1, 10, |)];@switch [gt(member(watched double, [extract(%qa, 6, 1, |)]), 0)] = 1, {&BD.RUMORLOG me = [extract(strcat(secs(), :board candidate:, [name(%0)] closed a [extract(%qa, 6, 1, |)] job in [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 1, 1, |)], |, get(me/bd.rumorlog)), 1, 10, |)]};@pemit %0 = Job closed. The Board pays out %1 yen - check your credsticks.;@trigger me/tr.log = mission paid [name(%0)] %1 yen;@trigger me/tr.diag = mission paid
+&TR.FINBOUNTY #726=think [setq(r, get(me/bnt.%2))];&BNT.%2 me = [replace(replace(%qr, 8, booked, |), 11, [secs()], |)];&DONE.[num(%0)] me = [add(ifelse(get(me/done.[num(%0)]), get(me/done.[num(%0)]), 0), 1)];&HIST.[num(%0)] me = [extract(strcat(secs(), :bounty:, %1, :, Bounty - [extract(%qr, 2, 1, |)] delivered to Lone Star), |, get(me/hist.[num(%0)])), 1, 10, |)];&BD.RUMORLOG me = [extract(strcat(secs(), :board candidate:, [name(%0)] delivered bounty [extract(%qr, 2, 1, |)] to the Downtown precinct), |, get(me/bd.rumorlog)), 1, 10, |)];@pemit %0 = Booked. Lone Star has [extract(%qr, 2, 1, |)] in a cell, and the Board pays you %1 yen.;@trigger me/tr.log = bounty paid [name(%0)] %1 yen;@trigger me/tr.diag = bounty paid
+&TR.GEN #726=think [setq(c, pickrand(get(me/bd.clients)))];think [setq(t, ifelse(%1, %1, pickrand(get(me/bd.types))))];think [setq(d, ifelse(%2, %2, pickrand(get(me/bd.dists))))];think [setq(w, ifelse(%3, %3, pickrand(get(me/bd.twistpick))))];think [setq(b, lcstr(extract(get(me/bd.dist.%qd), 2, 1, |)))];think [setq(p, mul(idiv(add(idiv(mul(extract(get(me/bd.band.%qb), 1, 1, |), add(100, extract(get(me/bd.twist.%qw), 2, 1, |))), 100), 5), 10), 10))];think [setq(h, max(1, add(extract(get(me/bd.band.%qb), 2, 1, |), extract(get(me/bd.twist.%qw), 3, 1, |))))];&POST.%0 me = [get(me/post.nextid)]|%qc|%qt|%qd|%qp|%qh|%qw|[secs()];&POST.NEXTID me = [add(get(me/post.nextid), 1)]
+&TR.GENBNT #726=think [setq(d, ifelse(%2, %2, pickrand(get(me/bd.bntdists))))];think [setq(b, lcstr(extract(get(me/bd.dist.%qd), 2, 1, |)))];think [setq(r, ifelse(%3, %3, extract(get(me/bd.dist.%qd), 3, 1, |)))];think [setq(n, strcat(pickrand(get(me/bd.bntfirst)), %b, pickrand(get(me/bd.bntlast))))];think [setq(o, extract(get(me/bd.bntoffence), [add(1, rand(words(get(me/bd.bntoffence), |)))], 1, |))];think [setq(p, get(me/bd.bntpay.%qb))];think [setq(l, ifelse(%1, %1, switch(%qb, c, 6, b, 7, a, 8, aa, 9, 7)))];&BNT.%0 me = -|-|%qd|-|0|-|-|spawning|-|0|[secs()];@pemit [get(me/bd.spawner)] = BDSPAWN npc|%0|%qn|%qd|%qr|%qp|%qo|%ql
+&TR.BNTSLOT #726=@switch [switch(1, not(get(me/bnt.%0)), 1, strmatch(extract(get(me/bnt.%0), 8, 1, |), booked), 2, 0)] = 1, {@trigger me/tr.genbnt = %0}, 2, {@switch [gt(sub(secs(), extract(get(me/bnt.%0), 11, 1, |)), 86400)] = 1, {@pemit #725 = BOUNTYRELEASE [edit(extract(get(me/bnt.%0), 7, 1, |), #, )];@wait 3 = {@pemit [get(me/bd.spawner)] = BDKILL [edit(extract(get(me/bnt.%0), 7, 1, |), #, )]};&BNT.%0 me =;@trigger me/tr.log = booked bounty target transferred out - slot %0 recycled;@trigger me/tr.genbnt = %0}}, 0, {}
+&TR.DRIVE #726=@switch [get(me/bd.pulsepending)] = 1, {}, 0, {&BD.PULSEPENDING me = 1;@wait [get(me/bd.pulsesecs)] = {@trigger me/tr.pulse}}
+&TR.SHOW #726=think [setq(a, get(me/active.[num(%0)]))];@pemit %0 = --- The Board --- quiet work for runners, paid from the Board float exactly as posted. One job at a time.;@switch [not(%qa)] = 0, {@pemit %0 = Your job: [extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 1, 1, |)] in [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 1, 1, |)] - [extract(%qa, 4, 1, |)] yen. [switch(extract(%qa, 7, 1, |), 0, [switch(extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 3, 1, |), package, Go to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])] and +board/pickup., client, Go to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])] and +board/pickup to meet the client., work, Go to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])] and +board/work.)], 1, Go to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])] and +board/complete.)]};@trigger me/tr.showpost = %0
+&TR.PULSE #726=@switch [get(me/bd.driver)] = 1, {@dolist [lnum(1, 6)] = {@switch [ifelse(get(me/post.##), gt(sub(secs(), extract(get(me/post.##), 8, 1, |)), 21600), 1)] = 1, {@trigger me/tr.gen = ##}};@dolist [lnum(1, 3)] = {@trigger me/tr.bntslot = ##};@switch [lt(get(me/bd.float), get(me/bd.refillbelow))] = 1, {&BD.FLOAT me = [get(me/bd.floatseed)];@trigger me/tr.log = board float refilled to seed (faucet - pulse)};&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = pulse;&BD.PULSEPENDING me = 0;@trigger me/tr.drive}, 0, {&BD.PULSEPENDING me = 0}
+&TR.SHOWPOST #726=@pemit %0 = %rPOSTINGS - take one with +board/accept <number>:;@dolist [lnum(1, 6)] = {@switch [ifelse(get(me/post.##), 1, 0)] = 1, {think [setq(r, get(me/post.##))];@pemit %0 = ## - [extract(get(me/bd.type.[extract(%qr, 3, 1, |)]), 1, 1, |)] in [extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 1, 1, |)] - [extract(%qr, 5, 1, |)] yen - [extract(get(me/bd.client.[extract(%qr, 2, 1, |)]), 1, 1, |)] - twist: [extract(get(me/bd.twist.[extract(%qr, 7, 1, |)]), 1, 1, |)]%r Start: [name([extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 3, 1, |)])] - Finish: [name([extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 4, 1, |)])]}};@trigger me/tr.showbnt = %0
+&TR.SHOWBNT #726=@pemit %0 = %rBOUNTIES - claim with +board/claim <number>; subdue the target where they stand, then +board/deliver at the Lone Star lobby (Downtown):;@dolist [lnum(1, 3)] = {@switch [ifelse(get(me/bnt.##), 1, 0)] = 1, {think [setq(r, get(me/bnt.##))];@pemit %0 = B## - [extract(%qr, 2, 1, |)] - last seen [extract(get(me/bd.dist.[extract(%qr, 3, 1, |)]), 1, 1, |)] ([name([extract(%qr, 4, 1, |)])]) - [extract(%qr, 5, 1, |)] yen - wanted: [extract(%qr, 6, 1, |)] - [extract(%qr, 8, 1, |)]}};@trigger me/tr.showhist = %0
+&TR.SHOWHIST #726=@switch [hasattr(me, hist.[num(%0)])] = 1, {@pemit %0 = %rYour Board record - [get(me/done.[num(%0)])] completed:%r[iter(get(me/hist.[num(%0)]), [extract(##, 2, 1, :)] - [extract(##, 3, 1, :)] yen - [extract(##, 4, 99, :)], |, %r)]};@pemit %0 = %rWhile nobody is watching, the Barrens provide: +scavenge and +hunt work the Redmond and Puyallup Barrens. Help: +help +board
+&TR.ACCEPT #726=think [setq(a, get(me/active.[num(%0)]))];think [setq(b, switch(1, not(isnum(%1)), 9, lt(%1, 1), 9, gt(%1, 6), 9, hasattr(me, active.[num(%0)]), 1, not(get(me/post.%1)), 2, 0))];@switch %qb = 9, {@pemit %0 = Usage: +board/accept <posting number> - see +board.}, 1, {@pemit %0 = You already have a Board job open: [extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 1, 1, |)] in [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 1, 1, |)]. Finish it or +board/abandon first.}, 2, {@pemit %0 = There is no posting in slot %1 right now.}, 0, {think [setq(r, get(me/post.%1))];&ACTIVE.[num(%0)] me = [extract(%qr, 1, 1, |)]|[extract(%qr, 3, 1, |)]|[extract(%qr, 4, 1, |)]|[extract(%qr, 5, 1, |)]|[extract(%qr, 6, 1, |)]|[extract(%qr, 7, 1, |)]|0|-|0;@wipe me/post.%1;@pemit %0 = Accepted: [extract(get(me/bd.type.[extract(%qr, 3, 1, |)]), 1, 1, |)] in [extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 1, 1, |)] - [extract(%qr, 5, 1, |)] yen. First step: [switch(extract(get(me/bd.type.[extract(%qr, 3, 1, |)]), 3, 1, |), package, go to [name([extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 3, 1, |)])] and +board/pickup, client, go to [name([extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 3, 1, |)])] and +board/pickup to meet the client, work, go to [name([extract(get(me/bd.dist.[extract(%qr, 4, 1, |)]), 3, 1, |)])] and +board/work)].;@trigger me/tr.log = [name(%0)] accepted a posting;@trigger me/tr.diag = accept}
+&TR.PICKUP #726=think [setq(a, get(me/active.[num(%0)]))];think [setq(k, ifelse(%qa, extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 3, 1, |), ) )];think [setq(b, switch(1, not(%qa), 1, not(eq(extract(%qa, 7, 1, |), 0)), 2, strmatch(%qk, work), 3, not(strmatch(loc(%0), [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])), 4, 0))];@switch %qb = 1, {@pemit %0 = You have no Board job open. +board to see postings.}, 2, {@pemit %0 = That part is already done - head for [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])] and +board/complete.}, 3, {@pemit %0 = This job does not start with a pickup - go to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])] and +board/work.}, 4, {@pemit %0 = You need to be at [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 3, 1, |)])] for the pickup.}, 0, {@switch %qk = package, {@pemit [get(me/bd.spawner)] = BDSPAWN item|[num(%0)]|bdpackage;@trigger me/tr.diag = pickup requested}, client, {think [setq(n, strcat(pickrand(get(me/bd.bntfirst)), %b, pickrand(get(me/bd.bntlast))))];@pemit [get(me/bd.spawner)] = BDSPAWN client|[num(%0)]|%qn|[extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 1, 1, |)];@trigger me/tr.diag = pickup requested}}
+&TR.WORK #726=think [setq(j, get(me/active.[num(%0)]))];think [setq(b, switch(1, not(%qj), 1, not(strmatch(extract(get(me/bd.type.[extract(%qj, 2, 1, |)]), 3, 1, |), work)), 2, not(eq(extract(%qj, 7, 1, |), 0)), 3, not(strmatch(loc(%0), [extract(get(me/bd.dist.[extract(%qj, 3, 1, |)]), 3, 1, |)])), 4, gt(extract(%qj, 9, 1, |), secs()), 5, 0))];@switch %qb = 1, {@pemit %0 = You have no Board job open. +board to see postings.}, 2, {@pemit %0 = This job does not start with +board/work - see +board for your next step.}, 3, {@pemit %0 = The work is already done - head for [name([extract(get(me/bd.dist.[extract(%qj, 3, 1, |)]), 4, 1, |)])] and +board/complete.}, 4, {@pemit %0 = The work happens at [name([extract(get(me/bd.dist.[extract(%qj, 3, 1, |)]), 3, 1, |)])]. Be there.}, 5, {@pemit %0 = You need a minute to reset after the last attempt. Try again shortly.}, 0, {think [setq(p, u(#26/f.pool, %0, [extract(get(me/bd.type.[extract(%qj, 2, 1, |)]), 2, 1, |)]))];think [setq(r, u(#27/f.rollres, %qp, 0))];think [setq(h, extract(%qr, 2, 1, |))];think [setq(g, extract(%qr, 4, 1, |))];@switch [switch(1, gte(%qh, [extract(%qj, 5, 1, |)]), 1, %qg, 2, 3)] = 1, {&ACTIVE.[num(%0)] me = [replace(replace(%qj, 7, 1, |), 9, 0, |)];@pemit %0 = Done clean - %qh hits. Now report to [name([extract(get(me/bd.dist.[extract(%qj, 3, 1, |)]), 4, 1, |)])] and +board/complete to collect [extract(%qj, 4, 1, |)] yen.;@trigger me/tr.diag = work success}, 2, {&ACTIVE.[num(%0)] me = [replace(replace(%qj, 5, add(extract(%qj, 5, 1, |), 1), |), 9, add(secs(), 60), |)];@pemit %0 = It goes wrong in your hands - a glitch. The job just got harder (threshold now [add(extract(%qj, 5, 1, |), 1)]). Catch your breath and try again.;@trigger me/tr.diag = work glitch}, 3, {&ACTIVE.[num(%0)] me = [replace(%qj, 9, add(secs(), 60), |)];@pemit %0 = Not yet - %qh hits, the job needs [extract(%qj, 5, 1, |)]. Catch your breath and try again.;@trigger me/tr.diag = work fail}}
+&TR.COMPLETE #726=think [setq(a, get(me/active.[num(%0)]))];think [setq(b, switch(1, not(%qa), 1, not(eq(extract(%qa, 7, 1, |), 1)), 2, not(strmatch(loc(%0), [extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])), 3, and(strmatch(extract(get(me/bd.type.[extract(%qa, 2, 1, |)]), 3, 1, |), package), eq(member(lcon(%0), [extract(%qa, 8, 1, |)]), 0)), 4, 0))];@switch %qb = 1, {@pemit %0 = You have no Board job open. +board to see postings.}, 2, {@pemit %0 = The job is not ready to close - see +board for your next step.}, 3, {@pemit %0 = Completion happens at [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])]. Be there.}, 4, {@pemit %0 = You are not carrying the package. It has to arrive with you.}, 0, {@trigger me/tr.pay = %0, [extract(%qa, 4, 1, |)], tr.finmission, -, -}
+&TR.ABANDON #726=@switch [hasattr(me, active.[num(%0)])] = 0, {@pemit %0 = You have no Board job open.}, 1, {think [setq(a, get(me/active.[num(%0)]))];&ACTIVE.[num(%0)] me =;@switch [isdbref(extract(%qa, 8, 1, |))] = 1, {@pemit [get(me/bd.spawner)] = BDKILL [edit(extract(%qa, 8, 1, |), #, )]};@wipe me/active.[num(%0)];;@pemit %0 = Job abandoned. The Board strikes it from your name - no pay, no record.;@trigger me/tr.log = [name(%0)] abandoned a job}
+&TR.CLAIM #726=think [setq(c, 0)];think [iter(lnum(1, 3), ifelse(and(strmatch(extract(get(me/bnt.##), 8, 1, |), claimed), strmatch(extract(get(me/bnt.##), 9, 1, |), [num(%0)])), setq(c, 1)), , )];think [setq(b, switch(1, not(isnum(%1)), 9, lt(%1, 1), 9, gt(%1, 3), 9, %qc, 1, not(get(me/bnt.%1)), 2, not(strmatch(extract(get(me/bnt.%1), 8, 1, |), posted)), 3, 0))];@switch %qb = 9, {@pemit %0 = Usage: +board/claim <bounty number> - see +board.}, 1, {@pemit %0 = You already hold a bounty claim. Deliver that one, or let it go cold - one at a time.}, 2, {@pemit %0 = There is no bounty in slot %1 right now.}, 3, {@pemit %0 = That bounty is not open for claiming.}, 0, {&BNT.%1 me = [replace(replace(get(me/bnt.%1), 8, claimed, |), 9, [num(%0)], |)];@pemit %0 = Claim registered: [extract(get(me/bnt.%1), 2, 1, |)], wanted for [extract(get(me/bnt.%1), 6, 1, |)] - [extract(get(me/bnt.%1), 5, 1, |)] yen, dead-or-alive read as DELIVERY, non-lethal. Last seen: [name([extract(get(me/bnt.%1), 4, 1, |)])] in [extract(get(me/bd.dist.[extract(get(me/bnt.%1), 3, 1, |)]), 1, 1, |)]. Subdue them there (+board/subdue [extract(get(me/bnt.%1), 2, 1, |)]), then haul them to the Lone Star lobby and +board/deliver.;@trigger me/tr.log = [name(%0)] claimed bounty [extract(get(me/bnt.%1), 2, 1, |)];@trigger me/tr.diag = claim}
+&TR.SUBDUE #726=think [setq(j, 0)];think [iter(lnum(1, 3), ifelse(and(strmatch(extract(get(me/bnt.##), 9, 1, |), [num(%0)]), strmatch(extract(get(me/bnt.##), 8, 1, |), claimed), strmatch(loc([extract(get(me/bnt.##), 7, 1, |)]), loc(%0)), strmatch(lcstr(name([extract(get(me/bnt.##), 7, 1, |)])), *[lcstr(%1)]*)), setq(j, ##), 0), , )];@switch [not(%qj)] = 1, {@pemit %0 = No claimed bounty target by that name is standing here. Claim one on +board first, then find them.}, 0, {think [setq(t, extract(get(me/bnt.%qj), 7, 1, |))];think [setq(p, u(#26/f.pool, %0, agility+unarmed))];think [setq(r, u(#27/f.rollres, %qp, 0))];think [setq(u, u(#27/f.rollres, [get(%qt/bd.pool)], 0))];think [setq(h, extract(%qr, 2, 1, |))];think [setq(e, extract(%qu, 2, 1, |))];think [setq(c, extract(%qr, 5, 1, |))];@switch [switch(1, gt(%qh, %qe), 1, %qc, 2, 3)] = 1, {@pemit [get(me/bd.spawner)] = BDSTATE [edit(%qt, #, )]|[num(%0)];@remit [loc(%0)] = [name(%qt)] goes down under [name(%0)]s hands - subdued, breathing, and going nowhere. Haul them to the Lone Star lobby in Downtown.;@pemit %0 = Subdued - %qh hits to %qe. +board/deliver at the precinct lobby books them and pays [extract(get(me/bnt.%qj), 5, 1, |)] yen.;@trigger me/tr.diag = subdue}, 2, {@tel %qt = [extract(get(me/bd.dist.[extract(get(me/bnt.%qj), 3, 1, |)]), 4, 1, |)];&BNT.%qj me = [replace(get(me/bnt.%qj), 4, [extract(get(me/bd.dist.[extract(get(me/bnt.%qj), 3, 1, |)]), 4, 1, |)], |)];@remit [loc(%0)] = [name(%qt)] breaks away and bolts into the sprawl!;@pemit %0 = A critical fumble - they slipped you. The Board updates their last-seen room on +board.}, 3, {@pemit %0 = [name(%qt)] resists - %qh hits to %qe - still standing. Try again.}}
+&TR.DELIVER #726=think [setq(s, 0)];think [iter(lnum(1, 3), ifelse(and(strmatch(extract(get(me/bnt.##), 9, 1, |), [num(%0)]), or(strmatch(extract(get(me/bnt.##), 8, 1, |), claimed), strmatch(extract(get(me/bnt.##), 8, 1, |), delivering)), strmatch(get([extract(get(me/bnt.##), 7, 1, |)]/bd.subdued), 1)), setq(s, ##), 0), , )];@switch [not(%qs)] = 1, {@pemit %0 = You are not hauling a subdued bounty target. Claim one on +board, subdue them where they stand, then deliver them here.}, 0, {@switch [not(strmatch(loc(%0), [get(me/bd.lobby)]))] = 1, {@pemit %0 = Deliveries book at the Lone Star precinct lobby in Downtown - the desk sergeant takes custody there.}, 0, {think [setq(t, extract(get(me/bnt.%qs), 7, 1, |))];think [setq(u, extract(get(me/bnt.%qs), 8, 1, |))];@switch %qu = delivering, {@switch [hasattr(#725, detained.[edit(%qt, #, )])] = 1, {@trigger me/tr.pay = %0, [extract(get(me/bnt.%qs), 5, 1, |)], tr.finbounty, %qs, %qt;@pemit %0 = The desk already has [name(%qt)] booked in - re-running the payout.;@trigger me/tr.diag = deliver retry pay}, 0, {@pemit [get(me/bd.spawner)] = BDMOVE [edit(%qt, #, )]|[edit(get(me/bd.lobby), #, )]|[num(%0)]|[extract(get(me/bnt.%qs), 5, 1, |)]|%qs;@pemit %0 = The desk sergeant comes out to take [name(%qt)] in - one moment.;@trigger me/tr.diag = deliver retry move}}, claimed, {&BNT.%qs me = [replace(get(me/bnt.%qs), 8, delivering, |)];;@pemit [get(me/bd.spawner)] = BDMOVE [edit(%qt, #, )]|[edit(get(me/bd.lobby), #, )]|[num(%0)]|[extract(get(me/bnt.%qs), 5, 1, |)]|%qs;@pemit %0 = The desk sergeant comes out to take [name(%qt)] in - one moment.;@trigger me/tr.diag = deliver}}}
+&LISTEN.BOUNTYBOOKED #726=^BOUNTYBOOKED *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bountybooked;@switch [strmatch(%#, #725)] = 1, {think [setq(s, extract(%0, 4, 1, |))];&BNT.[%qs] me = [replace(get(me/bnt.[%qs]), 10, [extract(%0, 5, 1, |)], |)];@trigger me/tr.pay = #[extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)], tr.finbounty, %qs, #[extract(%0, 1, 1, |)]}
+&LISTEN.BOUNTYFAIL #726=^BOUNTYFAIL *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bountyfail;@switch [strmatch(%#, #725)] = 1, {think [setq(s, extract(%0, 1, 1, |))];&BNT.[%qs] me = [replace(get(me/bnt.[%qs]), 8, claimed, |)];@pemit [extract(get(me/bnt.[%qs]), 9, 1, |)] = Lone Star cannot take your prisoner right now - every cell is full. Your claim stands; deliver again shortly.}
+&TR.SCAV #726=think [setq(l, get(me/bd.roomdist.[edit(num(loc(%0)), #, )]))];think [setq(t, ifelse(%ql, get(me/bd.%1.%ql), ))];think [setq(u, get(me/scav.[num(%0)]))];think [setq(e, ifelse(%qu, sub(get(me/bd.scavint), sub(secs(), extract(%qu, 4, 1, |))), 0))];think [setq(b, switch(1, not(%qt), 1, and(not(strmatch(%qu, )), or(not(strmatch(extract(%qu, 1, 1, |), %1)), not(strmatch(extract(%qu, 2, 1, |), %ql)))), 2, and(not(strmatch(%qu, )), gt(%qe, 0)), 3, 0))];@switch %qb = 1, {@pemit %0 = Nothing to gather here. Scavenging and hunting work the Barrens - the Redmond and Puyallup Barrens districts.}, 2, {@pemit %0 = You are already working a patch. Finish it, or +scavenge/abandon to walk away from it.}, 3, {@pemit %0 = Too soon - the ground needs time to give. %qe seconds before the next attempt.}, 0, {think [setq(p, u(#26/f.pool, %0, [extract(%qt, 1, 1, |)]))];think [setq(r, u(#27/f.rollres, %qp, 0))];think [setq(h, extract(%qr, 2, 1, |))];think [setq(g, extract(%qr, 4, 1, |))];think [setq(o, ifelse(%qu, extract(%qu, 3, 1, |), 0))];think [setq(n, ifelse(%qg, idiv(add(%qo, %qh), 2), add(%qo, %qh)))];@switch [gte(%qn, [extract(%qt, 2, 1, |)])] = 1, {@trigger me/tr.yield = %0, %1, %ql, %qn}, 0, {&SCAV.[num(%0)] me = %1|%ql|%qn|[secs()];;@pemit %0 = [ifelse(%qg, A glitch - half the haul slips through your fingers. , )]Progress: %qn of [extract(%qt, 2, 1, |)] hits banked. The Barrens provide slowly - next attempt in [get(me/bd.scavint)] seconds.;@trigger me/tr.diag = scav progress}}
+&TR.YIELD #726=think [setq(t, get(me/bd.%1.%2))];think [setq(y, extract(%qt, 3, 1, |))];think [setq(w, ladd(iter(lnum(1, [idiv(words(%qy), 2)]), extract(%qy, [mul(##, 2)], 1), , %b)))];think [setq(k, add(1, rand(%qw)))];think [setq(a, 0)];think [setq(z, )];think [iter(lnum(1, [idiv(words(%qy), 2)]), [setq(w, extract(%qy, [mul(##, 2)], 1))][ifelse(and(not(%qz), gte(add(%qa, %qw), %qk)), setq(z, extract(%qy, [sub(mul(##, 2), 1)], 1)), 0)][setq(a, add(%qa, %qw))], , )];think [setq(q, min(3, add(1, idiv(sub(%3, [extract(%qt, 2, 1, |)]), 2))))];@dolist [lnum(1, %qq)] = {@pemit [get(me/bd.spawner)] = BDSPAWN item|[num(%0)]|%qz};@wipe me/scav.[num(%0)];;@pemit %0 = Haul complete: %qq x [get(#12/gear.%qz.name)] scattered at your feet - get what you want to keep. Sell it at any shop (+shop/sell), or keep it - the workshop (WK-1) will want material like this.;@trigger me/tr.log = scav yield [name(%0)] %qz x%qq;@trigger me/tr.diag = scav yield
+&TR.SCAVABANDON #726=@switch [hasattr(me, scav.[num(%0)])] = 0, {@pemit %0 = You are not working a patch.}, 1, {@wipe me/scav.[num(%0)];;@pemit %0 = You walk away from the patch. Banked hits are lost.}
+&TR.STAFF #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {@pemit %0 = --- SR4 Board - staff ---%rFloat: [get(me/bd.float)] yen (seed [get(me/bd.floatseed)], refill below [get(me/bd.refillbelow)]) - Driver: [get(me/bd.driver)] - Pulse pending: [get(me/bd.pulsepending)] - Scav interval: [get(me/bd.scavint)]s%rPostings live: [ladd(iter(lnum(1, 6), ifelse(get(me/post.##), 1, 0), , %b))]/6%rBounties: [iter(lnum(1, 3), ifelse(get(me/bnt.##), strcat(##, =, [extract(get(me/bnt.##), 8, 1, |)], %b), ), , )]%rActive jobs held by: [iter(lattr(me/active.*), strcat([name([extract(##, 2, 99, .)])], %b), , )]%rDiag: runs [get(me/diag.runs)] - last event [get(me/diag.lastevent)] - last error [get(me/diag.lasterror)]%rRumour candidates pending: [words(get(me/bd.rumorlog), |)]%rLog (newest first):%r[edit(extract(get(me/bd.log), 1, 8, |), |, %r)]}
+&TR.GENALL #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {@dolist [lnum(1, 6)] = {@switch [ifelse(get(me/post.##), 0, 1)] = 1, {@trigger me/tr.gen = ##}};@dolist [lnum(1, 3)] = {@trigger me/tr.bntslot = ##};@pemit %0 = Board refresh triggered - empty postings and bounty slots refill.}}
+&TR.SEED #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {think [setq(s, 0)];think [iter(lnum(1, 6), ifelse(and(not(%qs), not(get(me/post.##))), setq(s, ##)), , )];@switch [not(%qs)] = 1, {@pemit %0 = No empty posting slot.}, 0, {@switch [gt(member(get(me/bd.types), %1), 0)] = 1, {@trigger me/tr.gen = %qs, %1, downtown, none;@pemit %0 = Seeded a %1 posting (Downtown, no twist) in slot %qs.}, 0, {@pemit %0 = Unknown job type. Types: [get(me/bd.types)]}}
+&TR.SEEDBNT #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {think [setq(s, 0)];think [iter(lnum(1, 3), ifelse(and(not(%qs), not(get(me/bnt.##))), setq(s, ##)), , )];@switch [not(%qs)] = 1, {@pemit %0 = No empty bounty slot.}, 0, {@trigger me/tr.genbnt = %qs, %1, redmond, #333;@pemit %0 = Seeded a bounty in slot %qs (target pool [ifelse(%1, %1, default)], Plastic Jungles, Redmond).}}
+&TR.FLOAT #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {@switch [isnum(%1)] = 1, {&BD.FLOAT me = %1;@trigger me/tr.log = staff set board float to %1;@pemit %0 = Board float set to %1 yen.}, 0, {@pemit %0 = Usage: +board/float <amount>}}
+&TR.ON #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {&BD.DRIVER me = 1;@trigger me/tr.drive;@pemit %0 = Board driver ON - postings refresh on the pulse.}
+&TR.OFF #726=@switch [hasflag(%0, wizard)] = 0, {@pemit %0 = Staff only.}, 1, {&BD.DRIVER me = 0;@pemit %0 = Board driver OFF - the pulse stops at its next beat.}
+&CMD.BOARD #726=$+board:@trigger me/tr.show = %#
+&CMD.ACCEPT #726=$+board/accept *:@trigger me/tr.accept = %#, %0
+&CMD.PICKUP #726=$+board/pickup:@trigger me/tr.pickup = %#
+&CMD.WORK #726=$+board/work:@trigger me/tr.work = %#
+&CMD.COMPLETE #726=$+board/complete:@trigger me/tr.complete = %#
+&CMD.ABANDON #726=$+board/abandon:@trigger me/tr.abandon = %#
+&CMD.CLAIM #726=$+board/claim *:@trigger me/tr.claim = %#, %0
+&CMD.SUBDUE #726=$+board/subdue *:@trigger me/tr.subdue = %#, %0
+&CMD.DELIVER #726=$+board/deliver:@trigger me/tr.deliver = %#
+&CMD.SCAV #726=$+scavenge:@trigger me/tr.scav = %#, scav
+&CMD.HUNT #726=$+hunt:@trigger me/tr.scav = %#, hunt
+&CMD.SCAVABANDON #726=$+scavenge/abandon:@trigger me/tr.scavabandon = %#
+&CMD.HUNTABANDON #726=$+hunt/abandon:@trigger me/tr.scavabandon = %#
+&CMD.STAFF #726=$+board/staff:@trigger me/tr.staff = %#
+&CMD.GEN #726=$+board/gen:@trigger me/tr.genall = %#
+&CMD.SEED #726=$+board/seed *:@trigger me/tr.seed = %#, %0
+&CMD.SEEDBNT #726=$+board/seedbounty *:@trigger me/tr.seedbnt = %#, %0
+&CMD.FLOAT #726=$+board/float *:@trigger me/tr.float = %#, %0
+&CMD.ON #726=$+board/on:@trigger me/tr.on = %#
+&CMD.OFF #726=$+board/off:@trigger me/tr.off = %#
+&BD.LOG #726=scav yield ProofHuman REAGENT x1|bounty paid ProofHuman 750 yen|ProofHuman claimed bounty Joss Ashford|mission paid ProofHuman 500 yen|ProofHuman accepted a posting|ProofHuman accepted a posting|scav yield ProofHuman EPARTS x1|scav yield ProofHuman SCRAP x2|scav yield ProofHuman SALVAGE x2|scav yield ProofHuman SCRAP x1|scav yield ProofHuman EPARTS x1|scav yield ProofHuman SALVAGE x2|scav yield ProofHuman SCRAP x2|bounty paid ProofHuman 750 yen|ProofHuman claimed bounty Marta Fenn|ProofHuman accepted a posting|scav yield ProofHuman REAGENT x3|scav yield ProofHuman SCRAP x1|scav yield ProofHuman SCRAP x1|scav yield ProofHuman SCRAP x2
+&BD.LOBBY #726=#672
+&BD.RUMORLOG #726=, 1, 10, |)
+&BD.SPAWNER #726=#742
+&LISTEN.BDSPAWNED #726=^BDSPAWNED *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bdspawned;@switch [strmatch(%#, #742)] = 1, {@switch [strmatch(extract(%0, 1, 1, |), bdpackage)] = 1, {think [setq(a, get(me/active.[extract(%0, 2, 1, |)]))];;@switch [and(not(strmatch(%qa, )), eq(extract(%qa, 7, 1, |), 0))] = 1, {&ACTIVE.[extract(%0, 2, 1, |)] me = [replace(replace(%qa, 7, 1, |), 8, [extract(%0, 3, 1, |)], |)];;@pemit #[extract(%0, 2, 1, |)] = The contact slides the sealed package onto the ground beside you - get it, then get it to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])] and +board/complete.;@trigger me/tr.diag = package spawned}, 0, {@pemit #[extract(%0, 2, 1, |)] = The drop went sideways - that pickup is no longer yours to make. The package goes back into the dark.}}
+&LISTEN.BDNPC #726=^BDNPC *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bdnpc;@switch [strmatch(%#, #742)] = 1, {&BNT.[extract(%0, 1, 1, |)] me = [get(me/bnt.nextid)]|[extract(%0, 3, 1, |)]|[extract(%0, 4, 1, |)]|[extract(%0, 5, 1, |)]|[extract(%0, 6, 1, |)]|[extract(%0, 7, 1, |)]|[extract(%0, 2, 1, |)]|posted|-|0|[secs()];&BNT.NEXTID me = [add(get(me/bnt.nextid), 1)];@trigger me/tr.diag = bounty posted}
+&LISTEN.BDCLIENT #726=^BDCLIENT *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bdclient;@switch [strmatch(%#, #742)] = 1, {think [setq(a, get(me/active.[extract(%0, 1, 1, |)]))];;@switch [and(not(strmatch(%qa, )), eq(extract(%qa, 7, 1, |), 0))] = 1, {&ACTIVE.[extract(%0, 1, 1, |)] me = [replace(replace(%qa, 7, 1, |), 8, [extract(%0, 2, 1, |)], |)];;@pemit #[extract(%0, 1, 1, |)] = Client secured and travelling with you. Get to [name([extract(get(me/bd.dist.[extract(%qa, 3, 1, |)]), 4, 1, |)])] and +board/complete.;@trigger me/tr.diag = client spawned}, 0, {@pemit #[extract(%0, 1, 1, |)] = The client took one look and melted back into the crowd - that job is no longer open.}}
+&LISTEN.BDMOVED #726=^BDMOVED *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bdmoved;@switch [strmatch(%#, #742)] = 1, {@pemit #725 = BOUNTYBOOK [extract(%0, 1, 1, |)]|[extract(%0, 2, 1, |)]|[extract(%0, 3, 1, |)]|[extract(%0, 4, 1, |)];;@pemit #[extract(%0, 2, 1, |)] = The desk takes [name(#[extract(%0, 1, 1, |)])] into custody - booking them in now.;@trigger me/tr.diag = target moved to lobby}
+# --- SR4 Board Spawner #742 ---
+&OBJ.HEADER #742=SR4 Board Spawner - BD-1 runtime creation arm (Equipment Master #24 domain). Creates Board yield items, courier packages, escort clients and bounty targets as properly parented children of the gear parent #641 / NPC parent #659, on BDSPAWN tokens from SR4 Board #726 (the Board's owner cannot control those parents; see BD1-FINDINGS). Callbacks: BDSPAWNED / BDNPC / BDCLIENT pemits to #726. Pull-based DIAG.* state.
+&Created #742=Sat Nov 28 20:26:38.679361 2026
+&Modified #742=Sun Nov 29 05:03:19.215816 2026
+&LISTEN.BDSPAWN #742=^BDSPAWN *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bdspawn;@switch [strmatch(%#, #726)] = 1, {@switch [extract(%0, 1, 1, |)] = item, {@trigger me/tr.spawnitem = [extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)]}, npc, {@trigger me/tr.spawnnpc = [extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)], [extract(%0, 4, 1, |)], [extract(%0, 5, 1, |)], [extract(%0, 6, 1, |)], [extract(%0, 7, 1, |)], [extract(%0, 8, 1, |)]}, client, {@trigger me/tr.spawnclient = [extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)], [extract(%0, 4, 1, |)]}}
+&TR.SPAWNITEM #742=think [setq(c, edit(%0, #, ))];think [setq(n, ifelse(strmatch(%1, bdpackage), Sealed Package, get(#12/gear.%1.name)))];@create %qn;think [setq(x, lastcreate(me, thing))];@parent %qx = [ifelse(strmatch(%1, bdpackage), #641, get(#12/gear.%1.parent))];&ITEM.KEY %qx = %1;&ITEM.HOLDER %qx = #%qc;&ITEM.SERIAL %qx = BD-[secs()]-[rand(99999)];&ITEM.STATS %qx = [ifelse(strmatch(%1, bdpackage), A sealed courier package, tamper-taped and unmarked. Deliver it - do not open it., get(#12/gear.%1.stats))];&ITEM.AMMO %qx = 0;@tel %qx = [loc(#%qc)];@pemit #726 = BDSPAWNED %1|%0|%qx;&DIAG.LASTEVENT me = [strcat(spawn item , %1)]
+&TR.SPAWNNPC #742=@create %1;think [setq(x, lastcreate(me, thing))];@parent %qx = #659;&NPC.ROLE %qx = Wanted fugitive;&NPC.WORDS %qx = wanted bounty fugitive runner;&NPC.HOURS %qx = 0-24;&NPC.LINES.GREET %qx = You do not know me. Walk away.;&NPC.LINES.DEFAULT %qx = I am not going anywhere with you.|Try it and see.|Lone Star can queue like everyone else.;&DESC %qx = A hard-eyed local trying very hard to look like they belong here. There is a wanted notice out on this one - [ucstr(%5)].;&LISTEN.SPEECH %qx = [get(#659/listen.speech)];&LISTEN.GREET %qx = [get(#659/listen.greet)];&BD.TARGET %qx = %0;&BD.POOL %qx = %6;&BD.SUBDUED %qx = 0;&BD.HAULER %qx =;@tel %qx = %3;@pemit #726 = BDNPC %0|%qx|%1|%2|%3|%4|%5;&DIAG.LASTEVENT me = spawn npc
+&TR.SPAWNCLIENT #742=think [setq(c, edit(%0, #, ))];@create %1;think [setq(x, lastcreate(me, thing))];@parent %qx = #659;&NPC.ROLE %qx = Client - %2;&NPC.WORDS %qx = client passenger traveller;&NPC.HOURS %qx = 0-24;&NPC.LINES.GREET %qx = You are the runner? Good. Let us go.;&NPC.LINES.DEFAULT %qx = Keep it quiet and I will keep it profitable.;&DESC %qx = A nervous traveller in a hooded jacket, bag in hand.;&LISTEN.SPEECH %qx = [get(#659/listen.speech)];&LISTEN.GREET %qx = [get(#659/listen.greet)];&BD.CLIENT %qx = 1;@tel %qx = [loc(#%qc)];@remit [loc(#%qc)] = %1 slips out of the crowd and falls in with [name(#%qc)] - the client, right on time.;@tel %qx = #2;@pemit #726 = BDCLIENT %0|%qx;&DIAG.LASTEVENT me = spawn client
+&DIAG.STATE #742=ready
+&DIAG.LASTRUN #742=1795928554
+&DIAG.RUNS #742=99
+&DIAG.LASTEVENT #742=spawn itemREAGENT
+&LISTEN.BDSTATE #742=^BDSTATE *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];;@switch [strmatch(%#, #726)] = 1, {&BD.SUBDUED #[extract(%0, 1, 1, |)] = 1;&BD.HAULER #[extract(%0, 1, 1, |)] = #[edit(extract(%0, 2, 1, |), #, )];&DIAG.LASTEVENT me = bdstate set}
+&LISTEN.BDMOVE #742=^BDMOVE *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];;@switch [strmatch(%#, #726)] = 1, {@tel #[extract(%0, 1, 1, |)] = #[extract(%0, 2, 1, |)];;@pemit #726 = BDMOVED [extract(%0, 1, 1, |)]|[extract(%0, 3, 1, |)]|[extract(%0, 4, 1, |)]|[extract(%0, 5, 1, |)];&DIAG.LASTEVENT me = bdmove done}
+&LISTEN.BDKILL #742=^BDKILL *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];;@switch [strmatch(%#, #726)] = 1, {@destroy #[extract(%0, 1, 1, |)];;&DIAG.LASTEVENT me = bdkill done}
+# --- bridges ---
+&LISTEN.BOARDLEDGER #622=^BOARDLEDGER *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@switch [strmatch(%#, #726)] = 1, {@trigger me/tr.setledger = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)]}
+# (TR.SETLEDGER on #622 is the shared CS-2 ledger trigger, exported with CS-2.)
+&LISTEN.BOUNTYBOOK #725=^BOUNTYBOOK *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bountybook;@switch [strmatch(%#, #726)] = 1, {@trigger me/tr.bountybook = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)], [extract(%0, 4, 1, |)]}
+&TR.BOUNTYBOOK #725=think [setq(c, )];think [iter(get(me/precinct.cells), ifelse(u(me/f.occupant, ##), , setq(c, ##)), , %b)];@switch [not(%qc)] = 1, {@pemit #726 = BOUNTYFAIL %3}, 0, {&DETAINED.%0 me = %qc|#726|[secs()]|[home(#%0)]|BOUNTY-%3;@link #%0 = %qc;@tel #%0 = %qc;&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bounty booked #%0 cell [match(get(me/precinct.cells), %qc)];@pemit #726 = BOUNTYBOOKED %0|%1|%2|%3|[match(get(me/precinct.cells), %qc)]}
+&LISTEN.BOUNTYRELEASE #725=^BOUNTYRELEASE *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];&DIAG.LASTEVENT me = bountyrelease;@switch [strmatch(%#, #726)] = 1, {@switch [hasattr(me, detained.%0)] = 1, {@link #%0 = [extract(get(me/detained.%0), 4, 1, |)];@wipe me/detained.%0}}
+&SHOP.CATS #644=weapon armour gear salvage
+# --- salvage dictionary rows on SR4 Dictionary #12 (STAFF CONVENTION prices, CAT salvage) ---
+&GEAR.EPARTS.AMMO #12=0
+&GEAR.EPARTS.AVAIL #12=-
+&GEAR.EPARTS.CAT #12=salvage
+&GEAR.EPARTS.LIC #12=-
+&GEAR.EPARTS.NAME #12=Electronic Parts
+&GEAR.EPARTS.PARENT #12=#641
+&GEAR.EPARTS.REF.BOOK #12=STAFF CONVENTION
+&GEAR.EPARTS.REF.PAGE #12=-
+&GEAR.EPARTS.REF.VERIFIED #12=0
+&GEAR.EPARTS.STATS #12=Salvage - boards, contacts and components stripped from dead tech. A WK-1 workshop material.
+&GEAR.EPARTS.SUMMARY #12=Electronic Parts - a Board scavenging yield (BD-1). Staff-created game item; its price is a STAFF CONVENTION, not a book entry.
+&GEAR.REAGENT.AMMO #12=0
+&GEAR.REAGENT.AVAIL #12=-
+&GEAR.REAGENT.CAT #12=salvage
+&GEAR.REAGENT.LIC #12=-
+&GEAR.REAGENT.NAME #12=Raw Reagents
+&GEAR.REAGENT.PARENT #12=#641
+&GEAR.REAGENT.REF.BOOK #12=STAFF CONVENTION
+&GEAR.REAGENT.REF.PAGE #12=-
+&GEAR.REAGENT.REF.VERIFIED #12=0
+&GEAR.REAGENT.STATS #12=Salvage - raw telesma and reagent material, gathered in the Barrens. Feeds the Awakened economy.
+&GEAR.REAGENT.SUMMARY #12=Raw Reagents - a Board scavenging yield (BD-1). Staff-created game item; its price is a STAFF CONVENTION, not a book entry.
+&GEAR.SALVAGE.AMMO #12=0
+&GEAR.SALVAGE.AVAIL #12=-
+&GEAR.SALVAGE.CAT #12=salvage
+&GEAR.SALVAGE.LIC #12=-
+&GEAR.SALVAGE.NAME #12=Salvaged Goods
+&GEAR.SALVAGE.PARENT #12=#641
+&GEAR.SALVAGE.REF.BOOK #12=STAFF CONVENTION
+&GEAR.SALVAGE.REF.PAGE #12=-
+&GEAR.SALVAGE.REF.VERIFIED #12=0
+&GEAR.SALVAGE.STATS #12=Salvage - mixed goods with resale value, Barrens-pulled.
+&GEAR.SALVAGE.SUMMARY #12=Salvaged Goods - a Board scavenging yield (BD-1). Staff-created game item; its price is a STAFF CONVENTION, not a book entry.
+&GEAR.SCRAP.AMMO #12=0
+&GEAR.SCRAP.AVAIL #12=-
+&GEAR.SCRAP.CAT #12=salvage
+&GEAR.SCRAP.LIC #12=-
+&GEAR.SCRAP.NAME #12=Scrap Metal
+&GEAR.SCRAP.PARENT #12=#641
+&GEAR.SCRAP.REF.BOOK #12=STAFF CONVENTION
+&GEAR.SCRAP.REF.PAGE #12=-
+&GEAR.SCRAP.REF.VERIFIED #12=0
+&GEAR.SCRAP.STATS #12=Salvage - twisted metal and reusable stock. A WK-1 workshop material.
+&GEAR.SCRAP.SUMMARY #12=Scrap Metal - a Board scavenging yield (BD-1). Staff-created game item; its price is a STAFF CONVENTION, not a book entry.
+&REGISTRY.BOARD #31=BD-1 Board engine #726 (Job Tracker #25): generated solo missions (client x type x district x twist tables), bounties delivered through SR4 Precinct #725 (BOUNTYBOOK token bridge; DETAINED records, ref BOUNTY-<slot>), scavenging/hunting extended tests in the Barrens districts. Pays from BD.FLOAT through SR4 Money #622 via the BOARDLEDGER token bridge (ledger class board). Self-driven 600s pulse (TR.PULSE) refreshes postings, recycles booked bounty targets after 24h, refills the float to seed below threshold (logged faucet). Staff: +board/staff, +board/gen, +board/seed, +board/seedbounty, +board/float, +board/on|off.
