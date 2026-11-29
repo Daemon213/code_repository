@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ CS (City Systems) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-cs-final vs checkpoint-helpaudit-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.CS WoD5 Boot Fixups <wbf>=CITY SYSTEMS (CITY-SYSTEMS-SPEC.md, CS-1..CS-6, 2026-11-28): #479 WoD5 Economy <wec> (money core, accrual engine, +bank/+pay/+econ, diag per R-19), #483 WoD5 Gear <wge> (inventory/equip, Roller +hurt/readied hooks via #14/#16), #485 WoD5 Shops <wsv> (shops/clinic/lockers, dealer spawn bridge), #486 WoD5 Vehicles <wvh> (vehicle THINGs, +drive, veh.list registry), #490 WoD5 Housing <wha> (8 blocks x 15 units, lease engine, door locks). Catalogue data on #12 <wdd> (cat.*, catv.*). Sheet block: #479/f.sheetblock spliced into #15 cmd.sheet; finger line: #479/f.fingerline spliced into #6 CMD-FINGER. Chargen grant hook: #17 cmd.approve triggers #479/tr.grant. Accrual hook: #479 aconnect (global, Master Room). All writes via Writer #20. Findings: CS-FINDINGS.md; job: Job 27.

@@ -1,0 +1,11 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : Grid Door Locks <gdl> (#409)
+@@ BUILDINGS (hotels + housing Places/doors) - changed/new attributes only.
+@@ Apply on top of the full export of this object (grid-expand/gdl-409-door-locks.mux); the full current object is in that file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-buildings-final vs checkpoint-seal-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&DOOR.FOURSEASONS Grid Door Locks <gdl>=1
+&DOOR.PALMER Grid Door Locks <gdl>=1
+&DOOR.YAMA Grid Door Locks <gdl>=1
+&DOOR.HELP Grid Door Locks <gdl>=Doors: staircase (Guarded Staircase down door), storage (Hidden Storage Room entry), haven (Emergency Haven entry), vip (Main Floor up to VIP Lounge, exit #114), chantry (Hyde Park entry to the Chantry, #157), velvet (Gold Coast entry to Blue Velvet, #121), penthouse (Gold Coast entry to Gengis Penthouse, #225), forge (Naperville entry to Forge Estate, #307), lydia (Station Platforms entry to Lydias Lair, exit #908 - she sees only those trusted by the subterranean community), hideout (Marked Path entry to the Hideout, exit #918 - default open, the no-judgment welcome; staff close it to oust), yama (Diamond Yama Hotel entry to Sierras Floor - the booked-out floor, default open on a shareholders word; staff close it when Sierra denies the floor), fourseasons (Four Seasons entry to Khadijas Suite - the books round-the-clock private security is the fiction; default open to the admitted, staff close it to bar the suite), palmer (Palmer House Lobby entry to the Guest Floors - keycard fiction, default open to registered guests), maingate (Gate 1 entry to Ross Field, exit #943 - default open: there is no working gate and no guard force; the Navy closed the complex years ago, and the Garou sept that holds it leaves the relic gate as it stands; staff close it for fiction where the sept bars the way). 1=open (default), 0=closed with the written fail text.

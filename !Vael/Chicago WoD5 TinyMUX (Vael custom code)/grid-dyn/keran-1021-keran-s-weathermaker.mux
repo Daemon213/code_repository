@@ -1,0 +1,83 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Weathermaker
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1021
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00002000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Weathermaker
+@tel Keran's Weathermaker=#2
+@desc Keran's Weathermaker=The Weathermaker selects the weather for the day, triggered by the clock. It also writes the phase of the moon at sunset on the Timing Functions object for a routine that keeps the moon phase from changing while the moon is visible in the sky. If you have set up regional weather, it notifies the Slave Weather Station to select weather for the day. It belongs in the Auxiliary Room.
+&LASTIP Keran's Weathermaker=(#0)
+&VERSION Keran's Weathermaker=4.0
+&AUTHOR Keran's Weathermaker=Keran@Keranset Island
+&SUMMERCLEAR Keran's Weathermaker=It's clear, warm, and breezy.
+&SUMMERFAIR Keran's Weathermaker=It's fair and very warm, with a few clouds in the sky.
+&SUMMEROVERCAST Keran's Weathermaker=It's overcast and warm.
+&SUMMERRAIN Keran's Weathermaker=It's raining and warm.
+&SUMMERSTORMY Keran's Weathermaker=It's raining hard, with thunder and flashes of lightning.
+&SPRINGCLEAR Keran's Weathermaker=It's clear, cool, and breezy.
+&SPRINGFAIR Keran's Weathermaker=It's fair and mild, with a few clouds in the sky.
+&SPRINGOVERCAST Keran's Weathermaker=It's cloudy and mild.
+&SPRINGRAIN Keran's Weathermaker=It's raining and cool.
+&SPRINGSTORMY Keran's Weathermaker=It's raining hard and the winds are strong.
+&WINTERCLEAR Keran's Weathermaker=It's clear, cold, and windy.
+&WINTERFAIR Keran's Weathermaker=It's fair and chilly.
+&WINTEROVERCAST Keran's Weathermaker=It's cloudy, cold, and damp.
+&AUTUMNCLEAR Keran's Weathermaker=It's clear, cool, and windy.
+&AUTUMNFAIR Keran's Weathermaker=It's fair and cool.
+&AUTUMNOVERCAST Keran's Weathermaker=It's cloudy and cool.
+&AUTUMNRAIN Keran's Weathermaker=It's raining and chilly.
+&AUTUMNSTORMY Keran's Weathermaker=It's raining hard and the winds are strong.
+&WINTERLIGHTSNOW Keran's Weathermaker=It's snowing.
+&WINTERSLEET Keran's Weathermaker=It's sleeting.
+&WINTERBLIZZARD Keran's Weathermaker=It's snowing heavily.
+&WINTERFOG Keran's Weathermaker=It's foggy and cold.
+&AUTUMNFOG Keran's Weathermaker=It's foggy and cool.
+&SUMMERFOG Keran's Weathermaker=It's foggy and warm.
+&SPRINGFOG Keran's Weathermaker=It's foggy and cool.
+&SPRINGTYPE-CLEAR Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair rain fog stormy overcast)]
+&SUMMERTYPE-CLEAR Keran's Weathermaker=[u(#1030/randword,clear clear clear clear fair fair fair fair fair fair fair fair fair fair rain fog fog stormy overcast)]
+&AUTUMNTYPE-CLEAR Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair rain fog stormy overcast)]
+&WINTERTYPE-CLEAR Keran's Weathermaker=[u(#1030/randword,clear clear clear clear fair fair fair fair fair fair fair fair fair fair clear fog lightsnow sleet blizzard overcast)]
+&SPRINGTYPE-FAIR Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog stormy overcast overcast overcast)]
+&SUMMERTYPE-FAIR Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain fog fog fog fog fog fog stormy overcast overcast overcast)]
+&AUTUMNTYPE-FAIR Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog stormy overcast overcast overcast overcast)]
+&WINTERTYPE-FAIR Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair clear clear clear clear fog lightsnow lightsnow blizzard lightsnow lightsnow lightsnow sleet overcast overcast overcast)]
+&SPRINGTYPE-OVERCAST Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair rain rain rain rain rain rain rain fog fog fog fog fog fog fog stormy overcast overcast overcast overcast)]
+&SUMMERTYPE-OVERCAST Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair rain rain rain rain rain fog fog fog fog fog fog fog fog fog fog fog fog stormy overcast overcast overcast overcast)]
+&AUTUMNTYPE-OVERCAST Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair rain rain rain rain rain rain rain fog fog fog fog fog fog fog stormy overcast overcast overcast overcast)]
+&WINTERTYPE-OVERCAST Keran's Weathermaker=[u(#1030/randword,clear fair fair fair fair fair fair fair fair fair fair sleet sleet sleet sleet sleet sleet sleet fog fog lightsnow lightsnow lightsnow lightsnow lightsnow blizzard overcast overcast overcast overcast)]
+&SPRINGTYPE-RAIN Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog fog stormy overcast overcast overcast)]
+&SUMMERTYPE-RAIN Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain fog fog fog fog fog fog fog fog fog stormy overcast overcast overcast overcast)]
+&AUTUMNTYPE-RAIN Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog fog stormy stormy overcast overcast overcast)]
+&WINTERTYPE-SLEET Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair sleet sleet sleet sleet lightsnow fog fog blizzard overcast overcast overcast)]
+&WINTERTYPE-LIGHTSNOW Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair sleet sleet sleet sleet lightsnow lightsnow lightsnow lightsnow fog blizzard blizzard overcast overcast overcast overcast)]
+&SPRINGTYPE-FOG Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain rain fog fog fog fog fog stormy overcast overcast overcast)]
+&SUMMERTYPE-FOG Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain rain fog fog fog fog fog fog fog fog fog fog stormy overcast overcast overcast)]
+&AUTUMNTYPE-FOG Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain rain fog fog fog fog fog stormy overcast overcast overcast)]
+&WINTERTYPE-FOG Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fog lightsnow lightsnow sleet sleet sleet sleet blizzard overcast overcast)]
+&SPRINGTYPE-STORMY Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear fair fair fair fair rain fog stormy overcast)]
+&SUMMERTYPE-STORMY Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear clear clear clear clear fair fair fair fair rain fog fog fog stormy overcast)]
+&AUTUMNTYPE-STORMY Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear clear clear clear clear fair fair fair fair rain fog stormy overcast)]
+&WINTERTYPE-STORMY Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear clear clear clear clear clear fair fair fair fair sleet lightsnow fog blizzard overcast)]
+&SPRINGTYPE-SLEET Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog fog stormy overcast overcast overcast)]
+&SPRINGTYPE-LIGHTSNOW Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair fair rain rain rain rain fog fog fog fog stormy overcast overcast overcast)]
+&WINTERTYPE-RAIN Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear fair fair fair fair fair fair fair fair fair fair fair fair fair fair sleet sleet sleet sleet lightsnow fog fog blizzard overcast overcast overcast)]
+&SPRINGSLEET Keran's Weathermaker=It's raining.
+&SPRINGLIGHTSNOW Keran's Weathermaker=It's cloudy and cool.
+&SPRINGBLIZZARD Keran's Weathermaker=It's raining hard and the winds are strong.
+&SPRINGTYPE-BLIZZARD Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear fair fair fair fair rain fog stormy overcast)]
+&WINTERSTORMY Keran's Weathermaker=It's snowing heavily.
+&WINTERRAIN Keran's Weathermaker=It's sleeting.
+&TRIGGER-AT-DAWN Keran's Weathermaker=&weathertype-old me=[u(weathertype)]; &weathertype me=[u([u(#1017/season)]type-[u(weathertype-old)])]; @notify #1023
+&WINTERTYPE-BLIZZARD Keran's Weathermaker=[u(#1030/randword,clear clear clear clear clear clear clear fair fair fair fair sleet fog blizzard lightsnow overcast)]
+&WEATHERTYPE Keran's Weathermaker=overcast
+&WEATHERTYPE-OLD Keran's Weathermaker=fair

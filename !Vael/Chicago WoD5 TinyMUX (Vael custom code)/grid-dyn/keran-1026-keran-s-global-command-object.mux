@@ -1,0 +1,34 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Global Command Object
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1026
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00000000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ NOTE   : 5 attribute(s) were stored with a non-default attribute owner; the prefix
+@@          is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create Keran's Global Command Object
+@tel Keran's Global Command Object=#2
+@desc Keran's Global Command Object=This object is part of Keran's Weather and Time Code Package, and has global commands on it. It belongs in the Master Room and should be set royalty.
+&LASTIP Keran's Global Command Object=(#0)
+&VERSION Keran's Global Command Object=4.0
+&AUTHOR Keran's Global Command Object=Keran@Keranset Island
+&TODAY-SYSTEM Keran's Global Command Object=$+today: @pemit %#=It's [squish([u(#1017/chicago-date-str)] [u(#1017/year)])]. The [u(#1032/moon-phase)] moon [switch(u(#1032/moon-up), 1, is up., 0, isn't up.)] The tide is [u(#1032/tide)].%r[u(#1030/long-weather)]
+&WTA-LIST Keran's Global Command Object=$+wta: @pemit %# = [u(#1027/topic-list)]
+&CMD_WEATHER Keran's Global Command Object=$+weather:@pemit %#=[repeat(=,78)]%r[center(%bWeather Report,78)]%r[repeat(-,78)]%r%r%tThe local weather station says that the current weather is currently:%r%r[space(4)][u(#1030/long-weather)]%r%r[space(2)]For today's complete weather, see [ansi(h,+today)].%r%r[repeat(=,78)]
+&CMD_TIME Keran's Global Command Object=$+time:@pemit %#=The current time is: [squish([u(#1017/chicago-date-str)] [u(#1017/year)])].
+&CMD_TODAY Keran's Global Command Object=$+today:@pemit %#=[repeat(=,78)]%r[center(%bToday's Weather,78)]%r[repeat(-,78)]%r%r[space(10)][ansi(h,Time:)][space(4)][squish([u(#1017/chicago-date-str)] [u(#1017/year)])].%r[space(10)][ansi(h,Moon:)][space(4)][u(#1030/capstr-all,[u(#1032/moon-phase)] moon)]%r[space(10)][ansi(h,Tide:)][space(4)][edit(u(#1030/capstr-all,[u(#1032/tide)]),And,and)]%r[space(10)][ansi(h,Season:)][space(2)][capstr(u(#1017/season))]%r[space(10)][ansi(h,Weather:)] [u(#1030/short-weather)]%r%r[space(2)]For the current weather report, see [ansi(h,+weather)].%r%r[repeat(=,78)]
+&PARENTS Keran's Global Command Object=$+parents: @pemit %# = Available parent rooms are:%r [iter(iter(children(#1043), children(##)), ## [name(##)]%r)]
+&WT Keran's Global Command Object=$+wt *: @pemit %# = [u(#1029/help_%0)]
+&WT-LIST Keran's Global Command Object=$+wt: @pemit %# = [u(#1029/list)]
+&WTA Keran's Global Command Object=$+wta *: @pemit %# = [u(#1027/%0)]
+&WTC Keran's Global Command Object=$+wtc *: @pemit %# = [u(#1028/%0)]
+&WTC-LIST Keran's Global Command Object=$+wtc: @pemit %# = [u(#1028/topic-list)]
+&TODAY Keran's Global Command Object=$+abeyance: @pemit %#=It's hour [u(#1017/hour)] in the day, in week [u(#1017/week)] of [u(#1030/tilde2blank, u(#1017/month))], in the year [u(#1017/year)]. The [u(#1032/moon-phase)] moon [switch(u(#1032/moon-up), 1, is up., 0, isn't up.)] The tide is [u(#1032/tide)].%r[u(#1030/long-weather)]

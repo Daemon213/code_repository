@@ -1,0 +1,34 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL instance - written by Vael)
+@@ Object : Desc Parent - West Windowless <dp-ws-windowless>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1070
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Zone Parent - West Side <zp-ws> (#32)
+@@ Flags  : raw header flag words at export: f1=0x10100040 f2=0x00000014;
+@@          no @set line is recorded - the instances carry their shipped room-parent flags
+@@          (no INHERIT, per the GRID-DYN Stage 2 chown-unit record).
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Per-zone desc-parent instance (GRID-DYN Stage 2): a direct copy of one Keran room-parent
+@@ flavour's @desc + dispatch/command attrs (from the Keran originals #1033-#1039), parented
+@@ to its zone parent so grid.zone inherits through the chain room -> instance -> zone parent.
+@@ Prose fields are the A6 blank (\) as shipped. If a flavour's code is ever patched, the
+@@ patch re-copies to that flavour's instances by script (GRID-DYN-FINDINGS.md).
+@@ ========================================================================
+@dig Desc Parent - West Windowless <dp-ws-windowless>
+@parent Desc Parent - West Windowless <dp-ws-windowless>=#32
+@desc Desc Parent - West Windowless <dp-ws-windowless>=[ifelse(u(#1030/has-softflag,%#,dayblind), u(dayblind-vision), {[ifelse(u(#1030/has-softflag,%#,night-vision), u(night-vision), {[ifelse(u(#1030/has-softflag,%#,dark-vision), u(dark-vision), u(normal-vision))]})]})][u(instructions)]
+&VERSION Desc Parent - West Windowless <dp-ws-windowless>=4.0
+&AUTHOR Desc Parent - West Windowless <dp-ws-windowless>=Keran@Keranset Island
+&LIGHT Desc Parent - West Windowless <dp-ws-windowless>=$light: @set me=light; @pemit/contents me=[u(light-action, %#)]
+&LIGHTS-OUT Desc Parent - West Windowless <dp-ws-windowless>=$lights out: @set me=!light; @pemit/contents me=[u(lights-out-action, %#)]
+&NORMAL-VISION Desc Parent - West Windowless <dp-ws-windowless>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-desc)])]})]
+&NIGHT-VISION Desc Parent - West Windowless <dp-ws-windowless>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-desc)])]})]
+&DAYBLIND-VISION Desc Parent - West Windowless <dp-ws-windowless>=[ifelse(hasflag(me, light), [u(dayblind-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]
+&DAYBLIND-DESC Desc Parent - West Windowless <dp-ws-windowless>=\
+&ARTIFICIAL-LIGHT-DESC Desc Parent - West Windowless <dp-ws-windowless>=\
+&LIGHT-ACTION Desc Parent - West Windowless <dp-ws-windowless>=[name(%0)] lights the oil lamps.
+&LIGHTS-OUT-ACTION Desc Parent - West Windowless <dp-ws-windowless>=[name(%0)] quenches the oil lamps.
+&DARK-VISION Desc Parent - West Windowless <dp-ws-windowless>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]
+&DARK-VISION-DESC Desc Parent - West Windowless <dp-ws-windowless>=\
+&PORTABLE-LIGHT Desc Parent - West Windowless <dp-ws-windowless>=[or([gt([iter(lcon(me), switch(hasflag(##, light), 1, setr(0, add(r(0), 1))))], 0)], [gt(iter([iter(lcon(me), lcon(##))], switch(hasflag(##, light), 1, setr(0, add(r(0), 1)))), 0)])]
+&PORTABLE-LIGHT-DESC Desc Parent - West Windowless <dp-ws-windowless>=\
+&DARK-DESC Desc Parent - West Windowless <dp-ws-windowless>=\

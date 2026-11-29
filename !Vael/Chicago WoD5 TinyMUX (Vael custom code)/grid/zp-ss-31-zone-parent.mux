@@ -4,9 +4,11 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #31
 @@ Owner  : Grid-BC (#314)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
 @@ ========================================================================
 @create Zone Parent - South Side <zp-ss>
 @set Zone Parent - South Side <zp-ss>=INHERIT SAFE
 @tel Zone Parent - South Side <zp-ss>=#2
 &GRID.ZONE Zone Parent - South Side <zp-ss>=South Side
+&HEAR-WEATHER-EMITS Zone Parent - South Side <zp-ss>=0
+&HEAR-TIDE-EMITS Zone Parent - South Side <zp-ss>=0

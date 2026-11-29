@@ -1,0 +1,90 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Moon and Tide Functions
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1032
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00002000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Moon and Tide Functions
+@tel Keran's Moon and Tide Functions=#2
+@desc Keran's Moon and Tide Functions=This object contains the functions that determine the moon and tides. It belongs in the Auxiliary room and has no commands on it. It should be set visual.
+&LASTIP Keran's Moon and Tide Functions=(#0)
+&SEMI-TIDE Keran's Moon and Tide Functions=[ifelse(u(semi-low-and-rising), low and rising,)][ifelse(u(semi-high-and-rising), high and rising,)][ifelse(u(semi-slack-high-water), high and slack,)][ifelse(u(semi-high-and-ebbing), high and ebbing,)][ifelse(u(semi-low-and-ebbing), low and ebbing,)][ifelse(u(semi-slack-low-water), low and slack,)]
+&DI-TIDE Keran's Moon and Tide Functions=[ifelse(u(di-low-and-rising), low and rising,)][ifelse(u(di-high-and-rising), high and rising,)][ifelse(u(di-slack-high-water), high and slack,)][ifelse(u(di-high-and-ebbing), high and ebbing,)][ifelse(u(di-low-and-ebbing), low and ebbing,)][ifelse(u(di-slack-low-water), low and slack,)]
+&MOON-UP Keran's Moon and Tide Functions=[switch([gt(secs(), u(moonrise))], 0, 0, 1, {[switch([lt(secs(), u(moonset))], 0, 0, 1, 1)]})]
+&MERIDIAN-TRANSIT Keran's Moon and Tide Functions=[add(u(moonday-begins), div(u(secs-per-moonday), 2))]
+&LAST-MERIDIAN-TRANSIT Keran's Moon and Tide Functions=[sub(u(meridian-transit), u(secs-per-moonday))]
+&TIDE Keran's Moon and Tide Functions=[u(semi-tide)]
+&SEMI-SLACK-HIGH-WATER Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-slack-high-water-begins-1)), lt(secs(), u(#1032/semi-slack-high-water-ends-1)))], [and(gte(secs(), u(#1032/semi-slack-high-water-begins-2g)), lt(secs(), u(#1032/semi-slack-high-water-ends-2)))])]
+&SEMI-HIGH-AND-EBBING Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-slack-high-water-ends-1)), lt(secs(), u(#1032/semi-mid-ebb-1)))], [and(gte(secs(), u(#1032/semi-slack-high-water-ends-2)), lt(secs(), u(#1032/semi-mid-ebb-2)))])]
+&SEMI-LOW-AND-EBBING Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-mid-ebb-1)), lt(secs(), u(#1032/semi-slack-low-water-begins-1)))], [and(gte(secs(), u(#1032/semi-mid-ebb-2)), lt(secs(), u(#1032/semi-slack-low-water-begins-2)))])]
+&SEMI-SLACK-LOW-WATER Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-slack-low-water-begins-1)), lt(secs(), u(#1032/semi-slack-low-water-ends-1)))], [and(gte(secs(), u(#1032/semi-slack-low-water-begins-2)), lt(secs(), u(#1032/semi-slack-low-water-ends-2)))])]
+&SEMI-LOW-AND-RISING Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-slack-low-water-ends-1)), lt(secs(), u(#1032/semi-mid-flood-1)))], [and(gte(secs(), u(#1032/semi-slack-low-water-ends-2)), lt(secs(), u(#1032/semi-mid-flood-2)))])]
+&SEMI-HIGH-AND-RISING Keran's Moon and Tide Functions=[or([and(gte(secs(), u(#1032/semi-mid-flood-1)), lt(secs(), u(#1032/semi-slack-high-water-begins-2l)))], [and(gte(secs(), u(#1032/semi-mid-flood-2)), lt(secs(), u(#1032/semi-next-cycle-begins)))])]
+&SEMI-SLACK-HIGH-WATER-BEGINS-1 Keran's Moon and Tide Functions=[u(meridian-transit)]
+&SEMI-EBB-BEGINS-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-halfhour))]
+&SEMI-SLACK-HIGH-WATER-ENDS-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-hour))]
+&SEMI-MID-EBB-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-halfhour), div(u(secs-per-moonday), 8))]
+&SEMI-SLACK-LOW-WATER-BEGINS-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), div(u(secs-per-moonday), 4))]
+&SEMI-FLOOD-BEGINS-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-halfhour), div(u(secs-per-moonday), 4))]
+&SEMI-SLACK-LOW-WATER-ENDS-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-hour), div(u(secs-per-moonday), 4))]
+&SEMI-MID-FLOOD-1 Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-halfhour), mul(div(u(secs-per-moonday), 8), 3))]
+&SEMI-SLACK-HIGH-WATER-BEGINS-2L Keran's Moon and Tide Functions=[add(u(meridian-transit), div(u(secs-per-moonday), 2))]
+&SEMI-SLACK-HIGH-WATER-BEGINS-2G Keran's Moon and Tide Functions=[add(u(last-meridian-transit), div(u(secs-per-moonday), 2))]
+&SEMI-EBB-BEGINS-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-halfhour), div(u(secs-per-moonday), 2))]
+&SEMI-SLACK-HIGH-WATER-ENDS-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-hour), div(u(secs-per-moonday), 2))]
+&SEMI-MID-EBB-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-halfhour), mul(div(u(secs-per-moonday), 8), 5))]
+&SEMI-SLACK-LOW-WATER-BEGINS-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), mul(div(u(secs-per-moonday), 4), 3))]
+&SEMI-FLOOD-BEGINS-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-halfhour), mul(div(u(secs-per-moonday), 4), 3))]
+&SEMI-SLACK-LOW-WATER-ENDS-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-hour), mul(div(u(secs-per-moonday), 4), 3))]
+&SEMI-MID-FLOOD-2 Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-halfhour), mul(div(u(secs-per-moonday), 8), 7))]
+&SEMI-NEXT-CYCLE-BEGINS Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(secs-per-moonday))]
+&DI-SLACK-HIGH-WATER Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-slack-high-water-begins)), lt(secs(), u(#1032/di-slack-high-water-ends)))]
+&DI-LOW-AND-EBBING Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-mid-ebb)), lt(secs(), u(#1032/di-slack-low-water-begins-l)))]
+&DI-HIGH-AND-EBBING Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-slack-high-water-ends)), lt(secs(), u(#1032/di-mid-ebb)))]
+&DI-SLACK-LOW-WATER Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-slack-low-water-begins-g)), lt(secs(), u(#1032/di-slack-low-water-ends)))]
+&DI-LOW-AND-RISING Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-slack-low-water-ends)), lt(secs(), u(#1032/di-mid-flood)))]
+&DI-HIGH-AND-RISING Keran's Moon and Tide Functions=[and(gte(secs(), u(#1032/di-mid-flood)), lt(secs(), u(#1032/di-next-cycle-begins)))]
+&DI-SLACK-HIGH-WATER-BEGINS Keran's Moon and Tide Functions=[u(meridian-transit)]
+&DI-EBB-BEGINS Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-hour))]
+&DI-SLACK-HIGH-WATER-ENDS Keran's Moon and Tide Functions=[add(u(meridian-transit), mul(u(#1017/secs-per-hour), 2))]
+&DI-MID-EBB Keran's Moon and Tide Functions=[add(u(meridian-transit), u(#1017/secs-per-hour), div(u(secs-per-moonday), 4))]
+&DI-SLACK-LOW-WATER-BEGINS-L Keran's Moon and Tide Functions=[add(u(meridian-transit), div(u(secs-per-moonday), 2))]
+&DI-SLACK-LOW-WATER-BEGINS-G Keran's Moon and Tide Functions=[add(u(last-meridian-transit), div(u(secs-per-moonday), 2))]
+&DI-FLOOD-BEGINS Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-hour), div(u(secs-per-moonday), 2))]
+&DI-SLACK-LOW-WATER-ENDS Keran's Moon and Tide Functions=[add(u(last-meridian-transit), mul(u(#1017/secs-per-hour),2), div(u(secs-per-moonday), 2))]
+&DI-MID-FLOOD Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(#1017/secs-per-hour), mul(div(u(secs-per-moonday), 4), 3))]
+&DI-NEXT-CYCLE-BEGINS Keran's Moon and Tide Functions=[add(u(last-meridian-transit), u(secs-per-moonday))]
+&MOON-PHASE Keran's Moon and Tide Functions=[ifelse(u(transit-of-new), new,)][ifelse(u(transit-of-waxing-crescent), waxing crescent,)][ifelse(u(transit-of-first-quarter), first quarter,)][ifelse(u(transit-of-waxing-gibbous), waxing gibbous,)][ifelse(u(transit-of-full), full,)][ifelse(u(transit-of-waning-gibbous), waning gibbous,)][ifelse(u(transit-of-last-quarter), last quarter,)][ifelse(u(transit-of-waning-crescent), waning crescent,)]
+&TRANSIT-OF-FULL Keran's Moon and Tide Functions=[or([lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(5400, u(#1017/clock-compression))))], [gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(81000, u(#1017/clock-compression))))])]
+&TRANSIT-OF-WANING-GIBBOUS Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(5400, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(16200, u(#1017/clock-compression))))])]
+&TRANSIT-OF-LAST-QUARTER Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(16200, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(27000, u(#1017/clock-compression))))])]
+&TRANSIT-OF-WANING-CRESCENT Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(27000, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(37800, u(#1017/clock-compression))))])]
+&TRANSIT-OF-NEW Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(37800, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(48600, u(#1017/clock-compression))))])]
+&TRANSIT-OF-WAXING-CRESCENT Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(48600, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(59400, u(#1017/clock-compression))))])]
+&TRANSIT-OF-FIRST-QUARTER Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(59400, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(70200, u(#1017/clock-compression))))])]
+&TRANSIT-OF-WAXING-GIBBOUS Keran's Moon and Tide Functions=[and([gt(u(meridian-transit), add(u(midnight-before-meridian-transit), div(70200, u(#1017/clock-compression))))], [lte(u(meridian-transit), add(u(midnight-before-meridian-transit), div(81000, u(#1017/clock-compression))))])]
+&MOONDAY-BEGINS Keran's Moon and Tide Functions=[add(mul(u(moonday-from-0), u(secs-per-moonday)), u(#1017/time-begins))]
+&MIDNIGHT-BEFORE-MERIDIAN-TRANSIT Keran's Moon and Tide Functions=[switch(gt(sub(u(#1032/meridian-transit), u(#1017/last-midnight)), u(#1017/secs-per-day)), 1, u(#1017/next-midnight), [switch(lt(sub(u(#1032/meridian-transit), u(#1017/last-midnight)), 0), 1, u(#1017/midnight-before-last), u(#1017/last-midnight))])]
+&NOON-BEFORE-MERIDIAN-TRANSIT Keran's Moon and Tide Functions=[switch(gt(sub(u(#1032/meridian-transit), u(#1017/last-noon)), u(#1017/secs-per-day)), 1, u(#1017/next-noon), [switch(lt(sub(u(#1032/meridian-transit), u(#1017/last-noon)), 0), 1, u(#1017/noon-before-last), u(#1017/last-noon))])]
+&SECS-PER-MOONDAY Keran's Moon and Tide Functions=[round(mul(u(#1032/moonday-in-hours), u(#1017/secs-per-hour)), 0)]
+&MOONDAY-FROM-0 Keran's Moon and Tide Functions=[div(sub(secs(), u(#1017/time-begins)), u(secs-per-moonday))]
+&MOONRISE Keran's Moon and Tide Functions=[sub(u(meridian-transit), div(u(moon-up-length), 2))]
+&MOONSET Keran's Moon and Tide Functions=[add(u(meridian-transit), div(u(moon-up-length), 2))]
+&MOON-UP-LENGTH Keran's Moon and Tide Functions=[round(add(mul([sin(mul(mul(pi(), 2), add(u(sun-cycle-by-moonday), u(moon-cycle))))], u(#1017/day-length-variation)), u(#1017/secs-per-halfday)), 0)]
+&MOON-CYCLE Keran's Moon and Tide Functions=[fdiv(sub(u(#1032/meridian-transit), u(#1032/noon-before-meridian-transit)), u(#1017/secs-per-day))]
+&SUN-CYCLE-BY-MOONDAY Keran's Moon and Tide Functions=[fdiv(u(moonday-of-year), u(moondays-per-year))]
+&MOONDAY-OF-YEAR Keran's Moon and Tide Functions=[sub(u(#1032/moonday-from-0), div(mul(u(#1017/days-per-year), u(#1017/native-year), u(#1017/secs-per-day)), u(#1032/secs-per-moonday)))]
+&MOONDAYS-PER-YEAR Keran's Moon and Tide Functions=[fdiv(u(#1017/secs-per-year), u(#1032/secs-per-moonday))]
+&DAY-OF-LUNAR-MONTH Keran's Moon and Tide Functions=[inc(mod(u(moonday-from-0), 30))]
+&MOONDAY-IN-HOURS Keran's Moon and Tide Functions=[add(24, mul(u(moon-daylength-difference), u(#1017/calendar-compression)))]
+&MOON-ADJECTIVE Keran's Moon and Tide Functions=[switch(u(me/moon-phase), new, black, waxing crescent, faint, first quarter, dim, waxing gibbous, bright, full, brilliant, waning gibbous, bright, last quarter, dim, waning crescent, faint)]
+&HIGH-LOW-TIDE Keran's Moon and Tide Functions=[elements(u(#1032/tide), 1)]
+&MOON-DAYLENGTH-DIFFERENCE Keran's Moon and Tide Functions=.8

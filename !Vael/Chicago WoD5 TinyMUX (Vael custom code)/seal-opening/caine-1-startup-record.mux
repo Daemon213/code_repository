@@ -1,0 +1,16 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (SEAL-OPENING record)
+@@ RECORD for object : Caine (#1) - STARTUP change only
+@@ SEAL-OPENING (2026-11-29): the one authorised opening of the #1 seal restored the
+@@ two @flag aliases (approved / storyteller) by appending the @flag commands to #1's
+@@ STARTUP attr, because @flag is God-only at dispatch (see <wbf> #18 FIXUP.FLAGS and
+@@ REGISTRY.SEAL). #1 is never exported as a full object; this file is the complete
+@@ record of the change, following the tranche-d-staff channel-lock record precedent.
+@@ #1's PASSWORD and all other player attrs are NOT recorded here and were not read
+@@ for this export beyond the STARTUP diff itself.
+@@ Source : diff of checkpoint-seal-final vs checkpoint-interiors-final (offline unload, 2026-11-29).
+@@
+@@ STARTUP before : @admin register_site
+@@ STARTUP after  : @admin register_site;@flag marker0=approved;@flag marker1=storyteller
+@@ ========================================================================
+&STARTUP Caine=@admin register_site;@flag marker0=approved;@flag marker1=storyteller

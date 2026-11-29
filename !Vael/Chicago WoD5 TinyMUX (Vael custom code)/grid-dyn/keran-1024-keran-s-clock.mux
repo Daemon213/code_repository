@@ -1,0 +1,56 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Clock
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1024
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10500001 f2=0x00000000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Clock
+@tel Keran's Clock=#2
+@desc Keran's Clock=The Clock runs a continual loop in which it checks the time of day and then @triggers various objects based on the time of day. It must trigger the Weathermaker, and the Time of Day Emits Bank if you want to use emits. You can add other objects to the list of objects it will @trigger. It has commands on it and should be kept in the Auxiliary room. It should be owned by a wizard and flagged inherit and safe.
+&STARTUP Keran's Clock=@trigger me/loop
+&LASTIP Keran's Clock=(#0)
+&AAHEAR Keran's Clock=IS-ADMIN/1
+&VERSION Keran's Clock=4.0
+&AUTHOR Keran's Clock=Keran@Keranset Island
+&HOUR Keran's Clock=10
+&TIME-OF-DAY Keran's Clock=morning
+&DAY-NIGHT-DAWN-DUSK Keran's Clock=night
+&DAY-NIGHT Keran's Clock=day
+&HALFHOUR Keran's Clock=21
+&QUARTERHOUR Keran's Clock=43
+&LOOP Keran's Clock=@trigger me/routine-time-of-day; @trigger me/routine-hour; @trigger me/routine-halfhour; @trigger me/routine-quarterhour; @trigger me/routine-tide; @trigger me/routine-moon; @trigger me/routine-sun; @wait 60 = @trigger me/loop
+&LAST-DAY-NIGHT-DAWN-DUSK Keran's Clock=night
+&ROUTINE-TIME-OF-DAY Keran's Clock=&last-time-of-day me = [u(time-of-day)]; &time-of-day me = [u(#1017/time-of-day)]; @switch [comp(u(last-time-of-day), u(time-of-day))] = 0, @@, @dolist [v(triggerlist-time~of~day)] = @trigger ##/trigger-at-[u(#1030/blank2tilde, u(#1017/time-of-day))]
+&ROUTINE-HOUR Keran's Clock=&last-hour me = [u(hour)]; &hour me = [u(#1017/hour)]; @switch [comp(u(hour), u(last-hour))] = 0, @@, {@dolist [v(triggerlist-hour)] = @trigger ##/trigger-at-[u(#1017/hour)]; @dolist [v(triggerlist-every~hour)] = @trigger ##/trigger-at-every~hour}
+&ROUTINE-TIDE Keran's Clock=&last-tide me = [u(tide)]; &tide me = [u(#1032/tide)]; @switch [comp(u(tide), u(last-tide))] = 0, @@, @dolist [v(triggerlist-tide)] = @trigger ##/trigger-at-[u(#1030/blank2tilde, u(#1032/tide))]
+&ROUTINE-MOON Keran's Clock=&last-moon-up me = [u(moon-up)]; &moon-up me = [u(#1032/moon-up)]; @switch [comp(u(moon-up), u(last-moon-up))] = 0, @@, 1, @dolist [v(triggerlist-moon)] = @trigger ##/trigger-at-moonrise, -1, @dolist [v(triggerlist-moon)] = @trigger ##/trigger-at-moonset; &last-meridian-transit me = [u(meridian-transit)]; &meridian-transit me = [gt(secs(), u(#1032/meridian-transit))]; @switch [comp(u(meridian-transit), u(last-meridian-transit))] = 0, @@, 1, @dolist [v(triggerlist-moon)] = @trigger ##/trigger-at-meridian~transit
+&ROUTINE-SUN Keran's Clock=&last-day-night me = [u(day-night)]; &day-night me = [u(#1017/day-night)]; @switch [comp(u(day-night), u(last-day-night))] = 0, @@, -1, @dolist [v(triggerlist-sun)] = @trigger ##/trigger-at-sunrise, 1, @dolist [v(triggerlist-sun)] = @trigger ##/trigger-at-sunset
+&LAST-HOUR Keran's Clock=10
+&ADD-TO-TRIGGERLIST Keran's Clock=$add * *: &triggerlist-%1 me = [setunion(%0, v(triggerlist-%1))]
+&DELETE-FROM-TRIGGERLIST Keran's Clock=$del * *: &triggerlist-%1 me = [setdiff(v(triggerlist-%1), %0)]
+&IS-ADMIN Keran's Clock=[orflags(%#, WZ)]
+&TRIGGERLIST-TIME~OF~DAY Keran's Clock=#1021 #1025
+&TRIGGERLIST-SUN Keran's Clock=#1025
+&TRIGGERLIST-MOON Keran's Clock=#1025
+&TRIGGERLIST-TIDE Keran's Clock=#1025
+&LAST-TIME-OF-DAY Keran's Clock=morning
+&LAST-DAY-NIGHT Keran's Clock=day
+&MOON-UP Keran's Clock=0
+&LAST-MOON-UP Keran's Clock=0
+&MERIDIAN-TRANSIT Keran's Clock=1
+&LAST-MERIDIAN-TRANSIT Keran's Clock=1
+&ROUTINE-HALFHOUR Keran's Clock=&last-halfhour me = [u(halfhour)]; &halfhour me = [u(#1017/halfhour)]; @switch [comp(u(halfhour), u(last-halfhour))] = 0, @@, @dolist [v(triggerlist-every~halfhour)] = @trigger ##/trigger-at-every~halfhour
+&ROUTINE-QUARTERHOUR Keran's Clock=&last-quarterhour me = [u(quarterhour)]; &quarterhour me = [u(#1017/quarterhour)]; @switch [comp(u(quarterhour), u(last-quarterhour))] = 0, @@, @dolist [v(triggerlist-every~quarterhour)] = @trigger ##/trigger-at-every~quarterhour
+&LAST-HALFHOUR Keran's Clock=21
+&LAST-QUARTERHOUR Keran's Clock=43
+&TRIGGERLIST-HOUR Keran's Clock=#1025
+&TIDE Keran's Clock=low and rising
+&LAST-TIDE Keran's Clock=low and rising

@@ -1,0 +1,46 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ Object : WoD5 Featured Characters <wfc>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #453
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Object built in FC (2026-11-28): the Featured Characters system - the FC roster (FC.* data attrs), claim/register/release for the canon NPC cast. The NPC player objects themselves (#460-#477) and the FC room (#456) are game data and are not exported. Full object as of the audited checkpoint.
+@@ ---- object header (OBJ.HEADER attr, also installed below) ----
+@@ SYSTEM: WoD5 Featured Characters <wfc> | PURPOSE: the FC roster system (BUILD-BRIEF R-6-corrected): canon cast of Chicago by Night V5 held as roster shells - player objects housed in the Featured Characters room, identity only, no coded sheets until claimed. Roster data lives on this object as fc.<codename> records. Adapted from Billy's old-game FC pattern (#269/#270/#271) to the one-system-one-object standard: the separate database object is folded into this object as data attrs. | SPEC: BUILD-BRIEF R-6-corrected, FC-FINDINGS.md | BUILT: FC pass 2026-11-28 | COMMANDS: +fc/list +fc/info (player); +fc/register +fc/claim +fc/release (staff) | OWNER (Shape 1): Code-BC #312
+@@ NOTE   : 28 attribute(s) were stored with a non-default attribute owner
+@@          (set by God #1 during build passes; the flatfile encodes this inline).
+@@          The prefix is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create WoD5 Featured Characters <wfc>
+@set WoD5 Featured Characters <wfc>=INHERIT SAFE
+@tel WoD5 Featured Characters <wfc>=#2
+&OBJ.HEADER WoD5 Featured Characters <wfc>=SYSTEM: WoD5 Featured Characters <wfc> | PURPOSE: the FC roster system (BUILD-BRIEF R-6-corrected): canon cast of Chicago by Night V5 held as roster shells - player objects housed in the Featured Characters room, identity only, no coded sheets until claimed. Roster data lives on this object as fc.<codename> records. Adapted from Billy's old-game FC pattern (#269/#270/#271) to the one-system-one-object standard: the separate database object is folded into this object as data attrs. | SPEC: BUILD-BRIEF R-6-corrected, FC-FINDINGS.md | BUILT: FC pass 2026-11-28 | COMMANDS: +fc/list +fc/info (player); +fc/register +fc/claim +fc/release (staff) | OWNER (Shape 1): Code-BC #312
+&F.STAFF WoD5 Featured Characters <wfc>=[or(orflags(%0,WZ),hasflag(%0,storyteller))]
+&F.FIND WoD5 Featured Characters <wfc>=[localize([setq(0,edit(lcstr(%0),%b,_))][switch(1,hasattr(me,fc.%q0),%q0,after(extract(lcstr(lattr(me/fc.*)),match(lcstr(lattr(me/fc.*)),fc.%q0*),1),fc.))])]
+&FN.LIST WoD5 Featured Characters <wfc>=[center(-=< Featured Characters (Page %0 of [setq(p,add(div(sub(words(lattr(me/fc.*)),1),25),1))]%qp) >=-,78,=)]%r[ljust(Name,24)][ljust(Clan,14)][ljust(Sect,12)][ljust(Gen,6)][ljust(BP,4)]Status%r[repeat(-,78)][iter(extract(sort(lattr(me/fc.*),,a),add(1,mul(sub(%0,1),25)),25),%r[setq(d,before(get(me/##),|))][ljust(name(%qd),24)][ljust(get(%qd/bio.clan),14)][ljust(get(%qd/fc.sect),12)][ljust(ifelse(get(%qd/fc.generation),[get(%qd/fc.generation)]th,-),6)][ljust(ifelse(get(%qd/v.bloodpotency),get(%qd/v.bloodpotency),-),4)][extract(get(me/##),2,1,|)])]%r[repeat(-,78)]%rA total of [words(lattr(me/fc.*))] Featured Characters. Type +fc/info <name> for details.%r[repeat(-,78)]
+&FN.INFO WoD5 Featured Characters <wfc>=[setq(d,before(get(me/fc.%0),|))]-=< [name(%qd)] >=-%rClan: [get(%qd/bio.clan)] - Sect: [get(%qd/fc.sect)][ifelse(get(%qd/fc.office),%rOffice: [get(%qd/fc.office)],)][ifelse(get(%qd/fc.generation),%rGeneration: [get(%qd/fc.generation)]th - Blood Potency: [get(%qd/v.bloodpotency)],)]%rStatus: [extract(get(me/fc.%0),2,1,|)][ifelse(strmatch(extract(get(me/fc.%0),2,1,|),Claimed),%rClaimed by: [name(extract(get(me/fc.%0),3,1,|))] since [extract(get(me/fc.%0),4,1,|)],)]%r%r[get(%qd/desc)]%r%rTo apply for this character: +request an application (APPS bucket) titled 'FC Application: [name(%qd)]'. Staff review FC applications like character applications. See +help +fc.
+&CMD.LIST WoD5 Featured Characters <wfc>=$+fc/list*:@switch [setq(p,ifelse(isnum(trim(%0)),trim(%0),1))][gt(%qp,0)]=1,{@pemit %#=[u(me/fn.list,%qp)]},{@pemit %#=+fc: usage is +fc/list \[page\].}
+&CMD.INFO WoD5 Featured Characters <wfc>=$+fc/info *:@switch [setq(c,u(me/f.find,%0))][strmatch(%qc,)]=1,{@pemit %#=+fc: no Featured Character matches '%0'. Try +fc/list.},{@pemit %#=[u(me/fn.info,%qc)]}
+&CMD.REGISTER WoD5 Featured Characters <wfc>=$+fc/register *:@switch [setq(t,pmatch(%0))][setq(c,ifelse(strmatch(%qt,#-1*),,edit(lcstr(name(%qt)),%b,_)))][setq(e,ifelse(not(u(me/f.staff,%#)),{staff only},ifelse(strmatch(%qt,#-1*),{no such player: %0},ifelse(hasattr(me,fc.%qc),{[name(%qt)] is already registered as an FC},))))][strmatch(%qe,)]=1,{&fc.%qc me=%qt|Available|-|-;&fc.state %qt=unclaimed;@pemit %#=+fc: [name(%qt)] registered as a Featured Character shell.},{@pemit %#=+fc: %qe.}
+&CMD.CLAIM WoD5 Featured Characters <wfc>=$+fc/claim *=*:@switch [setq(c,u(me/f.find,%0))][setq(d,ifelse(strmatch(%qc,,),,before(get(me/fc.%qc),|)))][setq(t,pmatch(%1))][setq(w,strcat(fc,add(100000,rand(900000))))][setq(e,switch(1,not(u(me/f.staff,%#)),{staff only},strmatch(%qc,,),{no FC matches '%0'},not(strmatch(extract(get(me/fc.%qc),2,1,|),Available)),{that FC is already claimed},strmatch(%qt,#-1*),{no such player: %1},))][strmatch(%qe,)]=1,{&fc.%qc me=%qd|Claimed|%qt|[time()];&fc.state %qd=claimed;&fc.claimant %qd=%qt;@newpassword %qd=%qw;@pemit %#=+fc: [name(%qd)] is now CLAIMED for [name(%qt)]. NEW SHELL PASSWORD (staff eyes only): %qw - record it in the staff holding file and hand it to the player privately. Never post it in chat, mail or a channel.},{@pemit %#=+fc: %qe.}
+&CMD.RELEASE WoD5 Featured Characters <wfc>=$+fc/release *:@switch [setq(c,u(me/f.find,%0))][setq(d,ifelse(strmatch(%qc,,),,before(get(me/fc.%qc),|)))][setq(w,strcat(fc,add(100000,rand(900000))))][setq(e,switch(1,not(u(me/f.staff,%#)),{staff only},strmatch(%qc,,),{no FC matches '%0'},not(strmatch(extract(get(me/fc.%qc),2,1,|),Claimed)),{that FC is not claimed},))][strmatch(%qe,)]=1,{&fc.%qc me=%qd|Available|-|-;&fc.state %qd=unclaimed;&fc.claimant %qd=;@newpassword %qd=%qw;@pemit %#=+fc: [name(%qd)] released back to the roster. NEW STAFF-HELD PASSWORD (staff eyes only): %qw - update the staff holding file.},{@pemit %#=+fc: %qe.}
+&FC.KEVIN_JACKSON WoD5 Featured Characters <wfc>=#460|Available|-|-
+&FC.HELENA WoD5 Featured Characters <wfc>=#461|Available|-|-
+&FC.CRITIAS WoD5 Featured Characters <wfc>=#462|Available|-|-
+&FC.DAMIEN WoD5 Featured Characters <wfc>=#463|Available|-|-
+&FC.ANNABELLE WoD5 Featured Characters <wfc>=#464|Available|-|-
+&FC.ABRAHAM_DUSABLE WoD5 Featured Characters <wfc>=#465|Available|-|-
+&FC.TALLEY WoD5 Featured Characters <wfc>=#466|Available|-|-
+&FC.SIERRA_VAN_BURRACE WoD5 Featured Characters <wfc>=#467|Available|-|-
+&FC.CEDRICK_CALHOUN WoD5 Featured Characters <wfc>=#468|Available|-|-
+&FC.NATHANIEL_BORDRUFF WoD5 Featured Characters <wfc>=#469|Available|-|-
+&FC.KHADIJA_AL-KINDI WoD5 Featured Characters <wfc>=#470|Available|-|-
+&FC.AICHA_RANA WoD5 Featured Characters <wfc>=#471|Available|-|-
+&FC.ALUC_ROMAS_DE_LEON WoD5 Featured Characters <wfc>=#472|Available|-|-
+&FC.MARCEL WoD5 Featured Characters <wfc>=#473|Available|-|-
+&FC.JASON_NEWBERRY WoD5 Featured Characters <wfc>=#474|Available|-|-
+&FC.BRONWYN WoD5 Featured Characters <wfc>=#475|Available|-|-
+&FC.ROSA_HERNANDEZ WoD5 Featured Characters <wfc>=#476|Available|-|-
+&FC.HORATIO_BALLARD WoD5 Featured Characters <wfc>=#477|Available|-|-
+&CMD.REMOVE WoD5 Featured Characters <wfc>=$+fc/remove *:@switch [setq(c,u(me/f.find,%0))][setq(e,ifelse(not(u(me/f.staff,%#)),{staff only},ifelse(strmatch(%qc,,),{no FC matches '%0'},)))][strmatch(%qe,)]=1,{&fc.%qc me=;@pemit %#=+fc: roster record for '%0' removed. The shell object itself is untouched.},{@pemit %#=+fc: %qe.}

@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Gear <wge> (#483)
+@@ CENSUS window - PACKAGING-FIX repair to <wge> - changed/new attributes only.
+@@ Apply on top of the full export of this object (city-systems/wge-483-gear.mux); the full current object is in that file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-census-final vs checkpoint-vesper-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&F.FREE WoD5 Gear <wge>=[extract(iter(inv.s01 inv.s02 inv.s03 inv.s04 inv.s05 inv.s06 inv.s07 inv.s08 inv.s09 inv.s10 inv.s11 inv.s12,ifelse(not(hasattr(%0,##)),##,),,%b),1,1)]

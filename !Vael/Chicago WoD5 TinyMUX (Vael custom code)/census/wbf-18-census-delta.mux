@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ CENSUS - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-census-final vs checkpoint-vesper-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.CENSUS WoD5 Boot Fixups <wbf>=CENSUS (BUILD-BRIEF R-18/R-19, 2026-11-28): #481 WoD5 Census <wcen> (+census aggregates-only player view, +census/staff status/pending/FC detail, +census/diag R-19 pull diag). Population derived LIVE at run time: scan = setunion(search(type=player), <wrep> #450 players.list index); facts read live per character (bio.status/bio.template/bio.clan/bio.ageband; faction = strongest absolute REP score via #450 f.rep, all-zero = no standing recorded). Proofs count (approved via chargen); FC shells excluded from population, reported as a separate roster line. Sole write: diag.lastrun via Writer #20. Findings: CENSUS-FINDINGS.md.

@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ INTERIORS (Places system build) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-interiors-final vs checkpoint-rtc-reskin-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.PLACES WoD5 Boot Fixups <wbf>=PLACES (2026-11-28): WoD5 Places <wpl> #963 in Master Room #2, Code-BC #312-owned (INHERIT SAFE NO_COMMAND) - Adrian's Place Code (repository P/PLACECOD.TXT, CREATOR attr credit: Adrian) ADOPT-ADAPT per INTERIORS-FINDINGS.md A-P1..A-P9. Per-venue place THINGs (Grid-BC #314, parented to <wpl>): rooms #53 #56 #69 #52 #68 #71 #46 #44 #890 #47 #77 #38 #42 - 13 things, 27 places. Help at all tiers: +help PLACES, +shelp PLACES, wizhelp PLACES. Record: INTERIORS-FINDINGS.md Stage 3.

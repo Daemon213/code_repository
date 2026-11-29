@@ -1,0 +1,9 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ SEAL-OPENING (the #1 seal opened once, flag aliases restored) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-seal-final vs checkpoint-interiors-final (offline unload, 2026-11-29)
+@@ The same window changed #1 Caine's STARTUP - recorded in caine-1-startup-record.mux in this folder. #1 itself is never exported.
+@@ ========================================================================
+&REGISTRY.SEAL WoD5 Boot Fixups <wbf>=SEAL OPENING 2026-11-28 (R-1/R-20/R-25): the flag-alias fixup lives in #1 STARTUP, appended after @admin register_site: @flag marker0=approved;@flag marker1=storyteller. Executor must be #1 itself (@flag is CA_GOD at dispatch; an attribute on any other object, even Caine-owned, is denied) - the separate startup object #990 was created and destroyed within the opening for this reason. Vesper #480 granted WIZARD in the same opening. Full record: SEAL-OPENING-FINDINGS.md

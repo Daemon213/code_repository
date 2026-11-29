@@ -1,0 +1,12 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Scene <wsj> (#392)
+@@ FINAL-AUDIT (scene-close retirement) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of the audited checkpoint vs checkpoint-griddyn-final (offline unload, 2026-11-29)
+@@ Runtime data attrs changed in the same window and EXCLUDED here
+@@ (not code): SCENE.10.CLOSED, SCENE.10.LOG, SCENE.10.LOG.1, SCENE.10.LOGN, SCENE.10.POSERS, SCENE.10.REP, SCENE.10.ROOM, SCENE.10.STARTED, SCENE.10.STARTER, SCENE.10.STATUS, SCENE.10.TITLE, SCENE.7.CLOSED, SCENE.7.LOG, SCENE.7.LOG.1, SCENE.7.LOG.2, SCENE.7.LOGN, SCENE.7.POSERS, SCENE.7.ROOM, SCENE.7.STARTED, SCENE.7.STARTER, SCENE.7.STATUS, SCENE.7.TITLE, SCENE.8.CLOSED, SCENE.8.LOG, SCENE.8.LOG.1, SCENE.8.LOGN, SCENE.8.POSERS, SCENE.8.REP, SCENE.8.ROOM, SCENE.8.STARTED, SCENE.8.STARTER, SCENE.8.STATUS, SCENE.8.TITLE, SCENE.9.CLOSED, SCENE.9.LOCKED, SCENE.9.LOG, SCENE.9.LOG.1, SCENE.9.LOGN, SCENE.9.POSERS, SCENE.9.ROOM, SCENE.9.STARTED, SCENE.9.STARTER, SCENE.9.STATUS, SCENE.9.TITLE, SCENE.NEXT.
+@@ REMOVED in this window: CMD.SCENECLOSE, CMD.SCENECLOSE0 - recorded as @wipe lines below.
+@@ ========================================================================
+@wipe WoD5 Scene <wsj>/CMD.SCENECLOSE
+@wipe WoD5 Scene <wsj>/CMD.SCENECLOSE0

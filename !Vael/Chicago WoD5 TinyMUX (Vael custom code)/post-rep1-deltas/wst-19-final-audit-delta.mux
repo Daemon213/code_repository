@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Staff <wst> (#19)
+@@ FINAL-AUDIT (news topics) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of the audited checkpoint vs checkpoint-griddyn-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&THEME.NEWS WoD5 Staff <wst>=SETTING|CHICAGO|COURT|DOMAINS|ELYSIA|SECTS|RACES|HOUSE RULES|CHARGEN|STAFF|REPUTATION|KNOWLEDGE|CONSENT|ECONOMY

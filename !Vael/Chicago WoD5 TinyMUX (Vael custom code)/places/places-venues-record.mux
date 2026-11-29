@@ -1,0 +1,34 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (INTERIORS/BUILDINGS record)
+@@ RECORD : per-venue Places objects (data instances of <wpl> #963)
+@@ Each venue's Places object is a data instance parented to <wpl> #963 and located in
+@@ its host room: it carries that room's PLACE_NAME_*/PLACE_DESC_*/enter/leave texts.
+@@ Like the grid rooms themselves, these are game data, not code objects, and are NOT
+@@ exported in full - they live in the game database and its checkpoints. This record
+@@ lists every instance at the audited checkpoint so the set is accounted for.
+@@ Source : audited checkpoint flatfile (offline unload, 2026-11-29).
+@@ ========================================================================
+@@ #882 Diamond Yama Hotel - Lobby - Places - host room #983 (Diamond Yama Hotel - Lobby) - places: the lobby
+@@ #964 The Succubus Club - Main Floor - Places - host room #53 (The Succubus Club - Main Floor) - places: the floor
+@@ #965 Blue Velvet - Places - host room #56 (Blue Velvet) - places: the lounge
+@@ #966 Red No 5 - Places - host room #69 (Red No 5) - places: the club
+@@ #967 Holy Name Cathedral - Places - host room #52 (Holy Name Cathedral) - places: the cathedral
+@@ #968 The Chantry - Hyde Park - Places - host room #68 (The Chantry - Hyde Park) - places: the house
+@@ #969 The Painted Lady - Ogden Avenue - Places - host room #71 (The Painted Lady - Ogden Avenue) - places: the parlour
+@@ #970 Museum Campus - Field Museum, Shedd and Adler - Places - host room #46 (Museum Campus - Field Museum, Shedd and Adler) - places: the campus
+@@ #971 Art Institute of Chicago - Places - host room #44 (Art Institute of Chicago) - places: the institute
+@@ #972 The Labyrinth - Church - Places - host room #890 (The Labyrinth - Church) - places: the church
+@@ #973 Navy Pier - Places - host room #47 (Navy Pier) - places: the pier
+@@ #974 Resurrection Cemetery - Justice - Places - host room #77 (Resurrection Cemetery - Justice) - places: the grounds
+@@ #975 Chicago Union Station - Places - host room #38 (Chicago Union Station) - places: the great hall
+@@ #976 Ballard Industries Tower - Places - host room #42 (Ballard Industries Tower) - places: the tower
+@@ #977 National Museum of the American Sailor - Places - host room #925 (National Museum of the American Sailor) - places: the museum
+@@ #978 Ross Field - The Parade Ground - Places - host room #926 (Ross Field - The Parade Ground) - places: the field
+@@ #979 The Chapel - Places - host room #930 (The Chapel) - places: the chapel
+@@ #990 Four Seasons Chicago - Lobby - Places - host room #987 (Four Seasons Chicago - Lobby) - places: the lobby
+@@ #1011 Palmer House - The Lobby - Places - host room #991 (Palmer House - The Lobby) - places: the lobby
+@@ #1012 The Whitmore - Lobby - Places - host room #488 (The Whitmore - Lobby) - places: the lobby
+@@ #1013 The Garland - Lobby - Places - host room #538 (The Garland - Lobby) - places: the lobby
+@@ #1014 The Marlowe - Lobby - Places - host room #586 (The Marlowe - Lobby) - places: the lobby
+@@ #1015 Flatiron Court - Lobby - Places - host room #634 (Flatiron Court - Lobby) - places: the lobby
+@@ #1016 The Quadrangle - Lobby - Places - host room #715 (The Quadrangle - Lobby) - places: the lobby

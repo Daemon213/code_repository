@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ BLOCK37 (Labyrinth Block 37 build-out) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-block37-final vs checkpoint-loop-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.BLOCK37 WoD5 Boot Fixups <wbf>=BLOCK37 (2026-11-28): downtown Block 37 Labyrinth built (rooms #888-#897, parent #34 Labyrinth zone parent, Grid-BC; exits #898-#921, Exit-BC). Connections: Loop #39 - Service Shaft #897 - Superstation Concourse #888 hub; Platforms #889, Church #890, Adjacent Rooms #891, Lydias Lair #892, Boxcar Lairs #894 off the hub/platforms; Halted Construction Tunnel #895 to Upper Tunnels #57; Marked Path #896 to Hideout #893 and Deep Tunnels #58. Grid Door Locks <gdl> #409 gained door.lydia (exit #908) and door.hideout (exit #918), FN.DOOR eval locks, default 1=open. +map rooms.list 97 -> 107. Record: BLOCK37-FINDINGS.md.

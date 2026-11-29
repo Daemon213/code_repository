@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ KNOW (Knowledge) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-know-final vs checkpoint-rep1-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.KNOW WoD5 Boot Fixups <wbf>=KNOW (2026-11-28, KNOWLEDGE-SPEC.md; OWNER Code-BC #312, Master Room #2, INHERIT SAFE): #459 <wkno> WoD5 Knowledge: +know family (7 blocks, hidden rolls, tiers, cooldowns, target-side audit log), +know/public (+desc stub behind the 3.4 gate - f.publicblock is VISUAL-flagged per PF-27), +know/preview, +sheet/know route; staff +know/set +know/audit +know/clear. Standing/street/watched read <wrep> #450 live. All writes via Writer #20. Record: KNOW-FINDINGS.md.

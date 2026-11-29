@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Staff <wst> (#19)
+@@ LOOP (downtime loop) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-loop-final vs checkpoint-census-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&THEME.HELP WoD5 Staff <wst>=help|backgrounds|+beginner|+cnotes|CREDITS|+finger|+finger-setup|+glance|+ic|+info|+info-setup|+knock|mp|mutter|mutter2|OOC|places|places-config|places-options|plook|@register|+selfboot|+shout|+staff|+staff/all|+timestamp|+timestop|+uptime|+view|+view-setup|+warn|+3who|+lwho|+who|+where|jobs|job|myjobs|request|bboard|+idle|+afk|+watch|+xp|+reroll|+vs|+scene|+pose|+queue|+time|+home|+haven|+mail|channels|+bb|+rouse|+surge|+blush|+mend|+feed|+frenzy|+compulsion|+stain|+remorse|+wake|+torpor|+disc|+roll|+recover|+treat|+dying|+willpower|+drink|+ghoul|+consent|+ghoul/make|+embrace|+bond|+defy|+bio|+sheet|+hurt|+map|+touchstone|+hunger|+sleep|+shift|+rage|+howl|+gift|+rite|+renown|+regen|+harano|+edge|+desperation|+danger|+despair|+drive|+cell|+cg|+setstat|+set|+npc|+bring|+scene/moderate|+theme|+rep|+notoriety|reputation|+know|+know/public|+fc|featured characters|economy|+bank|+pay|+econ|+inv|+equip|+give|+inspect|+frisk|+vehicles|+rent|+key|+shop|+repair|+clinic|+locker|+census|+hunt|+work|+project|+downtime|+herd|+assets|downtime

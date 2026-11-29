@@ -1,0 +1,32 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Parent of Windowless Indoor Rooms
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1034
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Keran's Grandparent of Windowless Indoor Rooms (#1041)
+@@ Flags  : as shipped in the donor package (rooms FLOATING/VISUAL/PARENT_OK/SAFE as shipped;
+@@          raw header flag words at export: f1=0x10100040 f2=0x00000014);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran room parent (GRID-DYN Stage 1). The @desc (DESCRIPTION) is a function expression
+@@ evaluated in the looker's context on every look - it is the desc engine, recorded in full.
+@@ ========================================================================
+@dig Keran's Parent of Windowless Indoor Rooms
+@parent Keran's Parent of Windowless Indoor Rooms=#1041
+@desc Keran's Parent of Windowless Indoor Rooms=[ifelse(u(#1030/has-softflag,%#,dayblind), u(dayblind-vision), {[ifelse(u(#1030/has-softflag,%#,night-vision), u(night-vision), {[ifelse(u(#1030/has-softflag,%#,dark-vision), u(dark-vision), u(normal-vision))]})]})][u(instructions)]
+&VERSION Keran's Parent of Windowless Indoor Rooms=4.0
+&AUTHOR Keran's Parent of Windowless Indoor Rooms=Keran@Keranset Island
+&LIGHT Keran's Parent of Windowless Indoor Rooms=$light: @set me=light; @pemit/contents me=[u(light-action, %#)]
+&LIGHTS-OUT Keran's Parent of Windowless Indoor Rooms=$lights out: @set me=!light; @pemit/contents me=[u(lights-out-action, %#)]
+&NORMAL-VISION Keran's Parent of Windowless Indoor Rooms=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-desc)])]})]
+&NIGHT-VISION Keran's Parent of Windowless Indoor Rooms=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-desc)])]})]
+&DAYBLIND-VISION Keran's Parent of Windowless Indoor Rooms=[ifelse(hasflag(me, light), [u(dayblind-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]
+&DAYBLIND-DESC Keran's Parent of Windowless Indoor Rooms=\
+&ARTIFICIAL-LIGHT-DESC Keran's Parent of Windowless Indoor Rooms=\
+&LIGHT-ACTION Keran's Parent of Windowless Indoor Rooms=[name(%0)] lights the oil lamps.
+&LIGHTS-OUT-ACTION Keran's Parent of Windowless Indoor Rooms=[name(%0)] quenches the oil lamps.
+&DARK-VISION Keran's Parent of Windowless Indoor Rooms=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]
+&DARK-VISION-DESC Keran's Parent of Windowless Indoor Rooms=\
+&PORTABLE-LIGHT Keran's Parent of Windowless Indoor Rooms=[or([gt([iter(lcon(me), switch(hasflag(##, light), 1, setr(0, add(r(0), 1))))], 0)], [gt(iter([iter(lcon(me), lcon(##))], switch(hasflag(##, light), 1, setr(0, add(r(0), 1)))), 0)])]
+&PORTABLE-LIGHT-DESC Keran's Parent of Windowless Indoor Rooms=\
+&DARK-DESC Keran's Parent of Windowless Indoor Rooms=\

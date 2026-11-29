@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ LOOP (downtime loop) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-loop-final vs checkpoint-census-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.LOOP WoD5 Boot Fixups <wbf>=#487 <wdt> WoD5 Downtime - LOOP-SPEC downtime economy loop: +hunt/+work/+project/+downtime, accrual extension on <wec>; Code-BC-owned, Master Room, INHERIT SAFE. Money via <wec> only, Hunger via +feed only, writes via Writer #20, no pennies, no channel output.

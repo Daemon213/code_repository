@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Boot Fixups <wbf> (#18)
+@@ FC (Featured Characters) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-fc-final vs checkpoint-postknow-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&REGISTRY.FC WoD5 Boot Fixups <wbf>=FC (2026-11-28, BUILD-BRIEF R-6-corrected; OWNER Code-BC #312, Master Room #2, INHERIT SAFE): #453 <wfc> WoD5 Featured Characters: FC roster shells for the Chicago by Night V5 canon cast - +fc/list +fc/info (players), +fc/register +fc/claim +fc/release (staff, f.staff gate). Roster records fc.<codename> on this object; shells are player objects in the Featured Characters room, identity attrs only, NO channel memberships (R-7). Claim flow runs through the Jobs APPS route (+request). Record: FC-FINDINGS.md.

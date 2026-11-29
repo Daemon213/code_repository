@@ -1,0 +1,40 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL instance - written by Vael)
+@@ Object : Desc Parent - Downtown Windowed <dp-dt-windowed>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1059
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Zone Parent - Downtown Loop <zp-dt> (#29)
+@@ Flags  : raw header flag words at export: f1=0x10100000 f2=0x00000014;
+@@          no @set line is recorded - the instances carry their shipped room-parent flags
+@@          (no INHERIT, per the GRID-DYN Stage 2 chown-unit record).
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Per-zone desc-parent instance (GRID-DYN Stage 2): a direct copy of one Keran room-parent
+@@ flavour's @desc + dispatch/command attrs (from the Keran originals #1033-#1039), parented
+@@ to its zone parent so grid.zone inherits through the chain room -> instance -> zone parent.
+@@ Prose fields are the A6 blank (\) as shipped. If a flavour's code is ever patched, the
+@@ patch re-copies to that flavour's instances by script (GRID-DYN-FINDINGS.md).
+@@ ========================================================================
+@dig Desc Parent - Downtown Windowed <dp-dt-windowed>
+@parent Desc Parent - Downtown Windowed <dp-dt-windowed>=#29
+@desc Desc Parent - Downtown Windowed <dp-dt-windowed>=[ifelse(u(#1030/has-softflag,%#,dayblind), u(dayblind-vision), {[ifelse(u(#1030/has-softflag,%#,night-vision), u(night-vision), {[ifelse(u(#1030/has-softflag,%#,dark-vision), u(dark-vision), u(normal-vision))]})]})][u(outside-desc)][u(instructions)]
+&VERSION Desc Parent - Downtown Windowed <dp-dt-windowed>=4.0
+&AUTHOR Desc Parent - Downtown Windowed <dp-dt-windowed>=Keran@Keranset Island
+&DAY-NIGHT Desc Parent - Downtown Windowed <dp-dt-windowed>=day
+&LIGHT Desc Parent - Downtown Windowed <dp-dt-windowed>=$light: @set me=light; @pemit/contents me=[u(light-action, %#)]
+&LIGHTS-OUT Desc Parent - Downtown Windowed <dp-dt-windowed>=$lights out: @set me=!light; @pemit/contents me=[u(lights-out-action, %#)]
+&NORMAL-VISION Desc Parent - Downtown Windowed <dp-dt-windowed>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[switch([u(#1017/day-night)], day, [u(day-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(night-desc)])]})]})]
+&NIGHT-VISION Desc Parent - Downtown Windowed <dp-dt-windowed>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[switch([u(#1017/day-night)], day, [u(day-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(night-vision-desc)])]})]})]
+&DAYBLIND-VISION Desc Parent - Downtown Windowed <dp-dt-windowed>=[ifelse(hasflag(me, light), [u(dayblind-desc)], {[switch([u(#1017/day-night)], day, [u(dayblind-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]})]
+&WINDOW-PREFIX Desc Parent - Downtown Windowed <dp-dt-windowed>=Outside,
+&OUTSIDE-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=%r%r[u(window-prefix)] [u(#1030/lowercase-short-weather)]
+&DAY-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&DAYBLIND-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&ARTIFICIAL-LIGHT-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&NIGHT-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&NIGHT-VISION-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&LIGHT-ACTION Desc Parent - Downtown Windowed <dp-dt-windowed>=[name(%0)] lights the oil lamps.
+&LIGHTS-OUT-ACTION Desc Parent - Downtown Windowed <dp-dt-windowed>=[name(%0)] quenches the oil lamps.
+&DARK-VISION Desc Parent - Downtown Windowed <dp-dt-windowed>=[ifelse(hasflag(me, light), [u(artificial-light-desc)], {[switch([u(#1017/day-night)], day, [u(day-desc)], {[ifelse([u(portable-light)], [u(portable-light-desc)], [u(dark-vision-desc)])]})]})]
+&DARK-VISION-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&CARRIED-LIGHT-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\
+&PORTABLE-LIGHT Desc Parent - Downtown Windowed <dp-dt-windowed>=[or([gt([iter(lcon(me), switch(hasflag(##, light), 1, setr(0, add(r(0), 1))))], 0)], [gt(iter([iter(lcon(me), lcon(##))], switch(hasflag(##, light), 1, setr(0, add(r(0), 1)))), 0)])]
+&PORTABLE-LIGHT-DESC Desc Parent - Downtown Windowed <dp-dt-windowed>=\

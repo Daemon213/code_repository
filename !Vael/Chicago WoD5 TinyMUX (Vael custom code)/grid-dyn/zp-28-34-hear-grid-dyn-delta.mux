@@ -1,0 +1,31 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA record : Zone Parents #28-#34 - GRID-DYN Stage 1 emits enforcement (A13)
+@@ GRID-DYN Stage 1 set HEAR-WEATHER-EMITS=0 and HEAR-TIDE-EMITS=0 on all seven zone
+@@ parents, so starting the Keran Clock could not broadcast dawn/dusk lines into live
+@@ rooms (rule: no code outputs to a channel/room unless by design). Every grid room
+@@ inherits 0 through its parent chain. The zone parents themselves are base-exported
+@@ in grid/ (full current state, including these attrs); this file is the change record.
+@@ Source : diff of checkpoint-packfix-final vs checkpoint-buildings-final (offline unload, 2026-11-29).
+@@ ========================================================================
+@@ #28 Zone Parent - OOC and CharGen <zp-ooc>
+&HEAR-TIDE-EMITS Zone Parent - OOC and CharGen <zp-ooc>=0
+&HEAR-WEATHER-EMITS Zone Parent - OOC and CharGen <zp-ooc>=0
+@@ #29 Zone Parent - Downtown Loop <zp-dt>
+&HEAR-TIDE-EMITS Zone Parent - Downtown Loop <zp-dt>=0
+&HEAR-WEATHER-EMITS Zone Parent - Downtown Loop <zp-dt>=0
+@@ #30 Zone Parent - North Side <zp-ns>
+&HEAR-TIDE-EMITS Zone Parent - North Side <zp-ns>=0
+&HEAR-WEATHER-EMITS Zone Parent - North Side <zp-ns>=0
+@@ #31 Zone Parent - South Side <zp-ss>
+&HEAR-TIDE-EMITS Zone Parent - South Side <zp-ss>=0
+&HEAR-WEATHER-EMITS Zone Parent - South Side <zp-ss>=0
+@@ #32 Zone Parent - West Side <zp-ws>
+&HEAR-TIDE-EMITS Zone Parent - West Side <zp-ws>=0
+&HEAR-WEATHER-EMITS Zone Parent - West Side <zp-ws>=0
+@@ #33 Zone Parent - Collar and Lakefront <zp-co>
+&HEAR-TIDE-EMITS Zone Parent - Collar and Lakefront <zp-co>=0
+&HEAR-WEATHER-EMITS Zone Parent - Collar and Lakefront <zp-co>=0
+@@ #34 Zone Parent - The Labyrinth <zp-lb>
+&HEAR-TIDE-EMITS Zone Parent - The Labyrinth <zp-lb>=0
+&HEAR-WEATHER-EMITS Zone Parent - The Labyrinth <zp-lb>=0

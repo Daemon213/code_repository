@@ -1,0 +1,28 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Storm Maker
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1031
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00000000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Storm Maker
+@tel Keran's Storm Maker=#2
+@desc Keran's Storm Maker=This item can be used to trigger local storm effects. It should be set wizard and safe, and should be kept in the Auxiliary room when not in use.
+&LASTIP Keran's Storm Maker=ISADMIN/1
+&AAHEAR Keran's Storm Maker=ISADMIN/1
+&EVERYWHERE Keran's Storm Maker=$everywhere *: @dolist iter(iter(children(#1043), children(##)), children(##)) = @pemit/contents ## = [capstr(%0)]
+&WINDOW Keran's Storm Maker=$window *: @dolist setunion(iter(children(#1042), children(##)), iter(children(#1040), children(##))) = @pemit/contents ## = [ifelse(hasattr(##, window-prefix), [u(##/window-prefix)] [lcstr(%0)], [capstr(%0)])]
+&OUTSIDE Keran's Storm Maker=$outside *: @dolist iter(children(#1042), children(##)) = @pemit/contents ## = [capstr(%0)]
+&ISADMIN Keran's Storm Maker=[orflags(%#, WZ)]
+&CHANGE-MASTER-WEATHER Keran's Storm Maker=$weather *: &weathertype #1021=%0; &weathertype-master #1023=%0
+&CHANGE-SLAVE-WEATHER Keran's Storm Maker=$slave *: &weathertype #1023=%0
+&INSIDE Keran's Storm Maker=$inside *: @dolist setunion(iter(children(#1041), children(##)), iter(children(#1040), children(##))) = @pemit/contents ## = [capstr(%0)]
+&ZONE Keran's Storm Maker=$zone *=*: @dolist inzone(%0) = @pemit/contents ## = [capstr(%1)]
+&SEARCH-ATTRIBUTE Keran's Storm Maker=$search *=*: @dolist search(eroom=\[hasattr(##, %0)\]) = @pemit/contents ## = [capstr(%1)]

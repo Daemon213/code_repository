@@ -1,0 +1,34 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL instance - written by Vael)
+@@ Object : Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1072
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Zone Parent - Collar and Lakefront <zp-co> (#33)
+@@ Flags  : raw header flag words at export: f1=0x10100000 f2=0x00000014;
+@@          no @set line is recorded - the instances carry their shipped room-parent flags
+@@          (no INHERIT, per the GRID-DYN Stage 2 chown-unit record).
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Per-zone desc-parent instance (GRID-DYN Stage 2): a direct copy of one Keran room-parent
+@@ flavour's @desc + dispatch/command attrs (from the Keran originals #1033-#1039), parented
+@@ to its zone parent so grid.zone inherits through the chain room -> instance -> zone parent.
+@@ Prose fields are the A6 blank (\) as shipped. If a flavour's code is ever patched, the
+@@ patch re-copies to that flavour's instances by script (GRID-DYN-FINDINGS.md).
+@@ ========================================================================
+@dig Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>
+@parent Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=#33
+@desc Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=[squish([u(unchanging-desc)] [u([u(#1017/day-night-dawn-dusk)]-desc)] [u([u(#1017/season)]-desc)])][u(separator)][squish([u(weather-desc)] [switch(u(#1017/day-night), night, {[switch(u(#1032/moon-phase), new,, {[switch(u(#1032/moon-up), 1, {[switch(u(#1021/weathertype), clear, u(moon-desc), fair, u(moon-desc))]})]})]})])]%r[u(instructions)]
+&VERSION Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=4.0
+&AUTHOR Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=Keran@Keranset Island
+&DAY-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&NIGHT-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&SPRING-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&SUMMER-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&WINTER-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&WEATHER-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=[u(#1030/short-weather)]
+&UNCHANGING-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&AUTUMN-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&MOON-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&SEPARATOR Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=%r%r
+&HEAR-WEATHER-EMITS Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=0
+&HEAR-TIDE-EMITS Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=0
+&DAWN-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\
+&DUSK-DESC Desc Parent - Collar Sep DNDD <dp-co-sep-dndd>=\

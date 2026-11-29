@@ -1,0 +1,48 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Data Dictionary <wdd> (#12)
+@@ CS (City Systems) - the gear/vehicle catalogues - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-cs-final vs checkpoint-helpaudit-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&CAT.BALLISTIC-CLOTH WoD5 Data Dictionary <wdd>=Ballistic cloth (armored streetwear)|armor|2|armor|discreet|700|legal|coat
+&CAT.BAT WoD5 Data Dictionary <wdd>=Baseball bat|weapon|2|impact||35|legal|none
+&CAT.BATON WoD5 Data Dictionary <wdd>=Baton / club|weapon|2|impact||45|legal|coat
+&CAT.BINOCULARS WoD5 Data Dictionary <wdd>=Binoculars|goods|0|none||60|legal|coat
+&CAT.CAMERA WoD5 Data Dictionary <wdd>=Camera|goods|0|none||120|legal|coat
+&CAT.CLAYMORE WoD5 Data Dictionary <wdd>=Claymore|weapon|4|blade|two-handed|600|legal|none
+&CAT.CROSSBOW WoD5 Data Dictionary <wdd>=Crossbow|weapon|2|pierce|silent|300|legal|none
+&CAT.FIREAXE WoD5 Data Dictionary <wdd>=Fire axe|weapon|3|blade|two-handed|70|legal|none
+&CAT.FIRSTAID WoD5 Data Dictionary <wdd>=First aid kit|goods|0|none||30|legal|coat
+&CAT.FLASHLIGHT WoD5 Data Dictionary <wdd>=Flashlight|goods|0|none||20|legal|pocket
+&CAT.HOLYWATER WoD5 Data Dictionary <wdd>=Holy water (flask)|goods|0|none|occult supply|10|legal|pocket
+&CAT.IMPROV WoD5 Data Dictionary <wdd>=Improvised weapon|weapon|0|impact|declared in scene; never bought|0|legal|varies
+&CAT.IRONCHAIN WoD5 Data Dictionary <wdd>=Iron chain|goods|0|none|occult supply|25|legal|coat
+&CAT.KEVLAR WoD5 Data Dictionary <wdd>=Kevlar vest / flak jacket|armor|4|armor||600|permit|coat
+&CAT.KNIFE WoD5 Data Dictionary <wdd>=Knife|weapon|2|blade||40|legal|pocket
+&CAT.KNUCKLES WoD5 Data Dictionary <wdd>=Brass knuckles|weapon|1|impact||25|restricted|pocket
+&CAT.LEATHERS WoD5 Data Dictionary <wdd>=Reinforced clothing / heavy leathers|armor|2|armor|zero vs bullets (book)|180|legal|worn
+&CAT.LIST WoD5 Data Dictionary <wdd>=KNIFE SWITCHBLADE MACHETE SWORD CLAYMORE KNUCKLES BATON BAT TIREIRON FIREAXE STAKE IMPROV PISTOL-22 PISTOL-9MM MAGNUM-357 SHOTGUN RIFLE-308 CROSSBOW LEATHERS BALLISTIC-CLOTH KEVLAR TACTICAL ROPE FLASHLIGHT FIRSTAID BINOCULARS CAMERA HOLYWATER SALT IRONCHAIN
+&CAT.MACHETE WoD5 Data Dictionary <wdd>=Machete|weapon|3|blade||55|legal|coat
+&CAT.MAGNUM-357 WoD5 Data Dictionary <wdd>=.357 Magnum|weapon|4|shot||800|permit|coat
+&CAT.PISTOL-22 WoD5 Data Dictionary <wdd>=.22 pistol|weapon|2|shot||250|permit|pocket
+&CAT.PISTOL-9MM WoD5 Data Dictionary <wdd>=9 mm pistol|weapon|3|shot||550|permit|coat
+&CAT.RIFLE-308 WoD5 Data Dictionary <wdd>=.308 rifle (single-shot)|weapon|3|shot|scoped|900|permit|none
+&CAT.ROPE WoD5 Data Dictionary <wdd>=Rope (15 m)|goods|0|none||15|legal|coat
+&CAT.SALT WoD5 Data Dictionary <wdd>=Salt (bag)|goods|0|none|occult supply|5|legal|pocket
+&CAT.SHOTGUN WoD5 Data Dictionary <wdd>=Shotgun (12-gauge)|weapon|3|shot|+4 at close range (book)|450|permit|none
+&CAT.STAKE WoD5 Data Dictionary <wdd>=Wooden stake|weapon|0|pierce|heart called-shot rule (book p.304 fn)|5|legal|coat
+&CAT.SWITCHBLADE WoD5 Data Dictionary <wdd>=Switchblade|weapon|2|blade||65|restricted|pocket
+&CAT.SWORD WoD5 Data Dictionary <wdd>=Sword (broadsword)|weapon|3|blade||350|legal|none
+&CAT.TACTICAL WoD5 Data Dictionary <wdd>=Tactical SWAT / military armor|armor|6|armor|-1 die to Dexterity rolls (book)|2500|restricted|none
+&CAT.TIREIRON WoD5 Data Dictionary <wdd>=Tire iron|weapon|2|impact||20|legal|coat
+&CATV.BEATER WoD5 Data Dictionary <wdd>=Beater / hooptie|5|1200|Condition starts damaged
+&CATV.LIMO WoD5 Data Dictionary <wdd>=Limousine|8|85000|Driver (Retainer) not included
+&CATV.LIST WoD5 Data Dictionary <wdd>=SEDAN SEDAN-NEW SUV PICKUP MOTORCYCLE SPORTSCAR VAN LIMO BEATER
+&CATV.MOTORCYCLE WoD5 Data Dictionary <wdd>=Motorcycle|2|7500|+1 die to Wits + Drive in chases vs cars (STAFF CONVENTION)
+&CATV.PICKUP WoD5 Data Dictionary <wdd>=Pickup truck|3|16000|Cargo bed
+&CATV.SEDAN WoD5 Data Dictionary <wdd>=Mid-size sedan (used)|5|6500|The default Chicago car
+&CATV.SEDAN-NEW WoD5 Data Dictionary <wdd>=Mid-size sedan (new)|5|24000|Same car, better condition ceiling
+&CATV.SPORTSCAR WoD5 Data Dictionary <wdd>=Sports car|2|48000|+1 die to Wits + Drive in chases (STAFF CONVENTION)
+&CATV.SUV WoD5 Data Dictionary <wdd>=SUV / crossover|7|19000|Winter-in-Chicago flavour
+&CATV.VAN WoD5 Data Dictionary <wdd>=Panel / cargo van|2|21000|Cargo space

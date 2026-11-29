@@ -4,7 +4,7 @@
 @@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #392
 @@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
 @@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
-@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
 @@ ---- object header (OBJ.HEADER attr, also installed below) ----
 @@ SYSTEM: WoD5 Scene <wsj> | PURPOSE: scene logging and the staff approval queue (COMMAND-SUITE-SPEC 1.4): +scene/start, +scene/log, +scene/close, +scene/list, +pose, +emit, +queue. Scene records live here as scene.<id>.* attrs; pose text is staged through Writer #20. Jobs proper are the Anomaly Jobs system (Job Tracker #324) and are NOT here. | SPEC: COMMAND-SUITE-SPEC.md 1.4 | BUILT: Tranche A 2026-11-28 | COMMANDS: +scene/start +scene/log +scene/close +scene/list +pose +emit +queue | OWNER (Shape 1, 2026-11-28): Code-BC #312
 @@ NOTE   : 12 attribute(s) were stored with a non-default attribute owner
@@ -20,8 +20,6 @@
 &CMD.SCENESTART WoD5 Scene <wsj>=$+scene/start *:@switch [setq(i,ifelse(hasattr(%!,scene.next),get(%!/scene.next),1))][setq(e,ifelse(not(strmatch(get(%#/bio.status),approved)),{only approved characters start scenes},ifelse(u(%!/f.openscene,%l),{a scene is already open in this room - close it first (+scene/list to see it)},)))][strmatch(%qe,)]=1,{&stage #20=%0;@trigger #20/tr.setstage=%!,scene.%qi.title;@trigger #20/tr.set=%!,scene.%qi.room,%l;@trigger #20/tr.set=%!,scene.%qi.starter,%#;@trigger #20/tr.set=%!,scene.%qi.started,[secs()];@trigger #20/tr.set=%!,scene.%qi.status,open;@trigger #20/tr.set=%!,scene.%qi.log,on;@trigger #20/tr.set=%!,scene.%qi.logn,0;@trigger #20/tr.set=%!,scene.%qi.posers,%#;@trigger #20/tr.set=%!,scene.next,[add(%qi,1)];@pemit %#=Scene #%qi '%0' started in [name(%l)]. Poses are being logged - pose with +pose, finish with +scene/close.},{@pemit %#=ERROR: %qe}
 &CMD.SCENELOG WoD5 Scene <wsj>=$+scene/log *:@switch [setq(i,u(%!/f.openscene,%l))][setq(v,lcstr(trim(%0)))][setq(e,ifelse(not(%qi),{no open scene in this room},ifelse(not(or(strmatch(get(%!/scene.%qi.starter),%#),orflags(%#,WZ),hasflag(%#,storyteller))),{only the scene starter or staff toggle the log},ifelse(not(member(on off,%qv)),{use +scene/log on or off},))))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,scene.%qi.log,%qv;@pemit %#=Scene #%qi pose logging is now %qv.},{@pemit %#=ERROR: %qe}
 &CMD.SCENELIST WoD5 Scene <wsj>=$+scene/list:@switch [setq(n,ifelse(hasattr(%!,scene.next),get(%!/scene.next),1))][setq(o,iter(lnum(1,sub(%qn,1)),ifelse(strmatch(get(%!/scene.##.status),open),1,0)))][setq(c,ladd(%qo))]1=1,{@pemit %#=[ifelse(%qc,{OPEN SCENES:%r[iter(lnum(1,sub(%qn,1)),ifelse(strmatch(get(%!/scene.##.status),open),{#[##] '[get(%!/scene.##.title)]' - [name(get(%!/scene.##.room))] - started by [name(get(%!/scene.##.starter))] - [words(get(%!/scene.##.posers))] participant(s) - log [get(%!/scene.##.log)]},),,%r)]},{No scenes are currently open.})]}
-&CMD.SCENECLOSE0 WoD5 Scene <wsj>=$+scene/close:@switch [setq(i,u(%!/f.openscene,%l))][setq(e,ifelse(not(%qi),{no open scene in this room},ifelse(not(hasattr(%!,scene.%qi.status)),{no such scene},ifelse(not(strmatch(get(%!/scene.%qi.status),open)),{scene #%qi is already closed},ifelse(not(or(strmatch(get(%!/scene.%qi.starter),%#),orflags(%#,WZ),hasflag(%#,storyteller))),{only the scene starter or staff close a scene},)))))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,scene.%qi.status,closed;@trigger #20/tr.set=%!,scene.%qi.closed,[secs()];@pemit %#=Scene #%qi '[get(%!/scene.%qi.title)]' closed. Full log:%r[u(%!/f.logtext,%qi)];@pemit [get(%!/scene.%qi.starter)]=Scene #%qi '[get(%!/scene.%qi.title)]' in [name(get(%!/scene.%qi.room))] was closed by [name(%#)]. Its log is filed on the Scene object for staff review.},{@pemit %#=ERROR: %qe}
-&CMD.SCENECLOSE WoD5 Scene <wsj>=$+scene/close *:@switch [setq(i,ifelse(isint(%0),%0,))][setq(e,ifelse(not(%qi),{no open scene in this room},ifelse(not(hasattr(%!,scene.%qi.status)),{no such scene},ifelse(not(strmatch(get(%!/scene.%qi.status),open)),{scene #%qi is already closed},ifelse(not(or(strmatch(get(%!/scene.%qi.starter),%#),orflags(%#,WZ),hasflag(%#,storyteller))),{only the scene starter or staff close a scene},)))))][strmatch(%qe,)]=1,{@trigger #20/tr.set=%!,scene.%qi.status,closed;@trigger #20/tr.set=%!,scene.%qi.closed,[secs()];@pemit %#=Scene #%qi '[get(%!/scene.%qi.title)]' closed. Full log:%r[u(%!/f.logtext,%qi)];@pemit [get(%!/scene.%qi.starter)]=Scene #%qi '[get(%!/scene.%qi.title)]' in [name(get(%!/scene.%qi.room))] was closed by [name(%#)]. Its log is filed on the Scene object for staff review.},{@pemit %#=ERROR: %qe}
 &CMD.POSE WoD5 Scene <wsj>=$+pose *:@switch [setq(i,u(#392/f.openscene,%l))][setq(f,ifelse(strmatch(left(%0,1),:),strcat(name(%#),mid(%0,1,sub(strlen(%0),1))),ifelse(strmatch(left(%0,1),;),strcat(name(%#),'s%b,mid(%0,1,sub(strlen(%0),1))),strcat(name(%#),%b,%0))))][setq(n,add(ifelse(hasattr(#392,scene.%qi.logn),get(#392/scene.%qi.logn),0),1))][setq(e,ifelse(not(strmatch(get(%#/bio.status),approved)),{only approved characters use +pose},))][strmatch(%qe,)]=1,{@remit %l=%qf},{@pemit %#=ERROR: %qe};@switch [cand(strmatch(%qe,),%qi,strmatch(get(#392/scene.%qi.log),on),not(get(#392/scene.%qi.locked)))]=1,{&stage #20=%qf;@trigger #20/tr.setstage=#392,scene.%qi.log.%qn;@trigger #20/tr.set=#392,scene.%qi.logn,%qn};@switch [cand(strmatch(%qe,),%qi,not(get(#392/scene.%qi.locked)),not(member(get(#392/scene.%qi.posers),%#)))]=1,{@trigger #20/tr.set=#392,scene.%qi.posers,[strcat(get(#392/scene.%qi.posers),%b,%#)]};@switch [cand(strmatch(%qe,),%qi,get(#392/scene.%qi.locked))]=1,{@pemit %#=(Scene #%qi is locked by staff - poses are not being logged.)}
 &CMD.EMIT WoD5 Scene <wsj>=$+emit *:@switch [setq(i,u(#392/f.openscene,%l))][setq(f,%0)][setq(n,add(ifelse(hasattr(#392,scene.%qi.logn),get(#392/scene.%qi.logn),0),1))][setq(e,ifelse(not(strmatch(get(%#/bio.status),approved)),{only approved characters use +emit},))][strmatch(%qe,)]=1,{@remit %l=%qf},{@pemit %#=ERROR: %qe};@switch [cand(strmatch(%qe,),%qi,strmatch(get(#392/scene.%qi.log),on))]=1,{&stage #20=%qf;@trigger #20/tr.setstage=#392,scene.%qi.log.%qn;@trigger #20/tr.set=#392,scene.%qi.logn,%qn};@switch [cand(strmatch(%qe,),%qi,not(member(get(#392/scene.%qi.posers),%#)))]=1,{@trigger #20/tr.set=#392,scene.%qi.posers,[strcat(get(#392/scene.%qi.posers),%b,%#)]}
 &CMD.QUEUE WoD5 Scene <wsj>=$+queue:@switch [setq(p,search(type=player))][setq(c,iter(%qp,ifelse(strmatch(get(##/bio.status),chargen),{[name(##)] (##) - [ifelse(hasattr(##,bio.template),get(##/bio.template),no template started)]},),,%r))][setq(x,iter(lattr(#391/spend.*),{[name(after(##,.))] - [get(#391/##)]},,%r))][or(orflags(%#,WZ),hasflag(%#,storyteller))]=1,{@pemit %#=APPROVAL QUEUE%rIN CHARGEN (unapproved - run +cg/check on each to verify completion before +cg/approve):%r[ifelse(%qc,%qc,{(none)})]%rPENDING XP SPENDS (trait|level|cost|filed):%r[ifelse(%qx,%qx,{(none)})]},{@pemit %#=ERROR: staff only.}
@@ -33,7 +31,7 @@
 &SCENE.1.LOG WoD5 Scene <wsj>=off
 &SCENE.1.LOGN WoD5 Scene <wsj>=2
 &SCENE.1.POSERS WoD5 Scene <wsj>=#22 #21
-&SCENE.NEXT WoD5 Scene <wsj>=7
+&SCENE.NEXT WoD5 Scene <wsj>=11
 &SCENE.1.LOG.1 WoD5 Scene <wsj>=VampProof waves to the mortal.
 &SCENE.1.LOG.2 WoD5 Scene <wsj>=MortalProofnods slowly.
 &SCENE.1.CLOSED WoD5 Scene <wsj>=1795851701
@@ -92,3 +90,47 @@
 &SCENE.6.POSERS WoD5 Scene <wsj>=#22
 &SCENE.6.REP WoD5 Scene <wsj>=1
 &SCENE.6.CLOSED WoD5 Scene <wsj>=1795881337
+&SCENE.7.TITLE WoD5 Scene <wsj>=Audit W5 Scene
+&SCENE.7.ROOM WoD5 Scene <wsj>=#70
+&SCENE.7.STARTER WoD5 Scene <wsj>=#22
+&SCENE.7.STARTED WoD5 Scene <wsj>=1795962959
+&SCENE.7.STATUS WoD5 Scene <wsj>=closed
+&SCENE.7.LOG WoD5 Scene <wsj>=on
+&SCENE.7.LOGN WoD5 Scene <wsj>=2
+&SCENE.7.POSERS WoD5 Scene <wsj>=#22 #21
+&SCENE.7.LOG.1 WoD5 Scene <wsj>=MortalProof sets a notebook on the table.
+&SCENE.7.LOG.2 WoD5 Scene <wsj>=VampProof takes the seat opposite, listening.
+&SCENE.7.CLOSED WoD5 Scene <wsj>=1795962966
+&SCENE.8.TITLE WoD5 Scene <wsj>=Audit W6 Rep Scene
+&SCENE.8.ROOM WoD5 Scene <wsj>=#70
+&SCENE.8.STARTER WoD5 Scene <wsj>=#22
+&SCENE.8.STARTED WoD5 Scene <wsj>=1795964112
+&SCENE.8.STATUS WoD5 Scene <wsj>=closed
+&SCENE.8.LOG WoD5 Scene <wsj>=on
+&SCENE.8.LOGN WoD5 Scene <wsj>=1
+&SCENE.8.POSERS WoD5 Scene <wsj>=#22 #21
+&SCENE.8.LOG.1 WoD5 Scene <wsj>=VampProof takes a seat for the audit scene.
+&SCENE.8.REP WoD5 Scene <wsj>=1
+&SCENE.8.CLOSED WoD5 Scene <wsj>=1795964153
+&SCENE.9.TITLE WoD5 Scene <wsj>=Audit W7 Close Test
+&SCENE.9.ROOM WoD5 Scene <wsj>=#70
+&SCENE.9.STARTER WoD5 Scene <wsj>=#22
+&SCENE.9.STARTED WoD5 Scene <wsj>=1795964880
+&SCENE.9.STATUS WoD5 Scene <wsj>=closed
+&SCENE.9.LOG WoD5 Scene <wsj>=on
+&SCENE.9.LOGN WoD5 Scene <wsj>=1
+&SCENE.9.POSERS WoD5 Scene <wsj>=#22
+&SCENE.9.LOG.1 WoD5 Scene <wsj>=MortalProof settles in for the W7 audit scene.
+&SCENE.9.LOCKED WoD5 Scene <wsj>=0
+&SCENE.9.CLOSED WoD5 Scene <wsj>=1795964888
+&SCENE.10.TITLE WoD5 Scene <wsj>=Audit W7 Rep Scene
+&SCENE.10.ROOM WoD5 Scene <wsj>=#70
+&SCENE.10.STARTER WoD5 Scene <wsj>=#22
+&SCENE.10.STARTED WoD5 Scene <wsj>=1795964914
+&SCENE.10.STATUS WoD5 Scene <wsj>=closed
+&SCENE.10.LOG WoD5 Scene <wsj>=on
+&SCENE.10.LOGN WoD5 Scene <wsj>=1
+&SCENE.10.POSERS WoD5 Scene <wsj>=#22 #21
+&SCENE.10.LOG.1 WoD5 Scene <wsj>=VampProof takes a seat for the W7 rep scene.
+&SCENE.10.REP WoD5 Scene <wsj>=1
+&SCENE.10.CLOSED WoD5 Scene <wsj>=1795964925

@@ -1,0 +1,39 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Wizard Weather and Time Commands
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1022
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00000000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Wizard Weather and Time Commands
+@tel Keran's Wizard Weather and Time Commands=#2
+@desc Keran's Wizard Weather and Time Commands=This object has commands for making the most common configuration changes on it. It writes to the Time Functions Object and the Weathermaker. It has no globals and should be kept in the Auxiliary room.
+&LASTIP Keran's Wizard Weather and Time Commands=(#0)
+&AAHEAR Keran's Wizard Weather and Time Commands=IS-WIZARD/1
+&VERSION Keran's Wizard Weather and Time Commands=4.0
+&AUTHOR Keran's Wizard Weather and Time Commands=Keran@Keranset Island
+&STARTING-YEAR Keran's Wizard Weather and Time Commands=$starting year *: &starting-year #1017 = %0
+&GREGORIAN Keran's Wizard Weather and Time Commands=$gregorian: &month #1017 = \[u(gregorian-month)\]; &season #1017 = \[u(gregorian-season)\]; &year #1017 = \[u(gregorian-year)\]; &hour #1017 = \[u(calculated-hour)\]; &halfhour #1017 = \[u(calculated-halfhour)\]; &quarterhour #1017 = \[u(calculated-quarterhour)\]; @switch u(#1017/calendar-compression) = 4, &base-days-per-year #1017=384, &base-days-per-year #1017=360; @edit #1026/today = +abeyance, +today; @edit #1026/today-system = +today,+abeyance
+&NATIVE Keran's Wizard Weather and Time Commands=$native: &month #1017 = \[u(calendar-month)\]; &season #1017 = \[u(native-season)\]; &year #1017 = \[u(native-year)\]; &hour #1017 = \[u(calculated-hour)\]; &halfhour #1017 = \[u(calculated-halfhour)\]; &quarterhour #1017 = \[u(calculated-quarterhour)\]; @switch u(#1017/calendar-compression) = 4, &base-days-per-year #1017=384, &base-days-per-year #1017=360; @edit #1026/today = +abeyance,+today; @edit #1026/today-system = +today,+abeyance
+&CLOCK Keran's Wizard Weather and Time Commands=$clock *: &calendar-compression #1017 = 1; &base-days-per-year #1017 = 360; &clock-compression #1017 = %0
+&CALENDAR1 Keran's Wizard Weather and Time Commands=$calendar 1: &clock-compression #1017 = 1; &base-days-per-year #1017 = 360; &calendar-compression #1017 = 1
+&CALENDAR2 Keran's Wizard Weather and Time Commands=$calendar 2: &clock-compression #1017 = 1; &base-days-per-year #1017 = 360; &calendar-compression #1017 = 2
+&CALENDAR3 Keran's Wizard Weather and Time Commands=$calendar 3: &clock-compression #1017 = 1; &base-days-per-year #1017 = 360; &calendar-compression #1017 = 3
+&CALENDAR4 Keran's Wizard Weather and Time Commands=$calendar 4: &clock-compression #1017 = 1; &base-days-per-year #1017 = 384; &calendar-compression #1017 = 4
+&START-TIME Keran's Wizard Weather and Time Commands=$start time *: &time-begins #1017 = [convtime(%0)]; &weathertype #1021=fair; &weathertype-old #1021=fair; &weathertype-master #1023=fair; &slave-weathertype-old #1023=fair; &slave-weathertype=fair
+&REMOVE-REGIONAL-WEATHER Keran's Wizard Weather and Time Commands=$no regional: &trigger-at-dawn #1021={&weathertype-old me=\[u(weathertype)\]; &weathertype me=\[u(\[u(#1017/season)\]type-\[u(weathertype-old)\])\]}
+&ADD-REGIONAL-WEATHER Keran's Wizard Weather and Time Commands=$regional: &trigger-at-dawn #1021={&weathertype-old me=\[u(weathertype)\]; &weathertype me=\[u(\[u(#1017/season)\]type-\[u(weathertype-old)\])\]; @notify #1023}
+&IS-WIZARD Keran's Wizard Weather and Time Commands=[hasflag(%#, wizard)]
+&LONGEST-DAY Keran's Wizard Weather and Time Commands=$longest day *: &solstice-day-length #1017=%0
+&AXIAL-TILT Keran's Wizard Weather and Time Commands=[mul(fdiv(23.5, 360), pi(), 2)]
+&DAY-LENGTH-BY-LATITUDE Keran's Wizard Weather and Time Commands=$latitude *: &solstice-day-length #1017 = [round(mul(24, sub(1, [fdiv(mul(fdiv([atan(mul([fdiv(1, sin(u(#1022/axial-tilt)))], [sqrt([sub([power(fdiv([cos(u(#1022/axial-tilt))], [sin(mul(fdiv(%0, 360), pi(), 2))]), 2)], 1)])]))], mul(pi(), 2)), 360), 180)])), 2)]
+&SYSTEM Keran's Wizard Weather and Time Commands=$system: &month #1017 = \[u(system-month)\]; &season #1017 = \[u(system-season)\]; &year #1017 = \[u(system-year)\]; &hour #1017 = \[u(system-hour)\]; &halfhour #1017 = \[u(system-halfhour)\]; &quarterhour #1017 = \[u(system-quarterhour)\]; &clock-compression #1017 = 1; &base-days-per-year #1017 = 365; &calendar-compression #1017 = 1; @edit #1026/today = +today,+abeyance; @edit #1026/today-system = +abeyance,+today
+&SEMI-TIDE Keran's Wizard Weather and Time Commands=$semidiurnal tide: &tide #1032 = \[u(semi-tide)\]
+&DI-TIDE Keran's Wizard Weather and Time Commands=$diurnal tide: &tide #1032 = \[u(di-tide)\]

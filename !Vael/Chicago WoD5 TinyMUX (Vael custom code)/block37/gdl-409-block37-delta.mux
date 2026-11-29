@@ -1,0 +1,10 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : Grid Door Locks <gdl> (#409)
+@@ BLOCK37 (Labyrinth Block 37 build-out) - changed/new attributes only.
+@@ Apply on top of the full export of this object (grid-expand/gdl-409-door-locks.mux); the full current object is in that file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-block37-final vs checkpoint-loop-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&DOOR.HIDEOUT Grid Door Locks <gdl>=1
+&DOOR.LYDIA Grid Door Locks <gdl>=1
+&DOOR.HELP Grid Door Locks <gdl>=Doors: staircase (Guarded Staircase down door), storage (Hidden Storage Room entry), haven (Emergency Haven entry), vip (Main Floor up to VIP Lounge, exit #114), chantry (Hyde Park entry to the Chantry, #157), velvet (Gold Coast entry to Blue Velvet, #121), penthouse (Gold Coast entry to Gengis Penthouse, #225), forge (Naperville entry to Forge Estate, #307), lydia (Station Platforms entry to Lydias Lair, exit #908 - she sees only those trusted by the subterranean community), hideout (Marked Path entry to the Hideout, exit #918 - default open, the no-judgment welcome; staff close it to oust). 1=open (default), 0=closed with the written fail text.

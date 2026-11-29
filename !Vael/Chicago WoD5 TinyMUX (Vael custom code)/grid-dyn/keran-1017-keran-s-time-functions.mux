@@ -1,0 +1,115 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Time Functions
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1017
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00002000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ NOTE   : 20 attribute(s) were stored with a non-default attribute owner; the prefix
+@@          is stripped here; reinstalling assigns them to the installer.
+@@ ========================================================================
+@create Keran's Time Functions
+@tel Keran's Time Functions=#2
+@desc Keran's Time Functions=This object has the major timing functions on it. It belongs in the Auxiliary room and has no commands on it. It should be set visual.
+&LASTIP Keran's Time Functions=(#0)
+&VERSION Keran's Time Functions=4.0
+&AUTHOR Keran's Time Functions=Keran@Keranset Island
+&TIME-BEGINS Keran's Time Functions=1794204000
+&STARTING-YEAR Keran's Time Functions=0
+&CALENDAR-COMPRESSION Keran's Time Functions=1
+&CLOCK-COMPRESSION Keran's Time Functions=1
+&SOLSTICE-DAY-LENGTH Keran's Time Functions=18
+&SECS-ELAPSED-TODAY Keran's Time Functions=[mod(sub(secs(), u(time-begins)), u(secs-per-day))]
+&SECS-ELAPSED-THIS-YEAR Keran's Time Functions=[sub(sub(secs(), u(#1017/time-begins)), mul(u(#1017/native-year), u(#1017/days-per-year), 24, u(#1017/secs-per-hour)))]
+&SECS-ELAPSED-THIS-CALENDAR-MONTH Keran's Time Functions=[mod(sub(secs(), u(time-begins)), u(secs-per-calendar-month))]
+&SECS-PER-DAY Keran's Time Functions=[mul(u(secs-per-hour), 24)]
+&SECS-PER-HOUR Keran's Time Functions=[fdiv(3600, u(clock-compression))]
+&SECS-PER-HALFDAY Keran's Time Functions=[mul(u(secs-per-hour), 12)]
+&SECS-PER-QUARTERDAY Keran's Time Functions=[mul(u(secs-per-hour), 6)]
+&SECS-PER-HALFHOUR Keran's Time Functions=[div(u(secs-per-hour), 2)]
+&SECS-PER-YEAR Keran's Time Functions=[mul(u(days-per-year), u(secs-per-day))]
+&SECS-PER-CALENDAR-MONTH Keran's Time Functions=[mul(u(secs-per-day), u(days-per-calendar-month))]
+&DAYS-PER-CALENDAR-MONTH Keran's Time Functions=[div(u(days-per-year), 12)]
+&DAY-FROM-0 Keran's Time Functions=[div(sub(secs(), u(time-begins)), u(secs-per-day))]
+&DAY-OF-YEAR Keran's Time Functions=[mod(u(day-from-0), u(days-per-year))]
+&DAYS-PER-YEAR Keran's Time Functions=[div(u(base-days-per-year), u(calendar-compression))]
+&DAYS-PER-SEASON Keran's Time Functions=[div(u(days-per-year), 4)]
+&YEAR Keran's Time Functions=[u(chicago-year)]
+&SEASON Keran's Time Functions=[u(chicago-season)]
+&HOUR Keran's Time Functions=[u(chicago-hour)]
+&BASE-DAYS-PER-YEAR Keran's Time Functions=365
+&WEEK Keran's Time Functions=[inc(div(mul(dec(u(day-of-calendar-month)), u(calendar-compression)), 7))]
+&CALENDAR-MONTH Keran's Time Functions=the~[elements(first~month~of~spring second~month~of~spring third~month~of~spring first~month~of~summer second~month~of~summer third~month~of~summer first~month~of~autumn second~month~of~autumn third~month~of~autumn first~month~of~winter second~month~of~winter third~month~of~winter, u(number-of-calendar-month))]
+&NUMBER-OF-CALENDAR-MONTH Keran's Time Functions=[inc(mod(div(u(day-from-0), u(days-per-calendar-month)), 12))]
+&DAY-OF-CALENDAR-MONTH Keran's Time Functions=[inc(mod(u(day-of-year), u(days-per-calendar-month)))]
+&GREGORIAN-MONTH Keran's Time Functions=[elements(March April May June July August September October November December January February, u(number-of-calendar-month))]
+&GREGORIAN-SEASON Keran's Time Functions=[elements(spring summer autumn winter, add(mod(div(u(day-from-0), u(days-per-season)), 4), 1))]
+&GREGORIAN-YEAR Keran's Time Functions=[switch(u(gregorian-month), January, inc(u(native-year)), February, inc(u(native-year)), u(native-year))]
+&NATIVE-SEASON Keran's Time Functions=[elements(spring summer autumn winter, add(mod(div(u(day-from-0), u(days-per-season)), 4), 1))]
+&NATIVE-YEAR Keran's Time Functions=[add(div(u(day-from-0), u(days-per-year)), u(starting-year))]
+&MONTH Keran's Time Functions=[u(chicago-month)]
+&LAST-MIDNIGHT Keran's Time Functions=[add(mul(u(day-from-0), u(secs-per-day)), u(time-begins))]
+&NEXT-MIDNIGHT Keran's Time Functions=[add(mul(inc(u(day-from-0)), u(secs-per-day)), u(time-begins))]
+&MIDNIGHT-BEFORE-LAST Keran's Time Functions=[add(mul(dec(u(day-from-0)), u(secs-per-day)), u(time-begins))]
+&LAST-NOON Keran's Time Functions=[switch(gt(secs(), add(u(#1017/last-midnight), u(#1017/secs-per-halfday))), 1, [add(u(#1017/last-midnight), u(#1017/secs-per-halfday))], [sub(u(#1017/last-midnight), u(#1017/secs-per-halfday))])]
+&NOON-BEFORE-LAST Keran's Time Functions=[sub(u(last-noon), u(secs-per-day))]
+&NEXT-NOON Keran's Time Functions=[add(u(last-noon), u(secs-per-day))]
+&DAY-LENGTH-VARIATION Keran's Time Functions=[round(mul(sub(u(solstice-day-length), 12), u(#1017/secs-per-hour)), 0)]
+&SUN-CYCLE Keran's Time Functions=[fdiv(u(#1017/day-of-year), u(#1017/days-per-year))]
+&DAY-LENGTH Keran's Time Functions=[round(add(mul(sin(fdiv(mul(mul(pi(), 2), u(day-of-year)), u(days-per-year))), u(day-length-variation)), u(secs-per-halfday)), 0)]
+&NIGHT-LENGTH Keran's Time Functions=[sub(u(secs-per-day), u(day-length))]
+&SUNSET Keran's Time Functions=[add(div(u(night-length), 2), u(day-length))]
+&SUNRISE Keran's Time Functions=[div(u(night-length), 2)]
+&IS-MIDNIGHT Keran's Time Functions=[or(gt(u(secs-elapsed-today), sub(u(secs-per-day), u(secs-per-halfhour))), lt(u(secs-elapsed-today), u(secs-per-halfhour)))]
+&IS-DAWN Keran's Time Functions=[and(gt(u(secs-elapsed-today), sub(u(sunrise), u(secs-per-halfhour))), lt(u(secs-elapsed-today), add(u(sunrise), u(secs-per-halfhour))))]
+&IS-MORNING Keran's Time Functions=[and(gt(u(secs-elapsed-today), add(u(sunrise), u(secs-per-halfhour))), lt(u(secs-elapsed-today), sub(u(secs-per-halfday), u(secs-per-halfhour))))]
+&IS-NOON Keran's Time Functions=[and(gt(u(secs-elapsed-today), sub(u(secs-per-halfday), u(secs-per-halfhour))), lt(u(secs-elapsed-today), add(u(secs-per-halfday), u(secs-per-halfhour))))]
+&IS-AFTERNOON Keran's Time Functions=[and(gt(u(secs-elapsed-today), add(u(secs-per-halfday), u(secs-per-halfhour))), lt(u(secs-elapsed-today), sub(u(sunset), u(secs-per-halfhour))))]
+&IS-DUSK Keran's Time Functions=[and(gt(u(secs-elapsed-today), sub(u(sunset), u(secs-per-halfhour))), lt(u(secs-elapsed-today), add(u(sunset), u(secs-per-halfhour))))]
+&IS-AFTER-MIDNIGHT Keran's Time Functions=[and(gt(u(secs-elapsed-today), u(secs-per-halfhour)), lt(u(secs-elapsed-today), sub(u(sunrise), u(secs-per-halfhour))))]
+&IFDAWN Keran's Time Functions=[ifelse(u(is-dawn), dawn, u(ifmorning))]
+&IFMORNING Keran's Time Functions=[ifelse(u(is-morning), morning, u(ifnoon))]
+&IFNOON Keran's Time Functions=[ifelse(u(is-noon), noon, u(ifafternoon))]
+&IFAFTERNOON Keran's Time Functions=[ifelse(u(is-afternoon), afternoon, u(ifdusk))]
+&IFDUSK Keran's Time Functions=[ifelse(u(is-dusk), dusk, u(day-night))]
+&IFAFTERMIDNIGHT Keran's Time Functions=[ifelse(u(is-after-midnight), after midnight, u(ifdawn))]
+&TIME-OF-DAY Keran's Time Functions=[ifelse(u(is-midnight), midnight, u(ifaftermidnight))]
+&DAY-NIGHT-DAWN-DUSK Keran's Time Functions=[ifelse(u(is-dawn), dawn, u(ifdusk))]
+&DAY-NIGHT Keran's Time Functions=[ifelse(and(lt(u(secs-elapsed-today), u(sunset)), gt(u(secs-elapsed-today), u(sunrise))), day, night)]
+&SYSTEM-WEEKDAY Keran's Time Functions=[switch(mid(time(), 0, 3), Mon, Monday, Tue, Tuesday, Wed, Wednesday, Thu, Thursday, Fri, Friday, Sat, Saturday, Sun, Sunday)]
+&SYSTEM-MONTH Keran's Time Functions=[switch(mid(time(), 4, 3), Jan, January, Feb, February, Mar, March, Apr, April, May, May, Jun, June, Jul, July, Aug, August, Sep, September, Oct, October, Nov, November, Dec, December)]
+&SYSTEM-DATE Keran's Time Functions=[mid(time(), 8, 2)]
+&SYSTEM-TIME Keran's Time Functions=[mid(time(), 11, 9)]
+&SYSTEM-HOUR Keran's Time Functions=[mid(time(), 11, 2)]
+&SYSTEM-YEAR Keran's Time Functions=[add(mid(time(), 20, 4), u(starting-year))]
+&SYSTEM-SEASON Keran's Time Functions=[switch(u(system-month), January, winter, February, winter, March, spring, April, spring, May, spring, June, summer, July, summer, August, summer, September, autumn, October, autumn, November, autumn, December, winter)]
+&CALCULATED-HOUR Keran's Time Functions=[div(u(secs-elapsed-today), u(secs-per-hour))]
+&THIS-YEAR-BEGAN Keran's Time Functions=[sub(u(#1017/last-midnight), mul(u(#1017/day-of-year), u(#1017/secs-per-day)))]
+&CLOCK-FACE-HOUR Keran's Time Functions=[switch(u(hour), 0, 12, 13, 1, 14, 2, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 20, 8, 21, 9, 22, 10, 23, 11, u(hour))]
+&SECS-PER-QUARTERHOUR Keran's Time Functions=[div(u(secs-per-hour), 4)]
+&HALFHOUR Keran's Time Functions=[u(chicago-halfhour)]
+&QUARTERHOUR Keran's Time Functions=[u(chicago-quarterhour)]
+&CALCULATED-HALFHOUR Keran's Time Functions=[div(u(secs-elapsed-today), u(secs-per-halfhour))]
+&CALCULATED-QUARTERHOUR Keran's Time Functions=[div(u(secs-elapsed-today), u(secs-per-quarterhour))]
+&SYSTEM-HALFHOUR Keran's Time Functions=[add(mul(mid(time(), 11, 2), 2), div(mid(time(), 14, 2), 30))]
+&SYSTEM-QUARTERHOUR Keran's Time Functions=[add(mul(mid(time(), 11, 2), 4), div(mid(time(), 14, 2), 15))]
+&CHI-YEAR-UTC Keran's Time Functions=[mid(time(), 20, 4)]
+&CHI-WDAY Keran's Time Functions=[switch(mid(convsecs(%0), 0, 3), Sun, 0, Mon, 1, Tue, 2, Wed, 3, Thu, 4, Fri, 5, Sat, 6)]
+&CHI-DST-START Keran's Time Functions=[convtime(Sun Mar [add(8, mod(sub(7, u(chi-wday, convtime(Sun Mar 01 00:00:00 [u(chi-year-utc)]))), 7))] 08:00:00 [u(chi-year-utc)])]
+&CHI-DST-END Keran's Time Functions=[convtime(Sun Nov [add(1, mod(sub(7, u(chi-wday, convtime(Sun Nov 01 00:00:00 [u(chi-year-utc)]))), 7))] 07:00:00 [u(chi-year-utc)])]
+&CHI-OFFSET Keran's Time Functions=[ifelse(and(gte(secs(), u(chi-dst-start)), lt(secs(), u(chi-dst-end))), -18000, -21600)]
+&CHI-TIME-STR Keran's Time Functions=[convsecs(add(secs(), u(chi-offset)))]
+&CHICAGO-HOUR Keran's Time Functions=[mid(u(chi-time-str), 11, 2)]
+&CHICAGO-MONTH Keran's Time Functions=[switch(mid(u(chi-time-str), 4, 3), Jan, January, Feb, February, Mar, March, Apr, April, May, May, Jun, June, Jul, July, Aug, August, Sep, September, Oct, October, Nov, November, Dec, December)]
+&CHICAGO-SEASON Keran's Time Functions=[switch(u(chicago-month), January, winter, February, winter, March, spring, April, spring, May, spring, June, summer, July, summer, August, summer, September, autumn, October, autumn, November, autumn, December, winter)]
+&CHICAGO-YEAR Keran's Time Functions=[add(mid(u(chi-time-str), 20, 4), u(starting-year))]
+&CHICAGO-DATE-STR Keran's Time Functions=[mid(u(chi-time-str), 0, 20)]
+&CHICAGO-HALFHOUR Keran's Time Functions=[add(mul(u(chicago-hour), 2), div(mid(u(chi-time-str), 14, 2), 30))]
+&CHICAGO-QUARTERHOUR Keran's Time Functions=[add(mul(u(chicago-hour), 4), div(mid(u(chi-time-str), 14, 2), 15))]
+&A15-NOTE Keran's Time Functions=A15 (Vael alteration, 2026-11-29): player-facing time made Chicago-true. The SYSTEM-* family parses time() (process clock = UTC); the public feeds HOUR/MONTH/SEASON/YEAR/HALFHOUR/QUARTERHOUR were rewired from SYSTEM-* to the CHICAGO-* family, which computes America/Chicago civil time from secs() with a DST-correct offset (CDT UTC-5 from second Sunday of March 08:00 UTC to first Sunday of November 07:00 UTC, else CST UTC-6; see CHI-DST-START/CHI-DST-END/CHI-OFFSET). Do NOT re-run the system/native/gregorian mode commands on #1022 - they would rewire the feeds. Keran AUTHOR/VERSION unchanged.

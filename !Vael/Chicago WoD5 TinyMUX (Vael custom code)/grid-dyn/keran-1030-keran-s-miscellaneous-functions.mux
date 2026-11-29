@@ -1,0 +1,36 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Miscellaneous Functions
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1030
+@@ Owner  : Code-BC (#312)   Location: Master Room (#2)   Parent: none
+@@ Flags  : as shipped in the donor package - no INHERIT on any of the 27 Keran objects
+@@          (raw header flag words at export: f1=0x10100001 f2=0x00002000);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran engine object (GRID-DYN Stage 1 install, base 1017, repaired in place per
+@@ GRID-DYN-FINDINGS.md). Runtime state stored on the object (clock/weather state)
+@@ appears as stored, as in the base files.
+@@ ========================================================================
+@create Keran's Miscellaneous Functions
+@tel Keran's Miscellaneous Functions=#2
+@desc Keran's Miscellaneous Functions=This object has several important functions on it, including three that should be installed as globals. (randword, blank2tilde, tilde2blank). It belongs in the Auxiliary room and has no commands on it. It should be set visual.
+&RANDWORD Keran's Miscellaneous Functions=[extract(%0, add(1, rand(words(%0))), 1)]
+&CAPSTR-ALL Keran's Miscellaneous Functions=[iter(%0,capstr(##))]
+&TILDE2BLANK Keran's Miscellaneous Functions=[edit(v(0),~,%b)]
+&BLANK2TILDE Keran's Miscellaneous Functions=[edit(v(0),%b,~)]
+&LONG-WEATHER Keran's Miscellaneous Functions=[u(#1019/[u(#1017/season)][u(#1017/day-night-dawn-dusk)][u(#1021/weathertype)])]
+&SHORT-WEATHER Keran's Miscellaneous Functions=[u(#1021/[u(#1017/season)][u(#1021/weathertype)])]
+&TREE-WEATHER Keran's Miscellaneous Functions=[u(#1018/trees_[u(#1017/season)]_[u(#1017/day-night)]_[u(#1021/weathertype)])]
+&SLAVE-LONG-WEATHER Keran's Miscellaneous Functions=[u(#1019/[u(#1017/season)][u(#1017/day-night-dawn-dusk)][u(#1023/slave-weathertype)])]
+&SLAVE-SHORT-WEATHER Keran's Miscellaneous Functions=[u(#1021/[u(#1017/season)][u(#1023/slave-weathertype)])]
+&SLAVE-TREE-WEATHER Keran's Miscellaneous Functions=[u(#1018/trees_[u(#1017/season)]_[u(#1017/day-night)]_[u(#1023/slave-weathertype)])]
+&LOWERCASE-LONG-WEATHER Keran's Miscellaneous Functions=[lcstr(first(u(long-weather)))] [rest(u(long-weather))]
+&LOWERCASE-SHORT-WEATHER Keran's Miscellaneous Functions=[lcstr(first(u(short-weather)))] [rest(u(short-weather))]
+&ITER-R Keran's Miscellaneous Functions=[tilde2blank(edit([iter(%0, blank2tilde(name(##)))], %b, %r))]
+&IS-OUTSIDE Keran's Miscellaneous Functions=[not(comp(parent(parent(locate(%#, %0, *))), #1042))]
+&IS-INSIDE-WITH-WINDOW Keran's Miscellaneous Functions=[not(comp(parent(parent(locate(%#, %0, *))), #1040))]
+&IS-INSIDE-WITHOUT-WINDOW Keran's Miscellaneous Functions=[not(comp(parent(parent(locate(%#, %0, *))), #1041))]
+&HAS-OUTSIDE-VIEW Keran's Miscellaneous Functions=[or(u(is-outside, %0), u(is-inside-with-window, %0))]
+&IS-INSIDE Keran's Miscellaneous Functions=[or(u(is-inside-without-window, locate(%#, %0, *)), u(is-inside-with-window, locate(%#, %0, *)))]
+&HAS-SOFTFLAG Keran's Miscellaneous Functions=[hasattr(%0,%1)]

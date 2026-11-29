@@ -1,0 +1,30 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ADAPTED - Keran's Weather and Time, by Keran;
+@@ installed and adapted by Vael per GRID-DYN-FINDINGS.md; AUTHOR/VERSION attrs retained in-file)
+@@ Object : Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1035
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Keran's Grandparent of Outdoor Rooms (#1042)
+@@ Flags  : as shipped in the donor package (rooms FLOATING/VISUAL/PARENT_OK/SAFE as shipped;
+@@          raw header flag words at export: f1=0x10100000 f2=0x00002014);
+@@          no @set line is recorded, deliberately - reinstall with the package's own flags.
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Keran room parent (GRID-DYN Stage 1). The @desc (DESCRIPTION) is a function expression
+@@ evaluated in the looker's context on every look - it is the desc engine, recorded in full.
+@@ ========================================================================
+@dig Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms
+@parent Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=#1042
+@desc Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=[squish([u(unchanging-desc)] [u([u(#1017/day-night)]-desc)] [u([u(#1017/season)]-desc)])][u(separator)][squish([u(weather-desc)] [switch(u(#1017/day-night), night, {[switch(u(#1032/moon-phase), new,, {[switch(u(#1032/moon-up), 1, {[switch(u(#1021/weathertype), clear, u(moon-desc), fair, u(moon-desc))]})]})]})])]%r[u(instructions)]
+&VERSION Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=4.0
+&AUTHOR Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=Keran@Keranset Island
+&DAY-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&NIGHT-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&SPRING-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&SUMMER-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&WINTER-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&WEATHER-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=[u(#1030/short-weather)]
+&UNCHANGING-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&AUTUMN-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&MOON-DESC Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=\
+&SEPARATOR Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=%r%r
+&HEAR-WEATHER-EMITS Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=0
+&HEAR-TIDE-EMITS Keran's Parent of Separable Day-Night and Season Desc Outdoor Rooms=0

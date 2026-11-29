@@ -1,0 +1,12 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 World <wwo> (#393)
+@@ GRID-DYN Stage 1 (Keran install) - <wwo> +time handed to Keran - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-packfix-final vs checkpoint-buildings-final (offline unload, 2026-11-29)
+@@ REMOVED in this window: CMD.TIME, WEATHER.BANDS, WEATHER.CONDS - recorded as @wipe lines below.
+@@ ========================================================================
+&CMD.TIME.LEGACY WoD5 World <wwo>=$+time:@pemit %#=[setq(h,mod(sub(add(before(extract(time(),4,1),:),24),1),24))][setq(p,switch(1,cand(gte(%qh,5),lt(%qh,8)),Dawn,cand(gte(%qh,8),lt(%qh,17)),Day,cand(gte(%qh,17),lt(%qh,20)),Dusk,cand(gte(%qh,20),lt(%qh,24)),Evening,lt(%qh,2),Midnight,Late))]IC DATE: [extract(time(),1,3)] [extract(time(),5,1)] - it is [ifelse(strmatch(%qp,Day),daytime,%qp)] in Chicago (phase by Chicago hour).%rWEATHER: [extract(get(%!/weather.conds),add(mod(idiv(secs(),86400),10),1),1,|)], [after(grab(get(%!/weather.bands),[extract(time(),2,1)]=*,|),=)]. (Game date = real date; weather is a fixed daily table - flavour only, no mechanics.)
+@wipe WoD5 World <wwo>/CMD.TIME
+@wipe WoD5 World <wwo>/WEATHER.BANDS
+@wipe WoD5 World <wwo>/WEATHER.CONDS

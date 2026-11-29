@@ -1,0 +1,42 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL instance - written by Vael)
+@@ Object : Desc Parent - North Fused DNDD <dp-ns-fused-dndd>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #1061
+@@ Owner  : Grid-BC (#314)   Location: none (room parent object)   Parent: Zone Parent - North Side <zp-ns> (#30)
+@@ Flags  : raw header flag words at export: f1=0x10100000 f2=0x00000014;
+@@          no @set line is recorded - the instances carry their shipped room-parent flags
+@@          (no INHERIT, per the GRID-DYN Stage 2 chown-unit record).
+@@ Export : 2026-11-29 refresh from the audited checkpoint (post-FINAL-AUDIT). See README.md.
+@@ Per-zone desc-parent instance (GRID-DYN Stage 2): a direct copy of one Keran room-parent
+@@ flavour's @desc + dispatch/command attrs (from the Keran originals #1033-#1039), parented
+@@ to its zone parent so grid.zone inherits through the chain room -> instance -> zone parent.
+@@ Prose fields are the A6 blank (\) as shipped. If a flavour's code is ever patched, the
+@@ patch re-copies to that flavour's instances by script (GRID-DYN-FINDINGS.md).
+@@ ========================================================================
+@dig Desc Parent - North Fused DNDD <dp-ns-fused-dndd>
+@parent Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=#30
+@desc Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=[squish([u([u(#1017/season)]-[u(#1017/day-night-dawn-dusk)]-desc)])][u(separator)][squish([u(weather-desc)] [switch(u(#1017/day-night), night, {[switch(u(#1032/moon-phase), new,, {[switch(u(#1032/moon-up), 1, {[switch(u(#1021/weathertype), clear, u(moon-desc), fair, u(moon-desc))]})]})]})])]%r[u(instructions)]
+&VERSION Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=4.0
+&AUTHOR Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=Keran@Keranset Island
+&WEATHER-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=[u(#1030/short-weather)]
+&UNCHANGING-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&MOON-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SEPARATOR Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=%r%r
+&HEAR-WEATHER-EMITS Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=0
+&HEAR-TIDE-EMITS Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=0
+&SPRING-NIGHT-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SUMMER-NIGHT-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&AUTUMN-NIGHT-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&WINTER-NIGHT-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SPRING-DAY-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SUMMER-DAY-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&AUTUMN-DAY-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&WINTER-DAY-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SPRING-DAWN-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SUMMER-DAWN-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&AUTUMN-DAWN-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&WINTER-DAWN-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&WINTER-DUSK-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&AUTUMN-DUSK-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SUMMER-DUSK-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\
+&SPRING-DUSK-DESC Desc Parent - North Fused DNDD <dp-ns-fused-dndd>=\

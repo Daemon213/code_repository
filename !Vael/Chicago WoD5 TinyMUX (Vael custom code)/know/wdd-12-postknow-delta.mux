@@ -1,0 +1,8 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Data Dictionary <wdd> (#12)
+@@ POSTKNOW (post-KNOW follow-up) - changed/new attributes only.
+@@ Apply on top of the base export of this object; the full current object is also in that base file, refreshed from the audited checkpoint in this same export.
+@@ Source : diff of checkpoint-postknow-final vs checkpoint-know-final (offline unload, 2026-11-29)
+@@ ========================================================================
+&FORMULA.PROFANEHIEROSGAMOS WoD5 Data Dictionary <wdd>=Profane Hieros Gamos (Thin-Blood Alchemy formula; V5 Core p.285). Alchemical texts speak of the Great Hermaphrodite, the union of contrasts, and alchemists who master its worldly aspect use the fluid nature of the thin-blood condition to change their gender. Ingredients: the alchemist's Blood, plus blood from five different vessels who identify fully as the desired gender. System: after brewing the formula, the alchemist performs the cutting the rite demands (self-castration and/or mastectomy, as applicable) and then falls into daysleep. On waking, the change is complete: a perfectly formed body of the desired gender, in every respect as if born that way, fertile as such. A modified procedure can create any configuration of gender, or agender. Duration: permanent until the formula is performed again. Staff note: the change is real and permanent, but records, reputation, notoriety and supernatural knowledge track the character, not the body.
