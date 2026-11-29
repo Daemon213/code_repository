@@ -1,0 +1,286 @@
+%% ====================================================================
+%% SR4 MONEY & SIN — accounts, SIN records, verification, credsticks
+%% File: vael-money-sin-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% The money and identity layer for the SR4 engine. One global holds every character's accounts and SIN records: balances, a full transaction ledger (every movement classed — shop, clinic, event, grant, licence), licence holdings, and SIN records whose history is GENERATED deterministically from the SIN number itself (the same number always produces the same plausible past: registrations, employment, medical, encounters — no database of histories to maintain). Verification runs as a token chain: a scanner or clinic pemits a SINVERIFY token, the engine rolls the check against the SIN's rating, interrogates inconsistencies, vlogs the result and calls back the requester. Certified credsticks (the item parent ships in vael-chargen-sr4.txt) are the bearer-money half: physical, stealable, mergeable. A worked checkpoint scanner ships as the example listener.
+%%
+%% Commands provided: +sin, +sin/show, +sin/history, +sin/log, +sin/present (player tier, via the engine's setter commands for +sin/set), +account; staff: +money family (see staff help); token listeners: SINVERIFY, CLINICVERIFY callback, SHOPLEDGER, LICENCE purchase chain
+%%
+%% Requirements: vael-sr4-engine-sr4.txt and vael-chargen-sr4.txt installed first (engine + the credstick parent + Dictionary stick tiers). The Keran time system (vael-weather-time-sr4.txt) feeds the history generator's dates — without it, histories carry no dates and everything else works. TinyMUX 2.12.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only)
+%%
+%%   SR4 Money <smo>             (source #622)  the money/SIN global
+%%   Renraku Arcology SIN Scanner <ARC-SCAN> (source #138) — a
+%%        PLACED INSTANCE, shipped as the worked example of a
+%%        verification listener: copy it wherever your grid needs a
+%%        checkpoint; it carries no grid data of its own.
+%%
+%% FORWARD REFERENCES: two of Money's listeners answer other
+%% systems (clinics' CLINICLEDGER, shops' SHOPLEDGER). Their REF
+%% lines are set by those packages' CONFIG steps; until then the
+%% listeners fail closed and nothing else is affected.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 Money <smo>=10
+@create Renraku Arcology SIN Scanner <ARC-SCAN>=10
+@tel SR4 Money <smo>=#2
+%% The scanner goes wherever your checkpoint is — a room on your
+%% grid. On the source game it stands in the Renraku Arcology
+%% entrance. Leave it in the Master Room until you place it:
+@tel Renraku Arcology SIN Scanner <ARC-SCAN>=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Money <smo>
+%% System: SR4-MONEY
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.ACCOUNT SR4 Money <smo>=$+account:@pemit %#=REGISTERED ACCOUNTS:;@pemit %#=[iter(sort(lattr(%#/sr.account.*)), ifelse(strmatch(##, *.log), , u(me/f.acctline, ##, %#)), , %r)]
+&CMD.ACDEP SR4 Money <smo>=$+account/deposit *=*:@trigger me/tr.acmove = %#, [edit(lcstr(%0), %b, )], %1, dep;@pemit %#=Deposit queued.
+&CMD.ACOPEN SR4 Money <smo>=$+account/open *=*:@switch [hasattr(%#, sr.sin.%1)]=0,{@pemit %#=No SIN %1 on your record.},1,{@trigger me/tr.verify = %#, 3, Bank account opening, [setq(x, tr.acctopen.[edit(lcstr(%0), %b, )])]%qx, %1;@pemit %#=The bank runs your SIN %1 before opening an account...}
+&CMD.ACWD SR4 Money <smo>=$+account/withdraw *=*:@trigger me/tr.acmove = %#, [edit(lcstr(%0), %b, )], %1, wd;@pemit %#=Withdrawal queued.
+&CMD.HISTORY SR4 Money <smo>=$+sin/history *:@switch [hasattr(%#, sr.sin.%0)]=0,{@pemit %#=No SIN %0 on your record.},1,{@switch [hasattr(%#, sr.sin.%0.history)]=0,{@trigger me/tr.genhist = %#, %0, %#;@wait 2 = {@trigger me/tr.showhist = %#, %0}},1,{@trigger me/tr.showhist = %#, %0}}
+&CMD.LOG SR4 Money <smo>=$+sin/log *:@switch [hasattr(%#, sr.sin.%0)]=0,{@pemit %#=No SIN %0 on your record.},1,{@pemit %#=VERIFICATION LOG - %0: [ifelse(hasattr(%#, sr.sin.%0.vlog), get(%#/sr.sin.%0.vlog), no checks recorded)]}
+&CMD.VERIFY SR4 Money <smo>=$+sin/verify *=*:@trigger me/tr.verify = [pmatch(%0)], %1, Staff check, -;@pemit %#=Verification triggered for %0 (rating %1 verifier).
+&DIAG.LASTERROR SR4 Money <smo>=never
+&DIAG.LASTEVENT SR4 Money <smo>=diag pattern installed 2026-11-28
+&DIAG.LASTRUN SR4 Money <smo>=0
+&DIAG.RUNS SR4 Money <smo>=0
+&F.ACCTLINE SR4 Money <smo>=[capstr(get(me/t.bankname.[extract(%0, 3, 1, .)]))]: balance [extract(get(%1/%0), 1, 1)] nuyen, linked SIN [extract(get(%1/%0), 2, 1)]
+&F.HASLIC SR4 Money <smo>=[ifelse(get(%0/sr.sin.presented), or(hasattr(%0, sr.sinlic.[get(%0/sr.sin.presented)].%1), hasattr(%0, sr.sinlic.%1)), 0)]
+&F.NEGPOOL SR4 Money <smo>=[max(0, add(ifelse(hasattr(%0, sr.skill.negotiation), get(%0/sr.skill.negotiation), -1), get(%0/sr.attr.charisma)))]
+&ITEM.LEDGER SR4 Money <smo>=1795885943:-500:-500:transfer 1795885956:+250:250:transfer
+&LISTEN.CLINICLEDGER SR4 Money <smo>=^CLINICLEDGER *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@switch [strmatch(%#, [get(me/ref.clinics)])]=1,{@trigger me/tr.setledger = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)]}
+&LISTEN.CLINICVERIFY SR4 Money <smo>=^CLINICVERIFY *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];think [setq(c, extract(%0, 3, 1, |))];@switch [not(get(extract(%0, 1, 1, |)/sr.sin.presented))]=1,{@pemit [get(me/ref.clinics)] = CLINICRESULT [extract(%0, 1, 1, |)]|NOSIN},0,{&CLINIC.PENDING.[edit(num(extract(%0, 1, 1, |)),#,)] me = %qc;@trigger me/tr.verify = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)], [get(%qc/clinic.name)], tr.clinicdone, -}
+&LISTEN.LICENCE SR4 Money <smo>=^SHOPLICENCE *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@trigger me/tr.licencebuy = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)], [extract(%0, 3, 1, |)]
+&LISTEN.SHOPLEDGER SR4 Money <smo>=^SHOPLEDGER *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@switch [strmatch(parent(%#), [get(me/ref.shopparent)])]=1,{@trigger me/tr.setledger = [extract(%0, 1, 1, |)], [extract(%0, 2, 1, |)]}
+&LISTEN.VERIFY SR4 Money <smo>=^SINVERIFY *:&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@trigger me/tr.verify = [extract(%0, 1, 1)], [extract(%0, 2, 1)], [trim(extract(%0, 3, 10))], -
+&T.BANKNAME.BANKOFAMERICA SR4 Money <smo>=Bank of America
+&T.BANKNAME.FEDERATEDBANK SR4 Money <smo>=Federated Bank
+&T.BANKNAME.SEATTLEFIRST SR4 Money <smo>=Seattle First
+&T.BANKNAME.SHIAWASEFINANCIAL SR4 Money <smo>=Shiawase Financial
+&T.BANKS SR4 Money <smo>=seattlefirst bankofamerica shiawasefinancial federatedbank
+&T.COLLEGE SR4 Money <smo>=University of Washington|Seattle University|Bellevue College|Tacoma Community College|Seattle Central College|Green River College
+&T.CREDIT SR4 Money <smo>=secured credit account opened|utility account in good standing|commlink service contract active|vehicle loan payments current|small personal loan repaid in full|rent payments reported on time|credit balance carried and paid down|payroll deposit history steady
+&T.DIST SR4 Money <smo>=Downtown|Bellevue|Tacoma|Everett|Renton|Auburn|Redmond|Puyallup|Snohomish|Kent
+&T.EMP SR4 Money <smo>=Stuffer Shack|Aztechnology regional office|Lone Star precinct administration|Renraku service division|DocWagon dispatch|Knight Errant logistics|Federated-Boeing plant|Port of Seattle authority|GridGuide traffic operations|independent courier cooperative|Saeder-Krupp freight office|Shiawase consumer services
+&T.FIRST SR4 Money <smo>=Maria|James|Yuki|Carlos|Priya|Tom|Ingrid|Marcus|Aiko|Sarah|David|Lena|Omar|Greta|Kenji|Rosa
+&T.MED SR4 Money <smo>=vaccination series on file|appendectomy|fracture treated and healed|annual physical completed|dental work|vision screening|minor burn treatment|sprain treated|blood panel normal
+&T.REL SR4 Money <smo>=mother|father|sister|brother|aunt|uncle
+&T.SCHOOL SR4 Money <smo>=Roosevelt High School|Garfield High School|Rainier Beach High School|Bellevue High School|Lincoln High School|Everett High School|Renton High School|Auburn High School
+&T.TRAFFIC SR4 Money <smo>=speeding citation paid|parking fines paid|minor collision report filed|GridGuide violation warning issued
+&TR.ACCTOPEN SR4 Money <smo>=@switch %2=PASS,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.account.[lcstr(%3)], 0 %1;@pemit %0 = Account opened at Bank of %3, linked to SIN %1. Balance 0 nuyen.},1,{@pemit %0 = The bank declines to open the account - the SIN did not pass.}
+&TR.ACCTOPEN.BANKOFAMERICA SR4 Money <smo>=@trigger me/tr.acctopen2 = %0, %1, %2, Bank of America
+&TR.ACCTOPEN.FEDERATEDBANK SR4 Money <smo>=@trigger me/tr.acctopen2 = %0, %1, %2, Federated Bank
+&TR.ACCTOPEN.SEATTLEFIRST SR4 Money <smo>=@trigger me/tr.acctopen2 = %0, %1, %2, Seattle First
+&TR.ACCTOPEN.SHIAWASEFINANCIAL SR4 Money <smo>=@trigger me/tr.acctopen2 = %0, %1, %2, Shiawase Financial
+&TR.ACCTOPEN2 SR4 Money <smo>=@switch %2=PASS,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.account.[edit(lcstr(%3), %b, )], 0 %1;@pemit %0 = Account opened at %3 - linked to SIN %1. Balance 0 nuyen.},1,{@pemit %0 = %3 declines to open the account - the SIN did not pass verification.}
+&TR.ACMOVE SR4 Money <smo>=think [setq(a, lcstr(%1))];think [setq(b, extract(get(%0/sr.account.%qa), 1, 1))];think [setq(s, ifelse(strmatch(%3, dep), first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(u([get(me/ref.setter)]/f.stickbal, ##), %2)), ##, ))), first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(sub(get([get(me/ref.dict)]/stick.[get(##/item.tier)]), u([get(me/ref.setter)]/f.stickbal, ##)), %2)), ##, )))))];@switch 1=[not(isnum(%2))],{@pemit %0 = Amount must be a number.},[not(member(get(me/t.banks), %qa))],{@pemit %0 = That is not a bank we serve.},[not(%qs)],{@pemit %0 = You carry no credstick for the transfer.},[strmatch(%3, dep)],{think [setq(k, u([get(me/ref.setter)]/f.stickbal, %qs))];@switch [gte(%qk, %2)]=1,{@trigger me/tr.acmove2 = %0, %qa, %2, dep, %qs, %qk, %qb},0,{@pemit %0 = That stick holds only %qk nuyen.}},[strmatch(%3, wd)],{think [setq(c, sub(get([get(me/ref.dict)]/stick.[get(%qs/item.tier)]), u([get(me/ref.setter)]/f.stickbal, %qs)))];@switch [cand(gte(%qb, %2), gte(%qc, %2))]=1,{@trigger me/tr.acmove2 = %0, %qa, %2, wd, %qs, [u([get(me/ref.setter)]/f.stickbal, %qs)], %qb},0,{@pemit %0 = Refused: account balance %qb / stick headroom %qc.}}
+&TR.ACMOVE2 SR4 Money <smo>=think [setq(n, switch(%3, dep, sub(%5, %2), add(%5, %2)))];think [setq(m, switch(%3, dep, add(%6, %2), sub(%6, %2)))];@trigger me/tr.setledger = %4, [strcat(get(%4/item.ledger), %b, secs(), :, switch(%3, dep, -%2, +%2), :, %qn, :, bank)];@trigger [get(me/ref.writer)]/tr.set = %0, sr.account.%1, %qm [extract(get(%0/sr.account.%1), 2, 1)];@trigger [get(me/ref.writer)]/tr.set = %0, sr.account.%1.log, [extract(strcat(secs(), :, %3, :, %2, :, %qm, %b, get(%0/sr.account.%1.log)), 1, 10)];@pemit %0 = [switch(%3, dep, Deposited, Withdrew)] %2 nuyen [switch(%3, dep, to, from)] the Bank of [get(me/t.bankname.%1)] account. New balance: %qm nuyen.
+&TR.CLINICDONE SR4 Money <smo>=think [setq(c, get(me/clinic.pending.[edit(num(%0),#,)]))];@switch [not(%qc)]=0,{&CLINIC.PENDING.[edit(num(%0),#,)] me =;@pemit [get(me/ref.clinics)] = CLINICRESULT %0|%2}
+&TR.GENHIST SR4 Money <smo>=@switch [hasattr(%0, sr.sin.%1.history)]=1,{@pemit %2=History already on file for SIN %1.},0,{think [setq(n, ifelse(hasattr(%0, sr.sin.%1.number), get(%0/sr.sin.%1.number), u([get(me/ref.setter)]/f.sinnum, %0, %1)))];@trigger me/tr.genhist2 = %0, %1, %qn, %2}
+&TR.GENHIST2 SR4 Money <smo>=think [setq(s, strcat(extract(%2, 2, 1, -), extract(%2, 3, 1, -), extract(%2, 4, 1, -)))];think [setq(s, strcat(%qs, %qs, %qs))];think [setq(d, edit(ifelse(get(%0/sr.sin.%1.dob), get(%0/sr.sin.%1.dob), 2050-01-01), -, ))];think [setq(y, mid(%qd, 0, 4))];think [setq(r, extract(get(%0/sr.sin.%1), 2, 1))];think [setq(i, 0)];think [setq(e, )];@trigger me/tr.genhist3 = %0, %1, %2, %qs, %qy, %qr, %qi, %qe, %3
+&TR.GENHIST3 SR4 Money <smo>=think [setq(i, %6)];think [setq(e, %7)];think [setq(a, extract(get(me/t.dist), add(mod(mid(%3, %qi, 2), words(get(me/t.dist), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, ifelse(%qe, |, ), add(%4, 1), -, add(mod(mid(%3, %qi, 2), 12), 1), -, add(mod(mid(%3, add(%qi, 2), 2), 28), 1), ~record~Registry file opened - stub record with issuing authority))];think [setq(i, add(%qi, 4))];@switch [gte(%5, 3)]=1,{@trigger me/tr.genhist4 = %0, %1, %3, %4, %5, %qi, %qe, %8},0,{@trigger me/tr.genhist9 = %0, %1, %qe, %8}
+&TR.GENHIST4 SR4 Money <smo>=think [setq(i, %5)];think [setq(e, %6)];think [setq(a, extract(get(me/t.dist), add(mod(mid(%2, %qi, 2), words(get(me/t.dist), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 21), u([get(me/ref.timefunctions)]/system-year)), -03-14~address~Prior residence in %qa district - lease on file))];think [setq(s, extract(get(me/t.school), add(mod(mid(%2, %qi, 2), words(get(me/t.school), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 18), u([get(me/ref.timefunctions)]/system-year)), -06-20~education~Graduated [capstr(%qs)]))];think [setq(m, extract(get(me/t.emp), add(mod(mid(%2, %qi, 2), words(get(me/t.emp), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 19), u([get(me/ref.timefunctions)]/system-year)), -02-01~employment~Hired by %qm - payroll record active))];think [setq(m, extract(get(me/t.med), add(mod(mid(%2, %qi, 2), words(get(me/t.med), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 24), u([get(me/ref.timefunctions)]/system-year)), -09-09~medical~%qm))];think [setq(c, extract(get(me/t.credit), add(mod(mid(%2, %qi, 2), words(get(me/t.credit), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 26), u([get(me/ref.timefunctions)]/system-year)), -05-17~credit~[capstr(%qc)]))];think [setq(c, extract(get(me/t.credit), add(mod(mid(%2, %qi, 2), words(get(me/t.credit), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 30), u([get(me/ref.timefunctions)]/system-year)), -11-02~credit~[capstr(%qc)]))];@switch [gte(%4, 5)]=1,{@trigger me/tr.genhist5 = %0, %1, %2, %3, %qi, %qe, %7},0,{@trigger me/tr.genhist9 = %0, %1, %qe, %7}
+&TR.GENHIST5 SR4 Money <smo>=think [setq(i, %4)];think [setq(e, %5)];think [setq(a, extract(get(me/t.dist), add(mod(mid(%2, %qi, 2), words(get(me/t.dist), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 12), u([get(me/ref.timefunctions)]/system-year)), -07-23~address~Earlier residence in %qa district - utility accounts closed clean))];think [setq(c, extract(get(me/t.college), add(mod(mid(%2, %qi, 2), words(get(me/t.college), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 22), u([get(me/ref.timefunctions)]/system-year)), -06-15~education~Completed studies at %qc))];think [setq(m, extract(get(me/t.emp), add(mod(mid(%2, %qi, 2), words(get(me/t.emp), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 27), u([get(me/ref.timefunctions)]/system-year)), -04-11~employment~Later employment with %qm))];think [setq(m, extract(get(me/t.med), add(mod(mid(%2, %qi, 2), words(get(me/t.med), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 31), u([get(me/ref.timefunctions)]/system-year)), -01-27~medical~%qm))];think [setq(c, extract(get(me/t.credit), add(mod(mid(%2, %qi, 2), words(get(me/t.credit), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 33), u([get(me/ref.timefunctions)]/system-year)), -08-19~credit~[capstr(%qc)]))];think [setq(t, extract(get(me/t.traffic), add(mod(mid(%2, %qi, 2), words(get(me/t.traffic), |)), 1), 1, |))];think [setq(i, add(%qi, 2))];think [setq(e, strcat(%qe, |, min(add(%3, 34), u([get(me/ref.timefunctions)]/system-year)), -10-05~record~[capstr(%qt)]))];think [setq(f, extract(get(me/t.first), add(mod(mid(%2, %qi, 2), words(get(me/t.first), |)), 1), 1, |))];think [setq(l, extract(get(me/t.rel), add(mod(mid(%2, add(%qi, 2), 2), words(get(me/t.rel), |)), 1), 1, |))];think [setq(i, add(%qi, 4))];think [setq(e, strcat(%qe, |, min(add(%3, 36), u([get(me/ref.timefunctions)]/system-year)), -12-01~family~Next of kin on file - %qf (relation %ql)))];@trigger me/tr.genhist9 = %0, %1, %qe, %6
+&TR.GENHIST9 SR4 Money <smo>=@switch [hasattr(%0, sr.sin.%1.number)]=0,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.number, [u([get(me/ref.setter)]/f.sinnum, %0, %1)]},1,{};@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.history, %2;@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.issued, [u([get(me/ref.timefunctions)]/system-year)];@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.registry, [ifelse(get(%0/sr.sin.%1.authority), get(%0/sr.sin.%1.authority), UCAS)] Registry;@pemit %3 = Backstopped history generated for SIN %1 (rating-scaled legend on file).
+&TR.LICENCEBUY SR4 Money <smo>=think [setq(s, first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(u([get(me/ref.setter)]/f.stickbal, ##), 400)), ##, ))))];think [setq(b, switch(1, strmatch(%2, black), 0, not(get(%0/sr.sin.presented)), 1, not(%qs), 2, or(hasattr(%0, sr.sinlic.[get(%0/sr.sin.presented)].%1), hasattr(%0, sr.sinlic.%1)), 3, 4))];@switch %qb=0,{@pemit %0 = Licences are not sold here.},1,{@pemit %0 = Present a SIN first (+sin/present) - a licence attaches to a SIN.},2,{@pemit %0 = No credstick you carry covers the 400 yen licence fee.},3,{@pemit %0 = Your presented SIN already carries a %1 licence.},4,{@trigger me/tr.setledger = %qs, [strcat(get(%qs/item.ledger), %b, secs(), :, -400, :, sub(u([get(me/ref.setter)]/f.stickbal, %qs), 400), :, shop)];@trigger [get(me/ref.writer)]/tr.set = %0, sr.sinlic.[get(%0/sr.sin.presented)].%1, 4;@pemit %0 = Licence issued: %1 (Rating 4) attached to SIN [get(%0/sr.sin.presented)] for 400 yen.}
+&TR.SETLEDGER SR4 Money <smo>=&ITEM.LEDGER %0 = %1
+&TR.SHOWHIST SR4 Money <smo>=@pemit %0 = SIN HISTORY - %1 (bearer view - know your legend):;@pemit %0 = [iter(get(%0/sr.sin.%1.history), [space(2)]##, |, %r)]
+&TR.STICKMOVE SR4 Money <smo>=think [setq(x, u([get(me/ref.setter)]/f.stickbal, %0))];think [setq(y, u([get(me/ref.setter)]/f.stickbal, %1))];@trigger me/tr.setledger = %0, [strcat(get(%0/item.ledger), %b, secs(), :, -%2, :, sub(%qx, %2), :, %3)];@trigger me/tr.setledger = %1, [strcat(get(%1/item.ledger), %b, secs(), :, +%2, :, add(%qy, %2), :, %3)];@pemit %4 = Moved %2 nuyen (class: %3). Balances now [sub(%qx, %2)] / [add(%qy, %2)].
+&TR.SWTEST SR4 Money <smo>=@switch %0=PASS,{@pemit %1 = BRANCH-A},FAIL,{@pemit %1 = BRANCH-B},TIE,{@pemit %1 = BRANCH-C}
+&TR.V2TEST SR4 Money <smo>=think [setq(f, u([get(me/ref.roller)]/f.rollres, 3, 0))];think [setq(v, u([get(me/ref.roller)]/f.rollres, 4, 0))];think [setq(h, sub(extract(%qf, 2, 1, |), extract(%qv, 2, 1, |)))];@pemit %0 = f=%qf v=%qv h=%qh result=[switch(1, gt(%qh, 0), PASS, lt(%qh, 0), FAIL, TIE)]
+&TR.VERIFY SR4 Money <smo>=think [setq(p, ifelse(cand(%4, not(strmatch(%4, -))), %4, get(%0/sr.sin.presented)))];@switch [not(%qp)]=1,{@trigger [get(me/ref.roller)]/tr.secret = SIN CHECK at %2: [name(%0)] presented NO SIN., [lwho()];@pemit %0 = The scanner finds no SIN broadcast from your commlink.},0,{@trigger me/tr.verify2 = %0, %qp, %1, %2, %3}
+&TR.VERIFY2 SR4 Money <smo>=think [setq(k, extract(get(%0/sr.sin.%1), 1, 1))];think [setq(r, extract(get(%0/sr.sin.%1), 2, 1))];think [setq(b, extract(get(%0/sr.sin.%1), 3, 1))];think [setq(s, get(%0/sr.sin.%1.status))];think [setq(z, switch(1, strmatch(%qs, burned), B, strmatch(%qk, fake), F, strmatch(%qk, criminal), C, G))];@switch %qz=B,{@trigger me/tr.verifydone = %0, %1, %2, %3, BURNED, 0, %4},F,{think [setq(f, u([get(me/ref.roller)]/f.rollres, %qr, 0))];think [setq(v, u([get(me/ref.roller)]/f.rollres, %2, 0))];think [setq(h, sub(extract(%qf, 2, 1, |), extract(%qv, 2, 1, |)))];@trigger me/tr.verifydone = %0, %1, %2, %3, [switch(1, gt(%qh, 0), PASS, lt(%qh, 0), FAIL, TIE)], %qh, %4},C,{@trigger me/tr.verifydone = %0, %1, %2, %3, CRIMINAL, 0, %4},G,{@trigger me/tr.verifydone = %0, %1, %2, %3, PASS, 0, %4}
+&TR.VERIFYDONE SR4 Money <smo>=think [setq(l, strcat(secs(), :, %3, :, %2, :, %4, :, %5, %b, ifelse(hasattr(%0, sr.sin.%1.vlog), get(%0/sr.sin.%1.vlog), )))];@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.vlog, [extract(%ql, 1, 12)];@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.lastcheck, %4;@switch %4=PASS,{@pemit %0 = Your SIN checks out at %3.},FAIL,{think [setq(b, add(extract(get(%0/sr.sin.%1), 3, 1), 1))];@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1, [extract(get(%0/sr.sin.%1), 1, 1)] [extract(get(%0/sr.sin.%1), 2, 1)] %qb;@switch [gte(%qb, 3)]=1,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.status, burned;@trigger [get(me/ref.roller)]/tr.secret = SIN BURNED at %3: [name(%0)] SIN %1 hit exposure threshold (burn %qb) and is now burned., [lwho()]},0,{};@trigger [get(me/ref.roller)]/tr.secret = SIN CHECK FAILED at %3: [name(%0)] SIN %1 failed verification (margin %5, burn now %qb)., [lwho()];@pemit %0 = The scanner light stays red at %3. Whoever is watching has questions for you.},TIE,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.sin.%1.flag, INTERROGATION;@trigger [get(me/ref.roller)]/tr.secret = SIN CHECK TIE at %3: [name(%0)] SIN %1 - interrogation outcome. Legend sample: [extract(get(%0/sr.sin.%1.history), 1, 1, |)] // [extract(get(%0/sr.sin.%1.history), 2, 1, |)], [lwho()];@pemit %0 = The check at %3 stalls - the officer wants to ask you a few questions about your background.},BURNED,{@trigger [get(me/ref.roller)]/tr.secret = BURNED SIN PRESENTED at %3: [name(%0)] SIN %1 is burned and was flagged., [lwho()];@pemit %0 = The scanner at %3 rejects the SIN outright - that identity is burned.},CRIMINAL,{@trigger [get(me/ref.roller)]/tr.secret = CRIMINAL SIN at %3: [name(%0)] presented criminal SIN %1., [lwho()];@pemit %0 = Your criminal SIN registers at %3.};@switch [not(strmatch(%6, -))]=1,{@trigger me/%6 = %0, %1, %4},0,{};@switch [hasattr(%0, sr.sin.%1.history)]=0,{@trigger me/tr.genhist = %0, %1, %0},1,{}
+@set SR4 Money <smo>=INHERIT
+@set SR4 Money <smo>=MONITOR
+%% NOTE: the DIAG.* attributes above are the diagnostics stamp
+%% targets (see vael-diag.txt for the convention and the reader).
+%% They ship at their initial values; the live object's counters are
+%% runtime state and are not shipped.
+
+%% --------------------------------------------------------------------
+%% OBJECT: Renraku Arcology SIN Scanner <ARC-SCAN>
+%% System: SR4-MONEY
+%% Purpose: Worked example of a verification listener: answers a SINSCAN token (presented by the engine when a character presents a SIN at a checkpoint) and hands the presented SIN to Money's SINVERIFY chain. Copy this pattern for any checkpoint, door or clinic desk.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.SINSCAN Renraku Arcology SIN Scanner <ARC-SCAN>=^SINSCAN *:@pemit %0 = The arches chirp softly as they read your presented SIN. Renraku thanks you for your compliance.; &scan.count me = [add(default(me/scan.count, 0), 1)];@pemit [get(me/ref.money)] = SINVERIFY %0 4 Renraku Arcology Checkpoint
+@set Renraku Arcology SIN Scanner <ARC-SCAN>=MONITOR
+%% (The scanner's SCAN.COUNT on the source game is a runtime counter
+%% and is not shipped.)
+
+%% ====================================================================
+%% CONFIG — money/SIN wiring
+%% ====================================================================
+%% Money's cross-references. REF.CLINICS and REF.SHOPPARENT
+%% are FORWARD references — vael-clinics-npc-sr4.txt and
+%% vael-shops-gear-sr4.txt set them in their CONFIG steps.
+
+%% (set later) &REF.CLINICS SR4 Money <smo>=#<DBREF:SR4 Clinics>
+&REF.DICT SR4 Money <smo>=#<DBREF:SR4 Data Dictionary>
+&REF.ROLLER SR4 Money <smo>=#<DBREF:SR4 Roller>
+&REF.SETTER SR4 Money <smo>=#<DBREF:SR4 Stat Setter>
+%% (set later) &REF.SHOPPARENT SR4 Money <smo>=#<DBREF:SR4 Shop>
+&REF.STICKPARENT SR4 Money <smo>=#<DBREF:Certified Credstick>
+&REF.TIMEFUNCTIONS SR4 Money <smo>=#<DBREF:Keran's Time Functions>
+&REF.WRITER SR4 Money <smo>=#<DBREF:SR4 Writer>
+&REF.MONEY Renraku Arcology SIN Scanner <ARC-SCAN>=#<DBREF:SR4 Money>
+
+%% Registry line (Boot Fixups):
+&REGISTRY.MONEY SR4 Boot Fixups <sbf>=CS-1 Money engine SR4 Money <smo>: SIN history generator, verification chain (SINVERIFY token; scanner/clinic callbacks), accounts + ledger (all movements classed), licence holdings and purchase chain. Credstick verbs live on the credstick item parent (vael-chargen-sr4.txt).
+
+%% ====================================================================
+%% HELP TEXT — player tier to text/plushelp.txt, staff tier to
+%% text/staffhelp.txt, then reload the help index. (The +sin, +sin/set, +sin/present
+%% topics themselves ship with the engine package's help block.)
+%% ====================================================================
+
+& +sin/history
++sin/history <sin id>
+  Shows the backstopped history on file for one of your SINs - the legend a
+  verifier's questions are drawn from. Generated the first time it is needed
+  (here, or at a verification) from the identity fields on the SIN; depth
+  scales with the SIN's rating (SR4A pp. 266-267). Once a history exists,
+  the SIN's identity fields are LOCKED: re-issue the fake to change them.
+  See also: +sin, +sin/set, +sin/log
+& +sin/log
++sin/log <sin id>
+  Shows the verification log for one of your SINs: every check ever run
+  against it, newest first - when, where, the verifier's rating, the result
+  (PASS / FAIL / TIE / BURNED / CRIMINAL) and the margin. Three failures
+  burn a fake SIN for good (SR4A pp. 266-267).
+  See also: +sin/history, +sin/present
+& +account
++account
++account/open <bank>=<sin id>
++account/deposit <bank>=<amount>
++account/withdraw <bank>=<amount>
+  Registered bank accounts, tied to a SIN. Opening runs a real SIN
+  verification at the bank (rating 3): PASS opens, FAIL declines, a TIE
+  stalls the opening. Deposits and withdrawals move nuyen between the
+  account and your credsticks, ledgered on both sides. Banks: Seattle
+  First, Bank of America, Shiawase Financial, Federated Bank.
+  See also: +sin, +sin/present
+& +credstick
+------------------------------------------------------------------------------
+stick                       (examine a credstick you hold: serial, tier,
+                             cap, balance, and its transaction ledger)
+stick <serial> pay <person>=<amount>
+                            (pay someone in the room from that stick)
+stick <serial> transfer <serial>=<amount>
+                            (move nuyen to another stick you carry)
+stick <serial> split <amount>
+                            (split <amount> onto a new certified stick)
+stick <serial> merge <serial>
+                            (merge another stick you carry into this one)
+
+  Credsticks are physical objects. A certified stick is a bearer
+  instrument: whoever holds it holds the money, and its balance can
+  never exceed its tier cap (Standard 5,000 / Silver 20,000 / Gold
+  100,000 / Platinum 500,000 / Ebony 1,000,000). Every movement is
+  written to the stick's own ledger with a source class (chargen-grant,
+  transfer, bank, shop, and so on) - the balance you see is derived
+  from that ledger, and the ledger is your receipt. Registered money
+  lives in bank accounts instead: see +help +account.
+  See also: +sin, +account, +shop
+-----------------------------------------------------------------------------
+
+%% --- staff tier ---
+& +sin
+------------------------------------------------------------------------------
+STAFF: SIN ADJUDICATION (CS-1, Money #622)
+
+  Verification is an opposed test: the presented fake SIN's rating
+  against the verifier's rating, rolled on the shared roller.
+  Outcomes and what staff do with them:
+    PASS      - nothing to do.
+    FAIL      - the SIN's burn counter rises; at burn 3+ the SIN is
+                burned. Players can see their own burn count.
+    TIE       - INTERROGATION flag: the bearer is detained in fiction
+                and staff get an alert carrying two samples from the
+                SIN's generated history. Play the interrogation from
+                the legend (+sin/history on the character); the bearer
+                only fails it by contradicting their own legend.
+    BURNED    - a burned SIN presented again: rejected, staff alerted.
+    CRIMINAL  - passes the check but staff are alerted. Arrest and
+                record outcomes run through Jobs, not the scanner.
+    NO SIN    - scanners report it and alert staff.
+  Staff alerts arrive as private messages to connected staff (by
+  design - game code never posts to channels). Every verification is
+  logged on the character (sr.sin.<id>.vlog; +sin/log).
+  +sin/verify <character>=<rating> runs a check at a chosen rating.
+  HISTORY: generated deterministically from the SIN number, depth by
+  rating (1-2 shell, 3-4 a life, 5-6 a lived life). Once a history
+  exists the identity is LOCKED - +sin/set refuses changes. Do not
+  hand-edit sr.* attributes; fixes go through the Writer (#32) and
+  are recorded in the tranche findings.
+  Book: SR4A pp. 266-267, 331.
+-----------------------------------------------------------------------------
+& +money
+------------------------------------------------------------------------------
+STAFF: MONEY, CREDSTICKS, ACCOUNTS (CS-1, Money #622)
+
+  The ledger is the truth. A credstick's balance is DERIVED from its
+  ITEM.LEDGER (entries: secs:delta:balance-after:source-class); no
+  code path deletes a balance, and staff never edit a ledger by hand
+  to "fix" money - a wrong balance means a wrong entry, and the fix
+  is a compensating entry with a class, recorded in findings.
+  Source classes in use: chargen-grant, transfer, person, bank, shop.
+  (The EC economy tranches normalise this taxonomy; entries written
+  before then keep their class strings.)
+  Registered accounts live on #622 (sr.acct.<bank>.<sin id>); opening
+  one runs a rating-3 verification of the presented SIN. Deposits and
+  withdrawals move through the same double-sided ledger discipline.
+  Disputes: read the stick's ledger with the player (+help +credstick
+  shows them how), reconcile both sides, and log the outcome in a Job.
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — as a wizard, with a throwaway character:
+%% 1. Give the character a SIN and read it back (the character
+%%    needs chargen funds for the fake's cost — rating x 1,000
+%%    nuyen, drawn on the chargen resources pool):
+%%      @force TestRunner=+cg/start human
+%%      @force TestRunner=+cg/resources 4
+%%      @force TestRunner=+sin fake=4
+%%      @force TestRunner=+sin
+%%      @force TestRunner=+sin/history fake1
+%%    Expect: a full generated history — and run +sin/history
+%%    fake1 twice: the history is deterministic, both runs
+%%    identical. (+sin/set <sinid>/<field>=<value> then edits
+%%    identity fields on the record.)
+%% 2. Account + ledger:
+%%      @force TestRunner=+account
+%%    Expect: balance and recent ledger lines (classed).
+%% 3. Verification chain: place the scanner in the room with the
+%%    character. Presenting marks the SIN as the presented one:
+%%      @force TestRunner=+sin/present fake1
+%%    The checkpoint side then hands the scanner its token — the
+%%    scanner is a ^listen object and the token must arrive as an
+%%    exact-text message (a checkpoint object pemits it; as a
+%%    wizard you can simulate the checkpoint):
+%%      @pemit <scanner>=SINSCAN <character dbref>
+%%    Expect: the scanner chirps, its SCAN.COUNT increments, it
+%%    hands SINVERIFY to Money, Money rolls the verification
+%%    (verifier rating 4 for this scanner), and the result is
+%%    vlogged (+sin/log fake1 shows the check, PASS or FAIL —
+%%    either is a working chain; the roll is a real opposed test).
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Shadowrun is a
+%% trademark of The Topps Company / Catalyst Game Labs — fan work
+%% for a private game.
+%% ================================================================
