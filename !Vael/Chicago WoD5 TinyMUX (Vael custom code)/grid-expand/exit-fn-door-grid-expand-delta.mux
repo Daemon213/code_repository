@@ -1,0 +1,17 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA record : FN.DOOR evaluation locks on gated exits (EXITS-1)
+@@ GRID-EXPAND-1 / EXITS-1 - the five exits that gained an FN.DOOR
+@@ evaluation lock calling the Grid Door Locks <gdl> #409 toggles.
+@@ Exits are game data and are not base-exported; this file is the
+@@ complete record of the code change. Source: diff of
+@@ checkpoint-gridexpand-final vs checkpoint-tranched-final
+@@ (offline unload, 2026-11-28). Values as stored at gridexpand-final;
+@@ exit #114 and #157 were later composed with REP-1 gates - see
+@@ rep1/grid-hooks-rep1-delta.mux for their current form.
+@@ ========================================================================
+&FN.DOOR Up;u=[get(#409/door.vip)]
+&FN.DOOR Out;out;exit=[get(#409/door.velvet)]
+&FN.DOOR Out;out;exit=[get(#409/door.chantry)]
+&FN.DOOR Out;out;exit=[get(#409/door.penthouse)]
+&FN.DOOR North - Naperville;naperville=[get(#409/door.forge)]
