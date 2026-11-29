@@ -1,0 +1,515 @@
+%% ====================================================================
+%% SR4 RANDOM EVENTS — the ambient events engine (EV-1)
+%% File: vael-random-events-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% The city breathes: a self-driven pulse (300s, SHIPPED OFF — +event/start arms it) picks a spot on the grid and a row from the event catalogue, spawns short-lived actor NPCs from archetype rows, plays the scene in beats, lets players intervene (speech to the actors works — they carry copied ^listen attributes on the NPC pattern), and cleans up after itself. Event types are DATA rows: vendor rows, buskers, scanner dares, ganger shakedowns, train delays — and shop robbery, whose hook debits a shop's float through the EVENTROB token (ledger class: event) and can be intervened in. The catalogue, the archetypes and the source game's 36 grid spots ship in the DATA section; spots are keyed to YOUR rooms on install. LISTEN-FIX RECORD: an earlier build of this system had a defect where actors' copied ^listen attributes did not fire on player speech; it was traced to three causes in the event code/data (a numeric eq() guard on a dbref string, comma-separated keyword data corrupting the speech gate, and answer fall-through) and FIXED on the source game before this package was exported — the shipped code is the fixed code. Standing rule it produced: never guard a ^listen with eq(%#, me)/neq(%#, me); compare with strmatch.
+%%
+%% Commands provided: +event, +event/start, +event/stop, +event/pause, +event/resume, +event/on, +event/off, +event/fire, +event/cleanup (staff tier)
+%%
+%% Requirements: vael-sr4-engine-sr4.txt, vael-money-sin-sr4.txt (ledger), vael-shops-gear-sr4.txt (EVENTROB targets) and vael-clinics-npc-sr4.txt (the NPC parent the actors clone) installed first; vael-weather-time-sr4.txt provides the clock. TinyMUX 2.12. The driver ships OFF.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only)
+%%
+%%   SR4 Events            (source #657)  the events global
+%%   Seneca Dive Till      (source #668)  worked example of a
+%%        non-shop EVENTROB target (a bar till with the debit
+%%        listener + trigger copied on — ^listen does not inherit)
+%%
+%% DEPENDENCIES BY TOKEN: shops and tills answer EVENTROB;
+%% actors are children of the NPC parent; robbery proceeds move
+%% through Money's ledger. All three are wired in CONFIG.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 Events=10
+@create Seneca Dive Till=10
+@tel SR4 Events=#2
+%% The till example goes behind a bar on your grid; park it in
+%% the Master Room until placed:
+@tel Seneca Dive Till=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Events
+%% System: SR4-EVENTS
+%% Purpose: SR4 Events global <sev> - EV-1 ambient events engine (RANDOM-EVENTS-SPEC). Data rows on this object; actors are temporary NPC-parent children. Staff: +event. Pull-based DIAG.* state.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.EVENT SR4 Events=$+event:@switch [hasflag(%#, wizard)]=1,{@pemit %# = EVENTS - enabled: [get(me/ev.enabled)] driver: [get(me/ev.driver)] diag runs: [get(me/diag.runs)] last: [get(me/diag.lastevent)]%rLOG (newest first):%r[iter(get(me/ev.log), ##, |, %r)]%rRUMOR PENDING: [get(me/ev.rumorlog)]},0,{@pemit %# = Staff only.}
+&CMD.EVENTCLEAN SR4 Events=$+event/cleanup:@switch [hasflag(%#, wizard)]=1,{@trigger me/tr.sweep;@pemit %# = Stale-event sweep run.},0,{@pemit %# = Staff only.}
+&CMD.EVENTFIRE SR4 Events=$+event/fire *:@switch [hasflag(%#, wizard)]=1,{@switch [not(match(get(me/ev.rows), %0))]=1,{@pemit %# = No such event row. Rows: [get(me/ev.rows)]},0,{@trigger me/tr.fire = [loc(%#)], %0, 1;@pemit %# = Firing %0 here.}},0,{@pemit %# = Staff only.}
+&CMD.EVENTOFF SR4 Events=$+event/off:@switch [hasflag(%#, wizard)]=1,{&EV.ENABLED me = 0;@pemit %# = Ambient events OFF.},0,{@pemit %# = Staff only.}
+&CMD.EVENTON SR4 Events=$+event/on:@switch [hasflag(%#, wizard)]=1,{&EV.ENABLED me = 1;@pemit %# = Ambient events ON.},0,{@pemit %# = Staff only.}
+&CMD.EVENTPAUSE SR4 Events=$+event/pause *:@switch [hasflag(%#, wizard)]=1,{@switch [strmatch(%0, here)]=1,{&EV.PAUSE.ROOM.[loc(%#)] me = 1;@pemit %# = Events paused in this room. (+event/resume here to lift.)},0,{&EV.PAUSE.DIST.[edit(%0, %b, _)] me = 1;@pemit %# = Events paused for district: %0}},0,{@pemit %# = Staff only.}
+&CMD.EVENTRESUME SR4 Events=$+event/resume *:@switch [hasflag(%#, wizard)]=1,{@switch [strmatch(%0, here)]=1,{&EV.PAUSE.ROOM.[loc(%#)] me =;@pemit %# = Events resumed in this room.},0,{&EV.PAUSE.DIST.[edit(%0, %b, _)] me =;@pemit %# = Events resumed for district: %0}},0,{@pemit %# = Staff only.}
+&CMD.EVENTSTART SR4 Events=$+event/start:@switch [hasflag(%#, wizard)]=1,{&EV.DRIVER me = 1;@trigger me/tr.drive;@pemit %# = Event driver started (pulse every [get(me/ev.pulsesecs)]s).},0,{@pemit %# = Staff only.}
+&CMD.EVENTSTOP SR4 Events=$+event/stop:@switch [hasflag(%#, wizard)]=1,{&EV.DRIVER me = 0;@pemit %# = Event driver stopping at the next pulse boundary.},0,{@pemit %# = Staff only.}
+&DIAG.LASTERROR SR4 Events=-
+&DIAG.LASTEVENT SR4 Events=installed
+&DIAG.LASTRUN SR4 Events=0
+&DIAG.RUNS SR4 Events=0
+&DIAG.STATE SR4 Events=built
+&LISTEN.EVENTINTERVENE SR4 Events=^EVENTINTERVENE *:@switch [strmatch(parent(%#), [get(me/ref.npcparent)])]=1,{think [setq(m, extract(%0, 1, 1, |))];think [setq(a, get(me/ev.active.%qm))];@switch [not(%qa)]=0,{&EV.ACTIVE.%qm me = [extract(%qa, 1, 3, |)]|1|[extract(%qa, 5, 2, |)];&EV.INTNAME.%qm me = [extract(%0, 2, 1, |)]},1,}
+&LISTEN.EVENTROBRESULT SR4 Events=^EVENTROBRESULT *:@switch [hasattr(%#, shop.float)]=1,{think [setq(m, extract(%0, 1, 1, |))];think [setq(t, extract(%0, 2, 1, |))];think [setq(a, get(me/ev.active.%qm))];@switch [not(%qa)]=0,{&EV.ACTIVE.%qm me = [extract(%qa, 1, 4, |)]|%qt|[ifelse(%qt, 0, 1)]},1,}
+&OBJ.HEADER SR4 Events=SR4 Events global <sev> - EV-1 ambient events engine (RANDOM-EVENTS-SPEC). Data rows on this object; actors are temporary NPC-parent children. Staff: +event. Pull-based DIAG.* state.
+&TPL.INTERVENE SR4 Events=^*:@switch [and(strmatch(type(%#), PLAYER), not(strmatch(%#, me)), not(strmatch(%0, <OOC>*)), get(me/ev.actor), match(get(me/ev.active.[loc(me)]), *[num(me)]*, |))]=1,{@switch [or(strmatch(lcstr(%0), *draw*), strmatch(lcstr(%0), *attack*), strmatch(lcstr(%0), *shoot*), strmatch(lcstr(%0), *shot*), strmatch(lcstr(%0), *gun*), strmatch(lcstr(%0), *pistol*), strmatch(lcstr(%0), *weapon*), strmatch(lcstr(%0), *shout*), strmatch(lcstr(%0), *yell*), strmatch(lcstr(%0), *stop*), strmatch(lcstr(%0), *freeze*), strmatch(lcstr(%0), *knife*), strmatch(lcstr(%0), *blade*), strmatch(lcstr(%0), *aim*), strmatch(lcstr(%0), *fire*), strmatch(lcstr(%0), *hands up*))]=1,{@pemit me = EVENTINTERVENE [loc(me)]|[name(%#)];&EV.ACTOR me = 0}}
+&TR.BEAT SR4 Events=@switch [not(get(me/ev.active.%0))]=0,{think [setq(a, get(me/ev.active.%0))];@switch [extract(%qa, 4, 1, |)]=1,{@trigger me/tr.deliver = %0, %qa, [get(me/ev.%1.scatter)];@switch [and(strmatch(get(me/ev.%1.hook), robbery:*), gt(extract(%qa, 5, 1, |), 0))]=1,{@trigger me/tr.drop = %0, [div(extract(%qa, 5, 1, |), 2)]},0,;@trigger me/tr.end = %0, %1, 1},0,{think [setq(t, ifelse(and(eq(%2, 3), extract(%qa, 6, 1, |), get(me/ev.%1.beat.3.empty)), get(me/ev.%1.beat.3.empty), get(me/ev.%1.beat.%2)))];@trigger me/tr.deliver = %0, %qa, %qt;@switch [and(eq(%2, 2), strmatch(get(me/ev.%1.hook), robbery:*))]=1,{think [setq(s, first(iter(lcon(%0), [ifelse(hasattr(##, shop.float), ##, )], , )))];@switch [not(%qs)]=0,{@pemit %qs = EVENTROB [extract(get(me/ev.%1.hook), 2, 1, :)]},1,},0,;think [setq(w, trim(iter(lcon(%0), [ifelse(and(strmatch(type(##), PLAYER), not(hasflag(##, WIZARD))), name(##), )], , ), %b))];@switch [strmatch(%qw, [get(me/ev.wit.%0)])]=0,{&EV.WIT.%0 me = [trim(strcat(get(me/ev.wit.%0), %b, %qw))]}}},1,
+&TR.DELIVER SR4 Events=@switch [not(%2)]=1,,0,{think [setq(g, first(%2, |))];think [setq(l, extract(%qg, 1, 1, ~))];think [setq(k, extract(%qg, 2, 1, ~))];think [setq(t, extract(%qg, 3, 99, ~))];think [setq(a, extract(%1, 3, 1, |))];@switch [%ql]=0,{@remit %0 = %qt},1,{@force [elements(%qa, %ql)] = [ifelse(strmatch(%qk, say), "[%qt]", :%qt)]};@trigger me/tr.deliver = %0, %1, [rest(%2, |)]}
+&TR.DESTROY SR4 Events=@switch [not(%0)]=1,,0,{@destroy [first(%0)];@trigger me/tr.destroy = [rest(%0)]}
+&TR.DRIVE SR4 Events=@switch [get(me/ev.driver)]=1,{@wait [get(me/ev.pulsesecs)] = {@trigger me/tr.drive;@trigger me/tr.pulse}}
+&TR.DROP SR4 Events=@create Certified Credstick;think [setq(c, lastcreate(me, thing))];@parent %qc = [get(me/ref.stickparent)];@tel %qc = %0;&ITEM.LEDGER %qc = [secs()]:%1:%1:event;&ITEM.HOLDER %qc =;&DESC %qc = A certified credstick, scuffed from the street. Bearer instrument - whoever holds it, owns it.;@remit %0 = In the scramble, a certified credstick clatters to the ground.
+&TR.END SR4 Events=@switch [not(get(me/ev.active.%0))]=0,{think [setq(a, get(me/ev.active.%0))];think [setq(t, extract(%qa, 5, 1, |))];think [setq(o, ifelse(strmatch(get(me/ev.%1.hook), robbery:*), ifelse(gt(%qt, 0), strcat(float -, %qt), till empty or no float), none))];think [setq(o, ifelse(%2, strcat(%qo, %b, intervened by [get(me/ev.intname.%0)]), %qo))];@switch [get(me/ev.%1.rumor)]=1,{&EV.RUMORLOG me = [trim(strcat(get(me/ev.rumorlog), %b, |, %b, secs(), :, %1, :, %0))]},0,;&EV.LOG me = [extract(strcat(secs(), :, %1, :, name(%0), :, ifelse(get(me/ev.wit.%0), get(me/ev.wit.%0), NONE), :, %qo, |, get(me/ev.log)), 1, 12, |)];&DIAG.LASTEVENT me = [secs()] %1 ended at [name(%0)] (%qo);@trigger me/tr.destroy = [extract(%qa, 3, 1, |)];&EV.ACTIVE.%0 me =;&EV.WIT.%0 me =;&EV.INTNAME.%0 me =},1,
+&TR.FIRE SR4 Events=@switch [and(not(get(me/ev.active.%0)), get(me/ev.enabled))]=1,{&EV.BUILDING.%0 me =;@trigger me/tr.spawn = %0, [get(me/ev.%1.cast)], %1},0,
+&TR.FIRE2 SR4 Events=think [setq(a, get(me/ev.building.%0))];think [setq(w, trim(iter(lcon(%0), [ifelse(and(strmatch(type(##), PLAYER), not(hasflag(##, WIZARD))), name(##), )], , ), %b))];think [setq(d, ifelse(strmatch(get(me/ev.%1.cdclass), long), 5400, 1800))];&EV.ACTIVE.%0 me = %1|[secs()]|%qa|0|-1|0;&EV.WIT.%0 me = %qw;&EV.CDUNTIL.%0 me = [add(secs(), %qd)];&DIAG.LASTEVENT me = [secs()] %1 fired at [name(%0)];&EV.BUILDING.%0 me =;@trigger me/tr.beat = %0, %1, 1;@wait 40 = {@trigger me/tr.beat = %0, %1, 2};@wait 80 = {@trigger me/tr.beat = %0, %1, 3};@wait 115 = {@trigger me/tr.end = %0, %1, 0}
+&TR.PICK SR4 Events=@switch [not(get(me/ev.cand))]=1,,0,{think [setq(t, 0)];think [iter(get(me/ev.cand), [setq(t, add(%qt, extract(##, 2, 1, :)))], , )];think [setq(r, die(1, %qt))];think [setq(a, 0)];think [setq(p, )];think [iter(get(me/ev.cand), [ifelse(and(not(%qp), gt(setq(a, add(%qa, extract(##, 2, 1, :))), %qr)), setq(p, ##), )], , )];think [setq(m, extract(%qp, 1, 1, :))];@switch [and(%qm, neq(extract(get(me/ev.spot.%qm), 1, 1, |), %0))]=1,{think [setq(d, extract(get(me/ev.spot.%qm), 1, 1, |))];think [setq(g, extract(get(me/ev.spot.%qm), 3, 99, |))];think [setq(b, extract(get(me/ev.spot.%qm), 2, 1, |))];think [setq(h, u([get(me/ref.timefunctions)]/system-hour))];think [setq(n, or(gte(%qh, 22), lt(%qh, 5)))];think [setq(o, )];think [iter(get(me/ev.rows), [ifelse(and(get(me/ev.##.enabled), or(strmatch(%qg, *[get(me/ev.##.tag1)]*), and(get(me/ev.##.tag2), strmatch(%qg, *[get(me/ev.##.tag2)]*))), or(not(get(me/ev.##.bands)), match(get(me/ev.##.bands), %qb))), setq(o, strcat(%qo, %b, ##, :, mul(get(me/ev.##.weight), ifelse(%qn, ifelse(get(me/ev.##.night), 2, 1), ifelse(get(me/ev.##.night), 1, 2))))), )], , )];think [setq(o, trim(%qo))];@switch [not(%qo)]=0,{think [setq(t, 0)];think [iter(%qo, [setq(t, add(%qt, extract(##, 2, 1, :)))], , )];think [setq(r, die(1, %qt))];think [setq(a, 0)];think [setq(w, )];think [iter(%qo, [ifelse(and(not(%qw), gt(setq(a, add(%qa, extract(##, 2, 1, :))), %qr)), setq(w, extract(##, 1, 1, :)), )], , )];@switch [not(%qw)]=0,{&EV.LASTDISTRICT me = %qd;&EV.CAND me = [remove(get(me/ev.cand), %qp)];@trigger me/tr.fire = %qm, %qw, 0},1,},1,}}
+&TR.PULSE SR4 Events=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];@trigger me/tr.sweep;@switch [get(me/ev.enabled)]=1,{think [setq(c, )];think [iter(get(me/ev.spots), [ifelse(and(not(get(me/ev.active.##)), not(get(me/ev.pause.room.##)), not(get(me/ev.pause.dist.[edit(extract(get(me/ev.spot.##), 1, 1, |), %b, _)])), gte(secs(), ifelse(get(me/ev.cduntil.##), get(me/ev.cduntil.##), 0))), setq(c, strcat(%qc, %b, ##, :, ifelse(iter(lcon(##), [ifelse(and(strmatch(type(%i0), PLAYER), hasflag(%i0, CONNECTED)), 1, )], , ), 30, 10))), )], , )];think [setq(c, trim(%qc))];&EV.CAND me = %qc;@trigger me/tr.pick = ;@wait 2 = {@trigger me/tr.pick = [get(me/ev.lastdistrict)]}}
+&TR.SPAWN SR4 Events=think [setq(a, ifelse(words(%1), first(%1), ))];@switch [gte(words(%1), 1)]=1,{@create [get(me/arch.%qa.name)];think [setq(c, lastcreate(me, thing))];@parent %qc = [get(me/ref.npcparent)];@set %qc = MONITOR;@tel %qc = %0;&NPC.WORDS %qc = [get(me/arch.%qa.words)];&NPC.LINES %qc = [get(me/arch.%qa.lines)];&NPC.LINES.DEFAULT %qc = [first(get(me/arch.%qa.lines), |)];&NPC.HOURS %qc = 0-24;&NPC.SHIFT %qc = day;&DESC %qc = [get(me/arch.%qa.desc)];&LISTEN.SPEECH %qc = [get([get(me/ref.npcparent)]/listen.speech)];&LISTEN.GREET %qc = [get([get(me/ref.npcparent)]/listen.greet)];&LISTEN.INTERVENE %qc = [get(me/tpl.intervene)];&EV.ACTOR %qc = 1;&EV.BUILDING.%0 me = [trim(strcat(get(me/ev.building.%0), %b, %qc))];@trigger me/tr.spawn = %0, [rest(%1)], %2},0,{@trigger me/tr.fire2 = %0, %2}
+&TR.STALENEXT SR4 Events=@switch [not(get(me/ev.stalelist))]=1,,0,{think [setq(m, first(get(me/ev.stalelist)))];@trigger me/tr.destroy = [extract(get(me/ev.active.%qm), 3, 1, |)];&EV.ACTIVE.%qm me =;&EV.WIT.%qm me =;&EV.STALELIST me = [rest(get(me/ev.stalelist))];@trigger me/tr.stalenext}
+&TR.SWEEP SR4 Events=think [setq(s, trim(iter(get(me/ev.spots), [ifelse(and(get(me/ev.active.##), gt(sub(secs(), extract(get(me/ev.active.##), 2, 1, |)), 900)), ##, )], , )))];@switch [not(%qs)]=0,{&EV.STALELIST me = %qs;@trigger me/tr.stalenext},1,
+@set SR4 Events=INHERIT
+@set SR4 Events=MONITOR
+%% NOTE: EV.RUMORLOG and the per-spot cooldown/state attributes on
+%% the live global are runtime state and are not shipped. EV.SPOTS
+%% ships empty — CONFIG explains how your own spot list is built.
+
+%% --------------------------------------------------------------------
+%% OBJECT: Seneca Dive Till
+%% System: SR4-EVENTS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&DESC Seneca Dive Till=The till behind the bar.
+&LISTEN.EVENTROB Seneca Dive Till=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&SHOP.FLOAT Seneca Dive Till=3000
+&SHOP.NAME Seneca Dive Till=Seneca Dive Till
+&TR.EVENTDEBIT Seneca Dive Till=@switch [gt(%0, 0)]=1,{think [setq(a, min(get(me/shop.float), %0))];think [setq(f, sub(get(me/shop.float), %qa))];&SHOP.FLOAT me = %qf;&SHOP.EVENTLOG me = [trim(strcat(get(me/shop.eventlog), %b, secs(), :, -%qa, :, %qf, :, event))];@pemit [get(me/ref.events)] = EVENTROBRESULT [loc(me)]|%qa},0,{@pemit [get(me/ref.events)] = EVENTROBRESULT [loc(me)]|0}
+@set Seneca Dive Till=MONITOR
+%% ====================================================================
+%% CONFIG — events wiring
+%% ====================================================================
+%% Events global cross-references:
+
+&REF.NPCPARENT SR4 Events=#<DBREF:SR4 NPC>
+&REF.STICKPARENT SR4 Events=#<DBREF:Certified Credstick>
+&REF.TIMEFUNCTIONS SR4 Events=#<DBREF:Keran's Time Functions>
+&REF.EVENTS Seneca Dive Till=#<DBREF:SR4 Events>
+
+%% Shops' robbery listeners (shipped commented-forward in
+%% vael-shops-gear-sr4.txt) go live now:
+&REF.EVENTS SR4 Shop=#<DBREF:SR4 Events>
+&REF.EVENTS Weapons World=#<DBREF:SR4 Events>
+&REF.EVENTS Bargain Basement=#<DBREF:SR4 Events>
+&REF.EVENTS Crime Mall=#<DBREF:SR4 Events>
+&REF.EVENTS Cathode Glow=#<DBREF:SR4 Events>
+
+%% Money's registry + the events registry line:
+&REGISTRY.EVENTS SR4 Boot Fixups <sbf>=EV-1 ambient events on SR4 Events: self-driven pulse (ships OFF; +event/start arms it), catalogue + archetypes as data rows, actor NPCs on the NPC parent, robbery hook debits shop floats via the EVENTROB token (ledger class event).
+
+%% SPOTS: after loading the DATA section's spot table, write one
+%% EV.SPOT row per room on the Events global and list your rooms
+%% in EV.SPOTS, e.g.:
+%%   &EV.SPOT.#<room dbref> SR4 Events=<District>|<security rating>|<kind>
+%%   &EV.SPOTS SR4 Events=#<room1> #<room2> ...
+%% Kinds used by the catalogue: street bar shop clinic transit market.
+
+%% ====================================================================
+%% DATA SECTION — the event catalogue, actor archetypes,
+%% and the source game's spot table.
+%% EV.<TYPE>.* rows define an event type (spots it can
+%% fire at, weights, beats, hooks, rumour flag); ARCH.*
+%% rows define an actor archetype (name pool, words,
+%% lines). Add a row set in the same shape to add an
+%% event or an archetype — never new code.
+%% ====================================================================
+
+&ARCH.BOUNCER.DESC SR4 Events=A bouncer built like a vending machine, arms folded.
+&ARCH.BOUNCER.LINES SR4 Events=Out. Now.|Trouble stays outside tonight.
+&ARCH.BOUNCER.NAME SR4 Events=Bouncer
+&ARCH.BOUNCER.WORDS SR4 Events=bouncer door
+&ARCH.BUSKER.DESC SR4 Events=A busker with a battered guitar and an amp older than they are.
+&ARCH.BUSKER.LINES SR4 Events=Requests cost extra, omae.|That one is for the rain.
+&ARCH.BUSKER.NAME SR4 Events=Busker
+&ARCH.BUSKER.WORDS SR4 Events=busker music song guitar
+&ARCH.COMMUTER.DESC SR4 Events=A commuter clutching a briefcase and a fading patience.
+&ARCH.COMMUTER.LINES SR4 Events=Every day. Every single day.|Is this line even moving?
+&ARCH.COMMUTER.NAME SR4 Events=Commuter
+&ARCH.COMMUTER.WORDS SR4 Events=commuter rider passenger traveller
+&ARCH.COURIER.DESC SR4 Events=A courier with a sealed case chained to one wrist.
+&ARCH.COURIER.LINES SR4 Events=I am already late, I am already late-|Sign here. Just sign here.
+&ARCH.COURIER.NAME SR4 Events=Courier
+&ARCH.COURIER.WORDS SR4 Events=courier runner messenger
+&ARCH.CUSTOMER.DESC SR4 Events=A hungry-looking local in layered synth-leather.
+&ARCH.CUSTOMER.LINES SR4 Events=I was here first.|You call this a queue?
+&ARCH.CUSTOMER.NAME SR4 Events=Customer
+&ARCH.CUSTOMER.WORDS SR4 Events=customer buyer
+&ARCH.DRIVER.DESC SR4 Events=A transit driver with thousand-yard eyes and a thermos.
+&ARCH.DRIVER.LINES SR4 Events=Step back from the doors.|Fares. Have them ready.
+&ARCH.DRIVER.NAME SR4 Events=Transit Driver
+&ARCH.DRIVER.WORDS SR4 Events=driver operator
+&ARCH.DRUNK.DESC SR4 Events=A drunk in a stained coat, swaying like a metronome.
+&ARCH.DRUNK.LINES SR4 Events=I paid for that drink. I PAID.|One more. One more and I go.
+&ARCH.DRUNK.NAME SR4 Events=Drunk
+&ARCH.DRUNK.WORDS SR4 Events=drunk sot
+&ARCH.FIXER.DESC SR4 Events=A fixer in a quiet coat, smiling at nothing.
+&ARCH.FIXER.LINES SR4 Events=Everything is negotiable. Everything.|You did not hear it from me.
+&ARCH.FIXER.NAME SR4 Events=Fixer
+&ARCH.FIXER.WORDS SR4 Events=fixer broker
+&ARCH.GANGER.DESC SR4 Events=A ganger in gang colours, knuckles wrapped, grin all teeth.
+&ARCH.GANGER.LINES SR4 Events=Nice spot you got here. Be a shame.|We are just talking. Talking is free.
+&ARCH.GANGER.NAME SR4 Events=Ganger
+&ARCH.GANGER.WORDS SR4 Events=ganger punk tough
+&ARCH.OFFICER.DESC SR4 Events=A Lone Star patrol officer, visor up, recorder light blinking.
+&ARCH.OFFICER.LINES SR4 Events=SIN, please. Routine check.|Keep your hands where I can see them.
+&ARCH.OFFICER.NAME SR4 Events=Patrol Officer
+&ARCH.OFFICER.WORDS SR4 Events=officer cop patrol stars
+&ARCH.RATPACK.DESC SR4 Events=A squirming pack of devil rats, bold as pigeons, twice the size.
+&ARCH.RATPACK.LINES SR4 Events=The pack freezes, whiskers working.|Dozens of eyes catch the light.
+&ARCH.RATPACK.NAME SR4 Events=Devil Rat Pack
+&ARCH.RATPACK.WORDS SR4 Events=rat rats pack
+&ARCH.ROBBER.DESC SR4 Events=A robber, face covered, pistol hand not quite steady.
+&ARCH.ROBBER.LINES SR4 Events=Nobody move and nobody gets hurt.|The money. All of it. Now.
+&ARCH.ROBBER.NAME SR4 Events=Robber
+&ARCH.ROBBER.WORDS SR4 Events=robber gunman stickup
+&ARCH.STREETKID.DESC SR4 Events=A street kid, maybe twelve, eyes everywhere at once.
+&ARCH.STREETKID.LINES SR4 Events=Was not me.|You a cop? You look like a cop.
+&ARCH.STREETKID.NAME SR4 Events=Street Kid
+&ARCH.STREETKID.WORDS SR4 Events=kid boy girl brat
+&ARCH.SUIT.DESC SR4 Events=A corporate suit, commlink earpiece in, shoes too clean for this street.
+&ARCH.SUIT.LINES SR4 Events=My time is billed by the minute.|This was not in the itinerary.
+&ARCH.SUIT.NAME SR4 Events=Corporate Suit
+&ARCH.SUIT.WORDS SR4 Events=suit mr ms sir manager
+&ARCH.VENDOR.DESC SR4 Events=An apron over street clothes, a vendor cart steaming beside them.
+&ARCH.VENDOR.LINES SR4 Events=Hot food, cold soykaf, no questions.|Mind the cart, it bites.
+&ARCH.VENDOR.NAME SR4 Events=Street Vendor
+&ARCH.VENDOR.WORDS SR4 Events=vendor food eats noodles
+&ARCH.VICTIM.DESC SR4 Events=A shaken local with their hands half-raised.
+&ARCH.VICTIM.LINES SR4 Events=Take it, take it, just do not-|I have kids. Please.
+&ARCH.VICTIM.NAME SR4 Events=Victim
+&ARCH.VICTIM.WORDS SR4 Events=victim man woman
+&EV.ARCHS SR4 Events=vendor customer busker streetkid drunk bouncer suit fixer commuter driver ganger robber victim officer courier ratpack
+&EV.BAR-ROBBERY.BEAT.1 SR4 Events=1~pose~shoulders in and puts a pistol on the bar like a full stop.
+&EV.BAR-ROBBERY.BEAT.2 SR4 Events=1~say~The money. All of it. Now. Glasses stay down, hands stay up.
+&EV.BAR-ROBBERY.BEAT.3 SR4 Events=1~pose~scoops the take one-handed and backs out into the night.
+&EV.BAR-ROBBERY.BEAT.3.EMPTY SR4 Events=1~say~That is it? That is the whole till?|1~pose~stares at the empty register and runs anyway.
+&EV.BAR-ROBBERY.CAST SR4 Events=robber
+&EV.BAR-ROBBERY.CDCLASS SR4 Events=long
+&EV.BAR-ROBBERY.ENABLED SR4 Events=1
+&EV.BAR-ROBBERY.HOOK SR4 Events=robbery:400
+&EV.BAR-ROBBERY.NIGHT SR4 Events=1
+&EV.BAR-ROBBERY.RUMOR SR4 Events=0
+&EV.BAR-ROBBERY.SCATTER SR4 Events=1~pose~runs, dropping part of the take on the way out.
+&EV.BAR-ROBBERY.TAG1 SR4 Events=bar
+&EV.BAR-ROBBERY.TAGS SR4 Events=bar
+&EV.BAR-ROBBERY.TITLE SR4 Events=Bar Robbery
+&EV.BAR-ROBBERY.WEIGHT SR4 Events=3
+&EV.BUILDING.#97 SR4 Events=#684
+&EV.BUSKER-SONG.BEAT.1 SR4 Events=1~pose~tunes one string, then another, and starts a song older than the Sprawl.
+&EV.BUSKER-SONG.BEAT.2 SR4 Events=1~pose~leans into the chorus, amp crackling, hat out for cred.
+&EV.BUSKER-SONG.BEAT.3 SR4 Events=1~say~For the rain, omae. It always rains.
+&EV.BUSKER-SONG.CAST SR4 Events=busker
+&EV.BUSKER-SONG.CDCLASS SR4 Events=short
+&EV.BUSKER-SONG.ENABLED SR4 Events=1
+&EV.BUSKER-SONG.HOOK SR4 Events=none
+&EV.BUSKER-SONG.NIGHT SR4 Events=0
+&EV.BUSKER-SONG.RUMOR SR4 Events=0
+&EV.BUSKER-SONG.SCATTER SR4 Events=1~pose~packs the guitar away in a hurry.
+&EV.BUSKER-SONG.TAG1 SR4 Events=street
+&EV.BUSKER-SONG.TAG2 SR4 Events=transit
+&EV.BUSKER-SONG.TAGS SR4 Events=street transit
+&EV.BUSKER-SONG.TITLE SR4 Events=Busker
+&EV.BUSKER-SONG.WEIGHT SR4 Events=8
+&EV.CDUNTIL.#331 SR4 Events=1795925230
+&EV.CDUNTIL.#94 SR4 Events=1795913929
+&EV.CDUNTIL.#97 SR4 Events=1795913811
+&EV.COURIER-SNATCH.BANDS SR4 Events=AAA AA A
+&EV.COURIER-SNATCH.BEAT.1 SR4 Events=1~pose~cuts through the crowd at a dead run, sealed case chained to one wrist.|2~pose~steps out of the flow right into the courier path.
+&EV.COURIER-SNATCH.BEAT.2 SR4 Events=2~pose~grabs for the case; the chain snaps the courier half round.|1~say~No no no - I am already late, I am already late-
+&EV.COURIER-SNATCH.BEAT.3 SR4 Events=1~pose~wrenches free and is gone into the crowd, case swinging.|2~pose~curses at the empty space and walks the other way, fast.
+&EV.COURIER-SNATCH.CAST SR4 Events=courier ganger
+&EV.COURIER-SNATCH.CDCLASS SR4 Events=long
+&EV.COURIER-SNATCH.ENABLED SR4 Events=1
+&EV.COURIER-SNATCH.HOOK SR4 Events=none
+&EV.COURIER-SNATCH.NIGHT SR4 Events=0
+&EV.COURIER-SNATCH.RUMOR SR4 Events=0
+&EV.COURIER-SNATCH.SCATTER SR4 Events=1~pose~is gone between two strangers.|2~pose~vanishes the other way.
+&EV.COURIER-SNATCH.TAG1 SR4 Events=street
+&EV.COURIER-SNATCH.TAGS SR4 Events=street
+&EV.COURIER-SNATCH.TITLE SR4 Events=Courier Snatch
+&EV.COURIER-SNATCH.WEIGHT SR4 Events=5
+&EV.DRIVER SR4 Events=0
+&EV.DRUNK-EJECTION.BEAT.1 SR4 Events=1~pose~knocks a glass off the bar and points at it like it betrayed him.|2~pose~stands up slowly from the door.
+&EV.DRUNK-EJECTION.BEAT.2 SR4 Events=2~say~Out. Now. You have had your last one twice.|1~say~I paid for that drink. I PAID.
+&EV.DRUNK-EJECTION.BEAT.3 SR4 Events=2~pose~walks the drunk to the door by one elbow, gentle as a crane.|1~pose~sags against the doorframe, arguing with the weather.
+&EV.DRUNK-EJECTION.CAST SR4 Events=drunk bouncer
+&EV.DRUNK-EJECTION.CDCLASS SR4 Events=short
+&EV.DRUNK-EJECTION.ENABLED SR4 Events=1
+&EV.DRUNK-EJECTION.HOOK SR4 Events=none
+&EV.DRUNK-EJECTION.NIGHT SR4 Events=1
+&EV.DRUNK-EJECTION.RUMOR SR4 Events=0
+&EV.DRUNK-EJECTION.SCATTER SR4 Events=2~pose~steps between everyone, arms wide.|1~pose~stumbles out fast.
+&EV.DRUNK-EJECTION.TAG1 SR4 Events=bar
+&EV.DRUNK-EJECTION.TAGS SR4 Events=bar
+&EV.DRUNK-EJECTION.TITLE SR4 Events=Drunk Ejection
+&EV.DRUNK-EJECTION.WEIGHT SR4 Events=8
+&EV.ENABLED SR4 Events=1
+&EV.FARE-DISPUTE.BEAT.1 SR4 Events=1~pose~slaps a dead fare card against the reader a third time.|2~pose~watches the reader, not the passenger.
+&EV.FARE-DISPUTE.BEAT.2 SR4 Events=2~say~Card is dead, omae. Cash, credstick, or the pavement.|1~say~It worked this morning. Your machine eats cards.
+&EV.FARE-DISPUTE.BEAT.3 SR4 Events=1~pose~digs out coins with theatrical slowness and drops them in one at a time.
+&EV.FARE-DISPUTE.CAST SR4 Events=commuter driver
+&EV.FARE-DISPUTE.CDCLASS SR4 Events=short
+&EV.FARE-DISPUTE.ENABLED SR4 Events=1
+&EV.FARE-DISPUTE.HOOK SR4 Events=none
+&EV.FARE-DISPUTE.NIGHT SR4 Events=0
+&EV.FARE-DISPUTE.RUMOR SR4 Events=0
+&EV.FARE-DISPUTE.SCATTER SR4 Events=2~pose~waves everyone aboard and closes the doors.|1~pose~jumps clear.
+&EV.FARE-DISPUTE.TAG1 SR4 Events=transit
+&EV.FARE-DISPUTE.TAGS SR4 Events=transit
+&EV.FARE-DISPUTE.TITLE SR4 Events=Fare Dispute
+&EV.FARE-DISPUTE.WEIGHT SR4 Events=7
+&EV.GANGER-SHAKEDOWN.BANDS SR4 Events=B C Z
+&EV.GANGER-SHAKEDOWN.BEAT.1 SR4 Events=1~pose~leans on the vendor cart like he owns the street under it.|3~pose~keeps wiping the same patch of counter, eyes down.
+&EV.GANGER-SHAKEDOWN.BEAT.2 SR4 Events=1~say~Nice spot you got here. Be a shame if the neighbourhood changed.|2~pose~cracks his knuckles, bored.
+&EV.GANGER-SHAKEDOWN.BEAT.3 SR4 Events=3~pose~slides a credstick across with a hand that only shakes a little.|1~pose~pockets it and saunters off like the king of the block.
+&EV.GANGER-SHAKEDOWN.CAST SR4 Events=ganger ganger vendor
+&EV.GANGER-SHAKEDOWN.CDCLASS SR4 Events=long
+&EV.GANGER-SHAKEDOWN.ENABLED SR4 Events=1
+&EV.GANGER-SHAKEDOWN.HOOK SR4 Events=none
+&EV.GANGER-SHAKEDOWN.NIGHT SR4 Events=1
+&EV.GANGER-SHAKEDOWN.RUMOR SR4 Events=0
+&EV.GANGER-SHAKEDOWN.SCATTER SR4 Events=1~pose~melts into the side street.|2~pose~is right behind him.|3~pose~sags with relief.
+&EV.GANGER-SHAKEDOWN.TAG1 SR4 Events=street
+&EV.GANGER-SHAKEDOWN.TAGS SR4 Events=street
+&EV.GANGER-SHAKEDOWN.TITLE SR4 Events=Ganger Shakedown
+&EV.GANGER-SHAKEDOWN.WEIGHT SR4 Events=6
+&EV.ID-CHECK.BANDS SR4 Events=AAA AA A
+&EV.ID-CHECK.BEAT.1 SR4 Events=1~pose~steps into the suit path, palm up, recorder light blinking.|2~pose~stops dead, commlink already in hand.
+&EV.ID-CHECK.BEAT.2 SR4 Events=1~say~SIN, please. Routine check, thirty seconds of your day.|2~say~I have a meeting. I have a very expensive meeting.
+&EV.ID-CHECK.BEAT.3 SR4 Events=1~pose~scans, nods once, and steps aside like a gate opening.|2~pose~walks on at exactly the speed limit of dignity.
+&EV.ID-CHECK.CAST SR4 Events=officer suit
+&EV.ID-CHECK.CDCLASS SR4 Events=short
+&EV.ID-CHECK.ENABLED SR4 Events=1
+&EV.ID-CHECK.HOOK SR4 Events=none
+&EV.ID-CHECK.NIGHT SR4 Events=0
+&EV.ID-CHECK.RUMOR SR4 Events=0
+&EV.ID-CHECK.SCATTER SR4 Events=1~pose~turns away to a call on the radio.|2~pose~hurries off.
+&EV.ID-CHECK.TAG1 SR4 Events=street
+&EV.ID-CHECK.TAGS SR4 Events=street
+&EV.ID-CHECK.TITLE SR4 Events=Patrol ID Check
+&EV.ID-CHECK.WEIGHT SR4 Events=6
+&EV.LOUD-FIXER.BEAT.1 SR4 Events=1~pose~leans across the table, voice climbing past careful.|2~pose~keeps smiling, palms flat on the table.
+&EV.LOUD-FIXER.BEAT.2 SR4 Events=1~say~That was NOT the deal and you know it.|2~say~Everything is negotiable. Sit down before the room learns your name.
+&EV.LOUD-FIXER.BEAT.3 SR4 Events=1~pose~throws a credstick on the table and walks out stiff-backed.|2~pose~pockets the stick, unhurried, and orders another drink.
+&EV.LOUD-FIXER.CAST SR4 Events=suit fixer
+&EV.LOUD-FIXER.CDCLASS SR4 Events=long
+&EV.LOUD-FIXER.ENABLED SR4 Events=1
+&EV.LOUD-FIXER.HOOK SR4 Events=none
+&EV.LOUD-FIXER.NIGHT SR4 Events=1
+&EV.LOUD-FIXER.RUMOR SR4 Events=1
+&EV.LOUD-FIXER.SCATTER SR4 Events=2~pose~raises a hand and the conversation simply ends.|1~pose~leaves at speed.
+&EV.LOUD-FIXER.TAG1 SR4 Events=bar
+&EV.LOUD-FIXER.TAGS SR4 Events=bar
+&EV.LOUD-FIXER.TITLE SR4 Events=Fixer Meeting Gone Loud
+&EV.LOUD-FIXER.WEIGHT SR4 Events=5
+&EV.PULSESECS SR4 Events=300
+&EV.RAT-PACK.BANDS SR4 Events=B C Z
+&EV.RAT-PACK.BEAT.1 SR4 Events=1~pose~boils out of a storm drain in a grey-brown wave and owns the gutter.
+&EV.RAT-PACK.BEAT.2 SR4 Events=1~pose~swarms a dropped food wrapper, squabbling in high, thin voices.
+&EV.RAT-PACK.BEAT.3 SR4 Events=1~pose~freezes as one animal at some distant sound, then pours back into the dark.
+&EV.RAT-PACK.CAST SR4 Events=ratpack
+&EV.RAT-PACK.CDCLASS SR4 Events=long
+&EV.RAT-PACK.ENABLED SR4 Events=1
+&EV.RAT-PACK.HOOK SR4 Events=none
+&EV.RAT-PACK.NIGHT SR4 Events=1
+&EV.RAT-PACK.RUMOR SR4 Events=0
+&EV.RAT-PACK.SCATTER SR4 Events=1~pose~explodes in every direction at once.
+&EV.RAT-PACK.TAG1 SR4 Events=street
+&EV.RAT-PACK.TAGS SR4 Events=street
+&EV.RAT-PACK.TITLE SR4 Events=Devil Rat Pack
+&EV.RAT-PACK.WEIGHT SR4 Events=5
+&EV.ROWS SR4 Events=vendor-row busker-song scanner-dare drunk-ejection loud-fixer train-delay fare-dispute ganger-shakedown rat-pack courier-snatch id-check shop-robbery bar-robbery transit-stickup
+&EV.SCANNER-DARE.BEAT.1 SR4 Events=1~pose~elbows the other and points at the security scanner down the street.|2~pose~shoves back, laughing too loud.
+&EV.SCANNER-DARE.BEAT.2 SR4 Events=1~say~Bet you two cred you will not touch it and run.|2~say~Bet you I will.
+&EV.SCANNER-DARE.BEAT.3 SR4 Events=2~pose~bolts, slaps the scanner housing, and vanishes round the corner whooping.|1~pose~doubles over laughing.
+&EV.SCANNER-DARE.CAST SR4 Events=streetkid streetkid
+&EV.SCANNER-DARE.CDCLASS SR4 Events=short
+&EV.SCANNER-DARE.ENABLED SR4 Events=1
+&EV.SCANNER-DARE.HOOK SR4 Events=none
+&EV.SCANNER-DARE.NIGHT SR4 Events=0
+&EV.SCANNER-DARE.RUMOR SR4 Events=0
+&EV.SCANNER-DARE.SCATTER SR4 Events=1~pose~scatters at the first shout.|2~pose~scatters the other way.
+&EV.SCANNER-DARE.TAG1 SR4 Events=street
+&EV.SCANNER-DARE.TAGS SR4 Events=street
+&EV.SCANNER-DARE.TITLE SR4 Events=Scanner Dare
+&EV.SCANNER-DARE.WEIGHT SR4 Events=6
+&EV.SHOP-ROBBERY.BEAT.1 SR4 Events=1~pose~comes through the door fast, pistol up, voice louder than the bell.|2~pose~stays at the door, watching the street.
+&EV.SHOP-ROBBERY.BEAT.2 SR4 Events=1~say~Nobody move and nobody gets hurt. The till. All of it. Now.|2~pose~holds a bag open at the counter, eyes on the door.
+&EV.SHOP-ROBBERY.BEAT.3 SR4 Events=1~pose~backs out with the bag, pistol sweeping once, and both of them are gone into the street.
+&EV.SHOP-ROBBERY.BEAT.3.EMPTY SR4 Events=1~say~Empty. The till is EMPTY. Unbelievable.|1~pose~kicks the counter once and both of them run for it.
+&EV.SHOP-ROBBERY.CAST SR4 Events=robber robber
+&EV.SHOP-ROBBERY.CDCLASS SR4 Events=long
+&EV.SHOP-ROBBERY.ENABLED SR4 Events=1
+&EV.SHOP-ROBBERY.HOOK SR4 Events=robbery:800
+&EV.SHOP-ROBBERY.NIGHT SR4 Events=1
+&EV.SHOP-ROBBERY.RUMOR SR4 Events=1
+&EV.SHOP-ROBBERY.SCATTER SR4 Events=1~pose~bolts, scattering part of the take.|2~pose~is already gone.
+&EV.SHOP-ROBBERY.TAG1 SR4 Events=shop
+&EV.SHOP-ROBBERY.TAGS SR4 Events=shop
+&EV.SHOP-ROBBERY.TITLE SR4 Events=Shop Robbery
+&EV.SHOP-ROBBERY.WEIGHT SR4 Events=4
+&EV.TRAIN-DELAY.BEAT.1 SR4 Events=1~pose~stares up at the departures board as the delay counter climbs again.|2~pose~shifts a heavy bag from shoulder to shoulder.
+&EV.TRAIN-DELAY.BEAT.2 SR4 Events=1~say~Forty minutes. Forty. The board is just making numbers up now.|2~say~Gridlock on the line, they said. Sure.
+&EV.TRAIN-DELAY.BEAT.3 SR4 Events=1~pose~sighs, sits on the bag, and gives up on the day entirely.
+&EV.TRAIN-DELAY.CAST SR4 Events=commuter commuter
+&EV.TRAIN-DELAY.CDCLASS SR4 Events=short
+&EV.TRAIN-DELAY.ENABLED SR4 Events=1
+&EV.TRAIN-DELAY.HOOK SR4 Events=none
+&EV.TRAIN-DELAY.NIGHT SR4 Events=0
+&EV.TRAIN-DELAY.RUMOR SR4 Events=0
+&EV.TRAIN-DELAY.SCATTER SR4 Events=1~pose~pushes through the crowd and is gone.|2~pose~follows the flow out.
+&EV.TRAIN-DELAY.TAG1 SR4 Events=transit
+&EV.TRAIN-DELAY.TAGS SR4 Events=transit
+&EV.TRAIN-DELAY.TITLE SR4 Events=Delayed Train Crowd
+&EV.TRAIN-DELAY.WEIGHT SR4 Events=8
+&EV.TRANSIT-STICKUP.BEAT.1 SR4 Events=1~pose~steps in close behind the victim, something hard pressed through a coat pocket.|2~pose~goes very still.
+&EV.TRANSIT-STICKUP.BEAT.2 SR4 Events=1~say~Wallet and watch. Quietly, and we both keep our evening.|2~say~Take it, take it, just do not-
+&EV.TRANSIT-STICKUP.BEAT.3 SR4 Events=1~pose~walks away unhurried, loot pocketed, one more commuter in the flow.|2~pose~sinks onto the bench, shaking.
+&EV.TRANSIT-STICKUP.CAST SR4 Events=robber victim
+&EV.TRANSIT-STICKUP.CDCLASS SR4 Events=long
+&EV.TRANSIT-STICKUP.ENABLED SR4 Events=1
+&EV.TRANSIT-STICKUP.HOOK SR4 Events=none
+&EV.TRANSIT-STICKUP.NIGHT SR4 Events=1
+&EV.TRANSIT-STICKUP.RUMOR SR4 Events=0
+&EV.TRANSIT-STICKUP.SCATTER SR4 Events=1~pose~breaks and runs.|2~pose~stays frozen a moment longer.
+&EV.TRANSIT-STICKUP.TAG1 SR4 Events=transit
+&EV.TRANSIT-STICKUP.TAGS SR4 Events=transit
+&EV.TRANSIT-STICKUP.TITLE SR4 Events=Transit Stick-Up
+&EV.TRANSIT-STICKUP.WEIGHT SR4 Events=4
+&EV.VENDOR-ROW.BEAT.1 SR4 Events=1~pose~waves a ladle at the newcomer, voice rising over the steam.|2~pose~jabs a finger at the cart, shouting about the price of noodles.
+&EV.VENDOR-ROW.BEAT.2 SR4 Events=2~say~That is theft, chummer. Actual theft, in a cup.|1~say~You want Barrens prices, go eat in the Barrens.
+&EV.VENDOR-ROW.BEAT.3 SR4 Events=1~pose~slaps a lid down and turns to the next customer, done.|2~pose~stalks off still arguing with the air.
+&EV.VENDOR-ROW.CAST SR4 Events=vendor customer
+&EV.VENDOR-ROW.CDCLASS SR4 Events=short
+&EV.VENDOR-ROW.ENABLED SR4 Events=1
+&EV.VENDOR-ROW.HOOK SR4 Events=none
+&EV.VENDOR-ROW.NIGHT SR4 Events=0
+&EV.VENDOR-ROW.RUMOR SR4 Events=0
+&EV.VENDOR-ROW.SCATTER SR4 Events=1~pose~drops the argument mid-sentence and wheels the cart away.|2~pose~hurries off.
+&EV.VENDOR-ROW.TAG1 SR4 Events=street
+&EV.VENDOR-ROW.TAG2 SR4 Events=market
+&EV.VENDOR-ROW.TAGS SR4 Events=street market
+&EV.VENDOR-ROW.TITLE SR4 Events=Vendor Row
+&EV.VENDOR-ROW.WEIGHT SR4 Events=10
+
+%% --- Spot table (source game, for reference) ---
+%% Source room dbref -> room name | spot row value.
+%% Write the equivalent rows for YOUR grid's rooms:
+%%   #103 The Seneca Dive - Bar | Downtown|B|bar
+%%   #139 Downtown Bellevue - Bellevue Way and NE 8th | Bellevue|AAA|street
+%%   #141 Angel Express - Nightclub | Bellevue|AAA|bar
+%%   #145 Cougar Mountain Hospital - Emergency Entrance | Bellevue|B|clinic
+%%   #206 Charles Royer Station | Tacoma|AA|transit
+%%   #207 Downtown Tacoma - Pacific Avenue | Tacoma|AA|street
+%%   #215 The Cathode Glow - Club | Tacoma|B|bar shop
+%%   #247 Downtown Everett - Broadway and Everett Avenue | Everett|A|street
+%%   #248 Everett Station | Everett|A|transit
+%%   #295 The Bawdy Lass - Pub | Snohomish|A|bar
+%%   #328 Touristville - Redmond Way | Redmond Barrens|B|street
+%%   #329 Aces - Bar | Redmond Barrens|B|bar
+%%   #330 The Hole in the Wall - Bar | Redmond Barrens|C|bar
+%%   #331 Bargain Basement - Store | Redmond Barrens|B|shop
+%%   #332 Glow City | Redmond Barrens|C|street
+%%   #333 The Plastic Jungles | Redmond Barrens|C|street
+%%   #335 Barrens Shelter and Street Clinic | Redmond Barrens|B|clinic
+%%   #369 Renton Center - Rainier Avenue | Renton|A|street
+%%   #378 Renton Valley Clinic | Renton|A|clinic
+%%   #409 Downtown Auburn - Main Street | Auburn|B|street
+%%   #419 Auburn General Clinic | Auburn|B|clinic
+%%   #492 Downtown Puyallup - Meridian Avenue | Puyallup Barrens|B|street
+%%   #493 The Crime Mall | Puyallup Barrens|C|shop
+%%   #497 Hell's Kitchen - The Ash Fields | Puyallup Barrens|C|street
+%%   #572 Ork Underground - The Market | Ork Underground|B|street market
+%%   #576 The Underground Clinic | Ork Underground|B|clinic
+%%   #579 The Warren Tavern | Ork Underground|B|bar
+%%   #86 Westlake Center Plaza | Downtown|AAA|street shop
+%%   #91 Pike Street and First Avenue | Downtown|AAA|street
+%%   #92 Pike Place Market - Main Arcade | Downtown|A|street market
+%%   #94 King Street Station | Downtown|B|transit
+%%   #95 Alaskan Way - The Waterfront | Downtown|A|street
+%%   #96 Capitol Hill - Broadway | Downtown|B|street
+%%   #97 Westlake Monorail Station | Downtown|AAA|transit
+%%   #98 Seattle Center Monorail Station | Downtown|AAA|transit
+%%   #99 Colman Dock - Ferry Terminal | Downtown|A|transit
+%% EV.BUILDING: source room #97 (Westlake Monorail Station) maps to building #684 (Busker) — indoor events borrow
+%%   the building's actor staging; set &EV.BUILDING.#<your room> SR4 Events=#<your staging room>
+%%   for any spot room that needs one.
+%% ====================================================================
+%% HELP TEXT — player tier to text/plushelp.txt, staff tier to
+%% text/staffhelp.txt, then reload the help index.
+%% ====================================================================
+
+& +event
+AMBIENT EVENTS
+
+The city is alive whether you are watching or not. From time to time,
+something happens around you: a vendor row, a busker, a patrol ID check,
+a robbery. These are ambient events - short scenes played by passers-by,
+meant as RP sparks. Talk to the people in them the way you talk to anyone:
+with " (say) and : (pose). They answer in kind.
+
+Most events change nothing but the mood. A few touch the world: a robbed
+shop really loses the nuyen. If you intervene in a crime - draw a weapon,
+shout the actors down - the event breaks up early, and a robbery may drop
+part of the take as a credstick on the ground. What happens next is yours
+to play; there is no coded combat resolution in an ambient event.
+
+See also: +clinic, +shop
+
+%% --- staff tier ---
+& +event
+AMBIENT EVENTS - STAFF
+
++event              State, last-events log, pending rumour seeds.
++event/fire <row>   Fire an event row now, in your room (GM scene-seeder;
+                    scope checks are skipped). Rows are listed by +event/fire
+                    with no valid row.
++event/pause here   Pause ambient events in this room (GM scenes).
++event/pause <district>  Pause a whole district (name with spaces is fine).
++event/resume here|<district>  Lift a pause.
++event/on | +event/off       Global ambient firing switch.
++event/start | +event/stop   The pulse driver (300s). After a server
+                    restart the driver must be re-armed with +event/start.
++event/cleanup      Sweep stale active events (also runs every pulse).
+
+Events emit to rooms only, never channels. Robberies debit the room's
+shop/till float through the money engine (ledger class: event).
+%% ================================================================
+%% VERIFICATION — as a wizard (driver ships OFF, arm it by hand):
+%% 1. Load one spot row for the room you are standing in:
+%%      &EV.SPOT.#<this room> SR4 Events=Downtown|B|street
+%%      &EV.SPOTS SR4 Events=#<this room>
+%% 2. Fire one event manually:
+%%      +event/fire vendor-row
+%%    Expect: an actor appears, plays the scene's beats in the
+%%    room, and despawns cleanly (+event shows the log line).
+%% 3. Speech: while a robbery or vendor event is live, SAY a line
+%%    containing one of the actor's keywords — the actor answers
+%%    in kind. (This is the listen-fix behaviour: it must fire.)
+%% 4. Robbery hook: fire shop-robbery at a spot whose room holds
+%%    a shop — the shop's float drops and Money's ledger gains a
+%%    class-event line.
+%% 5. +event/stop returns the driver to OFF.
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Shadowrun is a
+%% trademark of The Topps Company / Catalyst Game Labs — fan work
+%% for a private game.
+%% ================================================================
