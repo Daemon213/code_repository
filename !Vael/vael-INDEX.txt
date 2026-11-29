@@ -1,0 +1,53 @@
+%% vael-INDEX.txt — Vael packages for Daemon213/code_repository
+%% Standalone TinyMUX system files by Vael, built for Billy / Daemon Studios.
+%% Each file is self-contained and test-installed on a scratch db before listing.
+
+vael-acrophobia.txt — Generic TinyMUX — v1.0
+    Acrophobia <acro> — the acronym party game: join/start/submit/vote, shuffled anonymous voting, vote+sweep+speed scoring. One global object, no dependencies.
+vael-census-wod5.txt — Chicago WoD5 — v1.0
+vael-chargen-wod5.txt — Chicago WoD5 — v1.0
+vael-consent-wod5.txt — Chicago WoD5 — v1.0
+vael-door-locks-wod5.txt — Chicago WoD5 — v1.0
+vael-downtime-wod5.txt — Chicago WoD5 — v1.0
+vael-economy-wod5.txt — Chicago WoD5 — v1.0
+vael-engine-wod5.txt — Chicago WoD5 — v1.0
+vael-fc-wod5.txt — Chicago WoD5 — v1.0
+vael-garou-wod5.txt — Chicago WoD5 — v1.0
+vael-gear-wod5.txt — Chicago WoD5 — v1.0
+vael-ghoul-wod5.txt — Chicago WoD5 — v1.0
+vael-grid-wod5.txt — Chicago WoD5 — v1.0
+vael-housing-wod5.txt — Chicago WoD5 — v1.0
+vael-hunter-wod5.txt — Chicago WoD5 — v1.0
+vael-jobs-adaptations-wod5.txt — Chicago WoD5 — v1.0
+vael-keran-weather-time-wod5.txt — Chicago WoD5 — v1.0
+vael-kindred-wod5.txt — Chicago WoD5 — v1.0
+vael-knowledge-wod5.txt — Chicago WoD5 — v1.0
+vael-places-wod5.txt — Chicago WoD5 — v1.0
+vael-reputation-wod5.txt — Chicago WoD5 — v1.0
+vael-scene-wod5.txt — Chicago WoD5 — v1.0
+vael-shops-wod5.txt — Chicago WoD5 — v1.0
+vael-social-wod5.txt — Chicago WoD5 — v1.0
+vael-staff-wod5.txt — Chicago WoD5 — v1.0
+vael-vehicles-wod5.txt — Chicago WoD5 — v1.0
+vael-world-wod5.txt — Chicago WoD5 — v1.0
+vael-xp-wod5.txt — Chicago WoD5 — v1.0
+vael-sr4-engine-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    The SR4 core engine: Data Dictionary (all book data as cited rows), single-Writer write path, Stat Setter, Roller, Sheet, damage Tracks, Boot Fixups registry + accrual tick. Ships with one marked fix (CMD.HURT q-register collision, documented in-file).
+vael-chargen-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    SR4 CharGen (400 BP, f.bp accountant) with the gear-grant engine and Waiting-Room entry bridge; the Predator/Armor Jacket/Credstick item parents ship here.
+vael-money-sin-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    CS-1 money & SINs: SIN records with deterministic generated histories, the verification chain (SINVERIFY token bridge), credsticks with classed ledgers, licences; a placed SIN scanner ships as the worked checkpoint example.
+vael-shops-gear-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    CS-2 shops & gear: gear parent, shop parent (stock drawn from Dictionary rows by category, Availability sourcing rolls, licence gates, float + ledger accounting); four placed shops ship as worked examples.
+vael-clinics-npc-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    CS-3 clinics & the NPC engine: Clinics global, clinic parent, NPC parent (speech-prefix-aware listeners, copied ^listen sets on children); four clinics and their doctors ship as worked examples.
+vael-random-events-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    EV-1 ambient random events: self-driven pulse (ships OFF), spot table, actor archetypes with working speech listeners, robbery hooks into shop floats and Money's ledger; one shop till ships as an example.
+vael-census-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    +census add-on for the Sheet: live population counts derived from character records when run. Packaged per-game by design — the file separates the counting engine from the category table (metatype/path/SIN class) so the pattern is reusable.
+vael-diag.txt — Generic TinyMUX — v1.0
+    +diag: the game-agnostic diagnostics reader (on Boot Fixups) plus the DIAG.* stamp convention (LASTRUN/RUNS/LASTERROR/LASTEVENT) and entry-point guidance for stamping any global.
+vael-weather-time-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    Keran's Weather and Time, adapted (DERIVATIVE — Keran's credit first in-file): system-calendar mode locked 1:1 to the real Pacific date with the year reading 2072, REF.* dbref remapping, Seattle weather tables, room parents whose descriptions vary with season/time/weather. Adaptation list (8 items) in the header.
+vael-website-sr4.txt — Shadowrun: Seattle 2072 — v1.0
+    Companion-website package: the DataHaven-BC website bot's in-game side (registry line; the question set is exactly +census and published news) plus companion vael-website-sync.py — probe + bot questions + export.json + page renderer in one file; bot credentials read from a protected file at runtime, never embedded.
