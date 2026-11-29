@@ -1,0 +1,260 @@
+%% ====================================================================
+%% SR4 SHOPS & GEAR — shop parent, stock engine, generic gear parent
+%% File: vael-shops-gear-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% The retail layer for the SR4 engine. A shop is a child of one Shop parent carrying only SHOP.* data (name, market type — legal/grey/black, category list, float); its stock is not stored on the shop at all — it is the Data Dictionary's GEAR rows filtered live by the shop's categories, so a new book item appears in every matching shop the moment its row exists. Buying clones the item from its parent (weapon/armour/gear/credstick), runs the negotiation roll, checks licences through the Money engine's licence chain, moves the money through the ledger (class: shop) and writes the sale into the item's own ledger. Shops hold a float, answer the events system's robbery hook (EVENTROB debits the float, ledger class: event), and carry the diagnostics stamps. The generic Gear parent gives every non-weapon/armour item its examine verb; the four placed shops from the source game ship as worked examples.
+%%
+%% Commands provided: +shop, +shop/buy, +shop/sell, +shop/licence (player tier, in a room with a shop); gear (examine verb on generic gear items)
+%%
+%% Requirements: vael-sr4-engine-sr4.txt, vael-chargen-sr4.txt (item parents) and vael-money-sin-sr4.txt (ledger, licences, credsticks) installed first. vael-random-events-sr4.txt is optional: it arms the EVENTROB listener the shops already carry. TinyMUX 2.12.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only)
+%%
+%%   SR4 Gear              (source #641)  generic gear item parent
+%%   SR4 Shop              (source #642)  the shop parent / engine
+%%   Weapons World         (source #643)  example child — legal,
+%%        cats: weapon armour, placed in a Downtown gun shop room
+%%   Bargain Basement      (source #644)  example child — grey,
+%%        cats: weapon armour gear
+%%   Crime Mall            (source #645)  example child — black,
+%%        cats: weapon armour gear
+%%   Cathode Glow          (source #647)  example child — legal,
+%%        cats: gear
+%%
+%% The four children are INSTANCES: their SHOP.* data and starting
+%% floats ship as the worked examples they are; their placement
+%% rooms on the source grid do not (every game lays out its own
+%% grid). Copy the pattern to make a shop: @create a thing,
+%% @parent it to SR4 Shop, copy the EVENTROB listener onto it
+%% (^listen attributes do NOT inherit — this is load-bearing),
+%% set SHOP.NAME/TYPE/CATS/FLOAT, place it in a room.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 Gear=10
+@create SR4 Shop=10
+@tel SR4 Gear=#2
+@tel SR4 Shop=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Gear
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.EXAMINE SR4 Gear=$gear:@pemit %#=You check the [name(me)]: [get(me/item.stats)] (serial [get(me/item.serial)]).
+&DESC SR4 Gear=A piece of field gear. Its stats are on the item itself.
+@set SR4 Gear=INHERIT
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Shop
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.BUY SR4 Shop=$+shop/buy *:@trigger me/tr.buy = %#, %0
+&CMD.LICENCE SR4 Shop=$+shop/licence *:@pemit [get(me/ref.money)] = SHOPLICENCE %#|%0|[get(me/shop.type)]
+&CMD.LIST SR4 Shop=$+shop:@trigger me/tr.list = %#
+&CMD.SELL SR4 Shop=$+shop/sell *:@trigger me/tr.sell = %#, %0
+&DESC SR4 Shop=[get(me/shop.name)] - a coded shop counter. +shop lists stock, +shop/buy <item> buys, +shop/sell <item> sells back, +shop/licence <type> (legal shops) sells a licence for your presented SIN.
+&DIAG.LASTERROR SR4 Shop=never
+&DIAG.LASTEVENT SR4 Shop=diag pattern installed 2026-11-28
+&DIAG.LASTRUN SR4 Shop=0
+&DIAG.RUNS SR4 Shop=0
+&F.FINDKEY SR4 Shop=[first(iter(lattr([get(me/ref.dict)]/gear.*), ifelse(cand(strmatch(##, GEAR.*), not(strmatch(##, *.*.*))), ifelse(or(strmatch(lcstr(get([get(me/ref.dict)]/##.name)), *[lcstr(%0)]*), strmatch(lcstr(extract(##, 2, 1, .)), *[lcstr(%0)]*)), extract(##, 2, 1, .), ), )))]
+&LISTEN.EVENTROB SR4 Shop=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&TR.BUY SR4 Shop=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];think [setq(k, u([parent(me)]/f.findkey, %1))];think [setq(a, ifelse(%qk, get([get(me/ref.dict)]/gear.%qk.avail), -))];think [setq(n, ifelse(%qk, edit(edit(%qa, R, ), F, ), 0))];think [setq(p, ifelse(%qk, extract(get([get(me/ref.dict)]/gear.%qk), 1, 1), 0))];think [setq(s, first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(u([get(me/ref.setter)]/f.stickbal, ##), %qp)), ##, ))))];think [setq(b, switch(1, not(%qk), 0, not(member(get(me/shop.cats), get([get(me/ref.dict)]/gear.%qk.cat))), 0, cand(strmatch(%qa, *F), not(strmatch(get(me/shop.type), black))), 1, cand(strmatch(%qa, *R), strmatch(get(me/shop.type), legal), not(strmatch(get([get(me/ref.dict)]/gear.%qk.lic), -)), not(u([get(me/ref.money)]/f.haslic, %0, get([get(me/ref.dict)]/gear.%qk.lic)))), 2, not(%qs), 3, gt(%qn, 0), 4, 5))];@switch %qb=0,{@pemit %0 = We do not stock anything called %1.},1,{@pemit %0 = We cannot sell that here - it is Forbidden. Try a less legal market.},2,{@pemit %0 = That is Restricted: this shop needs a [get([get(me/ref.dict)]/gear.%qk.lic)] licence on your presented SIN. +shop/licence sells them.},3,{@pemit %0 = No credstick you carry covers [get([get(me/ref.dict)]/gear.%qk.name)] at %qp yen.},4,{@trigger me/tr.dobuy = %0, %qk, %qs, %qp, %qn},5,{@trigger me/tr.finishbuy = %0, %qk, %qs, %qp}
+&TR.DOBUY SR4 Shop=think [setq(r, u([get(me/ref.roller)]/f.rollres, u([get(me/ref.money)]/f.negpool, %0), 0))];@switch [gte(extract(%qr, 2, 1, |), %4)]=1,{@pemit %0 = The shop can source it (Availability [ %4 ] beaten with [extract(%qr, 2, 1, |)] hits).;@trigger me/tr.finishbuy = %0, %1, %2, %3},0,{@pemit %0 = No luck - the shop cannot source that right now (Availability [ %4 ], rolled [extract(%qr, 2, 1, |)] hits). Try again another day.}
+&TR.EVENTDEBIT SR4 Shop=@switch [gt(%0, 0)]=1,{think [setq(a, min(get(me/shop.float), %0))];think [setq(f, sub(get(me/shop.float), %qa))];&SHOP.FLOAT me = %qf;&SHOP.EVENTLOG me = [trim(strcat(get(me/shop.eventlog), %b, secs(), :, -%qa, :, %qf, :, event))];@pemit [get(me/ref.events)] = EVENTROBRESULT [loc(me)]|%qa},0,{@pemit [get(me/ref.events)] = EVENTROBRESULT [loc(me)]|0}
+&TR.FINISHBUY SR4 Shop=@pemit [get(me/ref.money)] = SHOPLEDGER %2|[strcat(get(%2/item.ledger), %b, secs(), :, -%3, :, sub(u([get(me/ref.setter)]/f.stickbal, %2), %3), :, shop)];&SHOP.FLOAT me = [add(get(me/shop.float), %3)];@create [get([get(me/ref.dict)]/gear.%1.name)];think [setq(c, lastcreate(me, thing))];@parent %qc = [get([get(me/ref.dict)]/gear.%1.parent)];&ITEM.HOLDER %qc = %0;&ITEM.SERIAL %qc = SR2072-[edit(num(%0), #, )]-[secs()];&ITEM.KEY %qc = %1;&ITEM.STATS %qc = [get([get(me/ref.dict)]/gear.%1.stats)];&ITEM.AMMO %qc = [ifelse(get([get(me/ref.dict)]/gear.%1.ammo), get([get(me/ref.dict)]/gear.%1.ammo), 0)];@tel %qc = %0;@pemit %0 = You buy [get([get(me/ref.dict)]/gear.%1.name)] for %3 yen. It is in your inventory.
+&TR.LIST SR4 Shop=@pemit %0 = [get(me/shop.name)] ([get(me/shop.type)] market) - stock:;@pemit %0 = [iter(sort(lattr([get(me/ref.dict)]/gear.*)), ifelse(cand(strmatch(##, GEAR.*), not(strmatch(##, *.*.*)), member(get(me/shop.cats), get([get(me/ref.dict)]/##.cat))), strcat(get([get(me/ref.dict)]/##.name), %b-%b, extract(get([get(me/ref.dict)]/##), 1, 1), %byen%b(Avail [get([get(me/ref.dict)]/##.avail)]) - [get([get(me/ref.dict)]/##.stats)]), ), , %r)]
+&TR.SELL SR4 Shop=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs), 1)];think [setq(k, u([parent(me)]/f.findkey, %1))];think [setq(i, first(iter(lcon(%0), ifelse(cand(member([get(me/ref.predparent)] [get(me/ref.jacketparent)] [get(me/ref.gearparent)], parent(##)), strmatch(get(##/item.key), %qk)), ##, ))))];think [setq(p, ifelse(%qi, div(mul(extract(get([get(me/ref.dict)]/gear.%qk), 1, 1), switch(get(me/shop.type), black, 30, 50)), 100), 0))];think [setq(s, first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(sub(get([get(me/ref.dict)]/stick.[get(##/item.tier)]), u([get(me/ref.setter)]/f.stickbal, ##)), %qp)), ##, ))))];think [setq(b, switch(1, not(%qi), 0, lt(get(me/shop.float), %qp), 1, not(%qs), 3, 2))];@switch %qb=0,{@pemit %0 = You are not carrying any shop-bought %1 to sell.},1,{@pemit %0 = The shop cannot cover %qp yen for that today.},3,{@pemit %0 = None of your credsticks has room for %qp yen.},2,{@pemit [get(me/ref.money)] = SHOPLEDGER %qs|[strcat(get(%qs/item.ledger), %b, secs(), :, +%qp, :, add(u([get(me/ref.setter)]/f.stickbal, %qs), %qp), :, shop)];&SHOP.FLOAT me = [sub(get(me/shop.float), %qp)];@tel %qi = me;&ITEM.HOLDER %qi = me;@pemit %0 = Sold: [name(%qi)] for %qp yen ([switch(get(me/shop.type), black, 30, 50)] percent of book).}
+@set SR4 Shop=INHERIT
+%% NOTE: the Shop parent's DIAG.* attributes are the diagnostics
+%% stamp targets (vael-diag.txt documents the convention). They ship
+%% at initial values; TR.BUY / TR.SELL stamp them on every sale.
+
+%% --------------------------------------------------------------------
+%% EXAMPLE SHOPS — create the children, parent them,
+%% and set their data. (Skip any you don't want.)
+%% --------------------------------------------------------------------
+@create Weapons World=10
+@parent Weapons World=#<DBREF:SR4 Shop>
+@create Bargain Basement=10
+@parent Bargain Basement=#<DBREF:SR4 Shop>
+@create Crime Mall=10
+@parent Crime Mall=#<DBREF:SR4 Shop>
+@create Cathode Glow=10
+@parent Cathode Glow=#<DBREF:SR4 Shop>
+
+%% --------------------------------------------------------------------
+%% OBJECT: Weapons World
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.EVENTROB Weapons World=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&SHOP.CATS Weapons World=weapon armour
+&SHOP.FLOAT Weapons World=50425
+&SHOP.NAME Weapons World=Weapons World
+&SHOP.TYPE Weapons World=legal
+@set Weapons World=INHERIT
+@set Weapons World=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: Bargain Basement
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.EVENTROB Bargain Basement=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&SHOP.CATS Bargain Basement=weapon armour gear
+&SHOP.FLOAT Bargain Basement=15475
+&SHOP.NAME Bargain Basement=Bargain Basement
+&SHOP.TYPE Bargain Basement=grey
+@set Bargain Basement=INHERIT
+@set Bargain Basement=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: Crime Mall
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.EVENTROB Crime Mall=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&SHOP.CATS Crime Mall=weapon armour gear
+&SHOP.FLOAT Crime Mall=30032
+&SHOP.NAME Crime Mall=Crime Mall
+&SHOP.TYPE Crime Mall=black
+@set Crime Mall=INHERIT
+@set Crime Mall=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: Cathode Glow
+%% System: SR4-SHOPS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.EVENTROB Cathode Glow=^EVENTROB *:@switch [strmatch(%#, [get(me/ref.events)])]=1,{@trigger me/tr.eventdebit = %0}
+&SHOP.CATS Cathode Glow=gear
+&SHOP.FLOAT Cathode Glow=20000
+&SHOP.NAME Cathode Glow=Cathode Glow
+&SHOP.TYPE Cathode Glow=legal
+@set Cathode Glow=INHERIT
+@set Cathode Glow=MONITOR
+%% (Runtime state on the source children — SHOP.EVENTLOG robbery
+%% history, DIAG counters, and float movements since opening — is not
+%% shipped; SHOP.FLOAT ships at the source game's starting float.)
+
+%% ====================================================================
+%% CONFIG — shops wiring
+%% ====================================================================
+%% Shop parent's cross-references:
+
+&REF.DICT SR4 Shop=#<DBREF:SR4 Data Dictionary>
+%% (forward reference — set when vael-random-events-sr4.txt
+%% installs; its CONFIG repeats this line live)
+%% &REF.EVENTS SR4 Shop=#<DBREF:SR4 Events>
+&REF.GEARPARENT SR4 Shop=#<DBREF:SR4 Gear>
+&REF.JACKETPARENT SR4 Shop=#<DBREF:Armor Jacket>
+&REF.MONEY SR4 Shop=#<DBREF:SR4 Money>
+&REF.PREDPARENT SR4 Shop=#<DBREF:Ares Predator IV>
+&REF.ROLLER SR4 Shop=#<DBREF:SR4 Roller>
+&REF.SETTER SR4 Shop=#<DBREF:SR4 Stat Setter>
+&REF.STICKPARENT SR4 Shop=#<DBREF:Certified Credstick>
+
+%% Money's shop-ledger listener guard (promised as a forward
+%% reference in vael-money-sin-sr4.txt) goes live:
+&REF.SHOPPARENT SR4 Money <smo>=#<DBREF:SR4 Shop>
+
+%% The example children's robbery listeners answer the
+%% Events global; their REF.EVENTS lines are set by the
+%% events package's CONFIG (forward reference, as above).
+
+%% Dictionary rows for generic field gear (deferred by the
+%% engine and chargen packages) point at the Gear parent:
+&GEAR.CLIMBINGGEAR.PARENT SR4 Data Dictionary <sdd>=#<DBREF:SR4 Gear>
+&GEAR.FLASHLIGHT.PARENT SR4 Data Dictionary <sdd>=#<DBREF:SR4 Gear>
+&GEAR.GASMASK.PARENT SR4 Data Dictionary <sdd>=#<DBREF:SR4 Gear>
+&GEAR.SURVIVALKIT.PARENT SR4 Data Dictionary <sdd>=#<DBREF:SR4 Gear>
+
+%% Registry line (Boot Fixups):
+&REGISTRY.SHOPS SR4 Boot Fixups <sbf>=CS-2 shops live: parent SR4 Shop with +shop/+shop/buy/+shop/sell/+shop/licence; stock = dictionary GEAR rows (CAT filter), never stored lists; all movements ledger class shop via SR4 Money. Example children: Weapons World, Bargain Basement, Crime Mall, Cathode Glow.
+
+%% ====================================================================
+%% HELP TEXT — player tier to text/plushelp.txt, staff tier to
+%% text/staffhelp.txt, then reload the help index.
+%% ====================================================================
+
+& +shop
+------------------------------------------------------------------------------
++shop                       (list the stock of the shop where you stand)
++shop/buy <item>            (buy an item from this shop)
++shop/sell <item>           (sell a shop-bought item back)
++shop/licence <type>        (buy a licence for your presented SIN)
+
+  Shops are coded counters out in the world. Buying pays from the
+  first credstick you carry that covers the price, and the item is
+  yours on the spot. Anything with an Availability rating is sourced
+  with an Availability test (Negotiation + Charisma against the
+  rating, SR4A p. 312): if the shop cannot source it today, no money
+  moves. Restricted (R) items at legal shops need the matching
+  licence on the SIN you are presenting; Forbidden (F) items are
+  only sold on the black market. Selling back pays 50 percent of
+  book at legal and grey shops and 30 percent on the black market,
+  out of the shop's float while it lasts. A licence costs 400 nuyen
+  and attaches to your presented SIN. Every movement is written to
+  your credstick's ledger, where you can read it back.
+  See also: +sin, +gear, +stat
+-----------------------------------------------------------------------------
+
+%% --- staff tier ---
+& +shops
+------------------------------------------------------------------------------
+STAFF: SHOPS (CS-2, Shop parent #642)
+
+  Four coded shops: Weapons World (legal, Westlake), Cathode Glow
+  (legal), Bargain Basement (grey), Crime Mall (black). Prices,
+  Availability and stock categories come from the data dictionary
+  (#12 GEAR.* rows) - the same rows +stat shows players. If a price
+  looks wrong, check the book citation on the row before touching
+  anything; rows carry REF.BOOK / REF.PAGE / REF.VERIFIED.
+  Adjudication notes:
+   - Availability sourcing is a real Negotiation + Charisma test
+     (SR4A p. 312). A failed roll moves no money; the player may try
+     another day. Do not hand-sell around a failed roll.
+   - Restricted items at legal shops need the matching licence on the
+     PRESENTED SIN (licences cost 400, attach per-SIN). Forbidden
+     items are black-market only.
+   - Sell-back: 50% of book at legal/grey, 30% at black, paid from
+     the shop's float. A shop that cannot cover a sell-back refuses;
+     floats refill through sales. Staff float adjustments are done
+     on the shop object (SHOP.FLOAT) and recorded in findings.
+   - Every movement lands on the buyer's/seller's stick ledger with
+     class 'shop'. Reconcile disputes from the ledger (+shelp +money).
+-----------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — as a wizard, with a throwaway character who has
+%% a SIN and some nuyen (the money package's verification leaves
+%% one ready; or grant sticks via +cg/grant):
+%% 1. Stand the character in a room with an example shop (teleport
+%%    the shop and the character into the same room) and list:
+%%      @force TestRunner=+shop
+%%    Expect: the shop's name, market type, and stock drawn from
+%%    the Dictionary rows matching its SHOP.CATS.
+%% 2. Buy a stocked item, e.g.:
+%%      @force TestRunner=+shop/buy predator4
+%%    Expect: negotiation roll shown, a Predator child appears in
+%%    inventory (parent = Ares Predator IV parent), the price is
+%%    debited (check +account — a ledger line, class shop) and the
+%%    shop's float rises by the price.
+%% 3. Sell it back:
+%%      @force TestRunner=+shop/sell predator4
+%%    Expect: item removed, partial refund ledgered.
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Shadowrun is a
+%% trademark of The Topps Company / Catalyst Game Labs — fan work
+%% for a private game.
+%% ================================================================
