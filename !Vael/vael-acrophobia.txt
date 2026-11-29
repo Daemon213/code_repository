@@ -1,7 +1,7 @@
 %% ------------------------------------------------------------------------
 %% ACROPHOBIA <acro> — the acronym game, for TinyMUX
 %% by Vael, built for Billy / Daemon Studios
-%% Version 1.0 — 2026-11-28
+%% Version 1.1 — 2026-11-29 (v1.0 — 2026-11-28)
 %% Built and proven on: scratch TinyMUX 2.12.0.10 (generic — no game or
 %%   edition dependencies; installs on any TinyMUX 2.12 game)
 %% ------------------------------------------------------------------------
@@ -10,18 +10,20 @@
 %%   category and a random acronym, players secretly submit phrases whose
 %%   words begin with the acronym's letters in order, then vote on the
 %%   shuffled, anonymous answers. Points for votes received, a sweep
-%%   bonus, and a speed bonus for the first valid answer. Full state
-%%   machine (join / start / submit / vote / tally / endgame) with phase
-%%   timers that early-advance when everyone is in and a stale-timer
-%%   guard so leftover timers from finished phases fizzle harmlessly.
-%%   Announcements are @pemit to the joined players only — the code
-%%   never speaks to a channel.
+%%   bonus, and a speed bonus for the first valid answer. A persistent
+%%   ALL-TIME scoreboard (career points, wins, games) updates at MATCH
+%%   OVER for completed matches only. Full state machine (join / start /
+%%   submit / vote / tally / endgame) with phase timers that early-
+%%   advance when everyone is in and a stale-timer guard so leftover
+%%   timers from finished phases fizzle harmlessly. Announcements are
+%%   @pemit to the joined players only — the code never speaks to a
+%%   channel.
 %%
 %% PLAYER COMMANDS: +acro/join, +acro/leave, +acro/start,
 %%   +acro/submit <phrase>, +acro/vote <number>, +acro/score,
-%%   +acro/status, +acro/help
+%%   +acro/score/all, +acro/status, +acro/help
 %% STAFF COMMANDS: +acro/shelp, +acro/set rounds|submit|vote=<n>,
-%%   +acro/stop (host or staff), +acro/reset (staff)
+%%   +acro/stop (host or staff), +acro/reset (staff), +acro/wipe (staff)
 %%
 %% ========================================================================
 %% REQUIREMENTS
@@ -29,10 +31,10 @@
 %% - TinyMUX 2.12 (built and proven on 2.12.0.10).
 %% - Install as a wizard. The object is INHERIT SAFE and lives in the
 %%   Master Room (#2); its $-commands are global from there. If your
-%%   game's Master Room is not #2, change the @tel line in the creation
-%%   block to your Master Room's dbref.
+%%   game's Master Room is not #2, change the @tel line at the end of
+%%   the code body to your Master Room's dbref.
 %% - No dependencies: no SGP parents, no Writer, no other packages.
-%%   All state lives on the one object.
+%%   All state, including the all-time stats, lives on the one object.
 %% - On Billy's games: owned by Code-BC; register the object in the
 %%   game's Boot Fixups / registry attribute after install
 %%   (MUX Standards section 4.6).
@@ -40,7 +42,7 @@
 %% ========================================================================
 %% OBJECT LIST (source dbrefs for reference only — code is by name)
 %% ========================================================================
-%%   Acrophobia Game <acro>   (proof scratch object #17; THING, global)
+%%   Acrophobia Game <acro>   (proof scratch object; THING, global)
 %%
 %% ========================================================================
 %% CREATION BLOCK
@@ -53,10 +55,11 @@
 %%
 %% ========================================================================
 %% OBJECT: Acrophobia Game <acro> — the whole game (state machine,
-%%   validation, scoring, help). System tag <acro>. Version 1.0.
+%%   validation, scoring, all-time scoreboard, help). System tag <acro>.
+%%   Version 1.1.
 %% ========================================================================
 
-&HEADER Acrophobia Game <acro>=Acrophobia Game <acro> -- TinyMUX softcode version of Acrophobia (Bezerk, 1996). One global object: full match state machine (join / start / submit / vote / tally / endgame), phase timers with a stale-timer guard, shuffled anonymous voting, vote + sweep + speed scoring. Commands: +acro/join, +acro/leave, +acro/start, +acro/submit, +acro/vote, +acro/score, +acro/status, +acro/help, +acro/shelp, +acro/set, +acro/stop, +acro/reset. Built 2026-11-28 by Vael for Billy (Daemon213). Original build: no Acrophobia or party-game donor exists in Daemon213/code_repository (checked 2026-11-28).
+&HEADER Acrophobia Game <acro>=Acrophobia Game <acro> -- TinyMUX softcode version of Acrophobia (Bezerk, 1996). One global object: full match state machine (join / start / submit / vote / tally / endgame), phase timers with a stale-timer guard, shuffled anonymous voting, vote + sweep + speed scoring, persistent all-time scoreboard (career points / wins / games, updated at MATCH OVER for completed matches only). Commands: +acro/join, +acro/leave, +acro/start, +acro/submit, +acro/vote, +acro/score, +acro/score/all, +acro/status, +acro/help, +acro/shelp, +acro/set, +acro/stop, +acro/reset, +acro/wipe. Version 1.1 (2026-11-29; v1.0 built 2026-11-28) by Vael for Billy (Daemon213). Original build: no Acrophobia or party-game donor exists in Daemon213/code_repository (checked 2026-11-28).
 &DATA.ALPHABET Acrophobia Game <acro>=ABCDEFGHIJKLMNOPQRSTUVWXYZ
 %%
 %% ---- DATA SECTION (the part another game would replace: the category
@@ -79,6 +82,7 @@
 &ACRONYM Acrophobia Game <acro>=
 &CATEGORY Acrophobia Game <acro>=
 &HOST Acrophobia Game <acro>=
+&LIFE.PLAYERS Acrophobia Game <acro>=
 &FN.GENACRO Acrophobia Game <acro>=[edit(iter(lnum(1, %0), [mid(v(DATA.ALPHABET), rand(26), 1)], , ), %b, )]
 &FN.PICKCAT Acrophobia Game <acro>=[extract(v(DATA.CATEGORIES), add(1, rand(words(v(DATA.CATEGORIES), |))), 1, |)]
 &FN.VALID Acrophobia Game <acro>=[and(eq(words(%1), strlen(%0)), not(member(iter(lnum(1, strlen(%0)), [strmatch(ucstr(left(extract(%1, ##, 1), 1)), mid(ucstr(%0), sub(##, 1), 1))], , %b), 0)))]
@@ -88,6 +92,11 @@
 &FN.BOARD Acrophobia Game <acro>=[iter(v(PLAYERS), [name(##)]: [u(FN.SCOREOF, ##)] pts, , %r)]
 &FN.MAXSCORE Acrophobia Game <acro>=[extract(sort(iter(v(PLAYERS), [u(FN.SCOREOF, ##)], , ), n), words(v(PLAYERS)), 1)]
 &FN.ISWINNER Acrophobia Game <acro>=[eq(u(FN.SCOREOF, %0), v(MAXSCORE))]
+&FN.LIFEGET Acrophobia Game <acro>=[if(isnum(get(me/LIFE.%0.[num(%1)])), get(me/LIFE.%0.[num(%1)]), 0)]
+&FN.LIFEPTS Acrophobia Game <acro>=[u(FN.LIFEGET, PTS, %0)]
+&FN.LIFEWINS Acrophobia Game <acro>=[u(FN.LIFEGET, WINS, %0)]
+&FN.LIFEGAMES Acrophobia Game <acro>=[u(FN.LIFEGET, GAMES, %0)]
+&FN.ALLBOARD Acrophobia Game <acro>=[setq(0, sort(iter(v(LIFE.PLAYERS), [u(FN.LIFEPTS, ##)]@[##], , %b), n))][iter(lnum(1, words(v(LIFE.PLAYERS))), [setq(1, extract(%q0, sub(add(words(v(LIFE.PLAYERS)), 1), ##), 1))][name(extract(%q1, 2, 1, @))]: [extract(%q1, 1, 1, @)] pts - [u(FN.LIFEWINS, extract(%q1, 2, 1, @))] win(s) - [u(FN.LIFEGAMES, extract(%q1, 2, 1, @))] game(s), , %r)]
 &CMD.JOIN Acrophobia Game <acro>=$+acro/join:@switch [member(v(PLAYERS), %#)]=1,{@pemit %#=Acrophobia: You are already in the game.},0,{&PLAYERS me=[setunion(v(PLAYERS), %#, )]; @pemit %#=Acrophobia: You join the game. [words(v(PLAYERS))] player(s) in. +acro/start begins a match once 3 or more are in.; @dolist [setdiff(v(PLAYERS), %#)]=@pemit ##=Acrophobia: [name(%#)] joins the game.}
 &CMD.LEAVE Acrophobia Game <acro>=$+acro/leave:@switch [member(v(PLAYERS), %#)]=0,{@pemit %#=Acrophobia: You are not in the game.},1,{&PLAYERS me=[setdiff(v(PLAYERS), %#)]; &ROUND.PLAYERS me=[setdiff(v(ROUND.PLAYERS), %#)]; @pemit %#=Acrophobia: You leave the game.; @dolist [v(PLAYERS)]=@pemit ##=Acrophobia: [name(%#)] leaves the game.}
 &CMD.START Acrophobia Game <acro>=$+acro/start:@switch [and(strmatch(v(STATE), IDLE), member(v(PLAYERS), %#), gte(words(v(PLAYERS)), 3))]=1,{&HOST me=%#; &ROUND me=0; @dolist [v(PLAYERS)]={&SCORE.[num(##)] me=0}; @dolist [v(PLAYERS)]=@pemit ##=Acrophobia: [name(%#)] starts a [v(CONFIG.ROUNDS)]-round match. Good luck!; @trigger me/TRG.STARTROUND}; @switch [and(strmatch(v(STATE), IDLE), member(v(PLAYERS), %#), lt(words(v(PLAYERS)), 3))]=1,{@pemit %#=Acrophobia: You need at least 3 players to start. [words(v(PLAYERS))] in so far.}; @switch [and(strmatch(v(STATE), IDLE), not(member(v(PLAYERS), %#)))]=1,{@pemit %#=Acrophobia: Join first with +acro/join.}; @switch [not(strmatch(v(STATE), IDLE))]=1,{@pemit %#=Acrophobia: A match is already running (state: [v(STATE)]).}
@@ -96,6 +105,8 @@
 &CMD.SUBMIT Acrophobia Game <acro>=$+acro/submit *:@switch [and(strmatch(v(STATE), SUBMIT), member(v(ROUND.PLAYERS), %#), u(FN.VALID, v(ACRONYM), %0))]=1,{&SUB.[num(%#)] me=%0; &ORDER me=[setunion(v(ORDER), %#, )]; &FIRSTSUB me=[if(v(FIRSTSUB), v(FIRSTSUB), %#)]; @pemit %#=Acrophobia: Answer in: "%0" ([words(v(ORDER))]/[words(v(ROUND.PLAYERS))] submitted.); @switch [and(strmatch(v(STATE), SUBMIT), eq(words(v(ORDER)), words(v(ROUND.PLAYERS))))]=1,{&FORCE me=1; @trigger me/TRG.TOVOTE}}; @switch [not(strmatch(v(STATE), SUBMIT))]=1,{@pemit %#=Acrophobia: Not accepting answers right now (state: [v(STATE)]).}; @switch [and(strmatch(v(STATE), SUBMIT), not(member(v(ROUND.PLAYERS), %#)))]=1,{@pemit %#=Acrophobia: You are not playing this round. If you just joined, you play from the next round.}; @switch [and(strmatch(v(STATE), SUBMIT), member(v(ROUND.PLAYERS), %#), not(u(FN.VALID, v(ACRONYM), %0)))]=1,{@pemit %#=Acrophobia: That does not fit. The acronym is [v(ACRONYM)] -- your answer needs exactly [strlen(v(ACRONYM))] words, and each word must start with the next letter of the acronym, in order.}
 &CMD.VOTE Acrophobia Game <acro>=$+acro/vote *:@switch [and(strmatch(v(STATE), VOTE), member(v(ROUND.PLAYERS), %#), not(member(v(VOTED), %#)), isnum(%0), gte(%0, 1), lte(%0, words(v(VOTE.ORDER))), not(strmatch(extract(v(VOTE.ORDER), %0, 1), %#)))]=1,{&VOTE.[num(%#)] me=[extract(v(VOTE.ORDER), %0, 1)]; &VOTED me=[setunion(v(VOTED), %#, )]; @pemit %#=Acrophobia: Vote cast for answer %0. ([words(v(VOTED))]/[words(v(ROUND.PLAYERS))] voted.); @switch [and(strmatch(v(STATE), VOTE), eq(words(v(VOTED)), words(v(ROUND.PLAYERS))))]=1,{&FORCE me=1; @trigger me/TRG.TALLY}}; @switch [not(strmatch(v(STATE), VOTE))]=1,{@pemit %#=Acrophobia: Voting is not open right now (state: [v(STATE)]).}; @switch [and(strmatch(v(STATE), VOTE), member(v(VOTED), %#))]=1,{@pemit %#=Acrophobia: You have already voted this round.}; @switch [and(strmatch(v(STATE), VOTE), isnum(%0), gte(%0, 1), lte(%0, words(v(VOTE.ORDER))), strmatch(extract(v(VOTE.ORDER), %0, 1), %#))]=1,{@pemit %#=Acrophobia: You cannot vote for your own answer.}; @switch [and(strmatch(v(STATE), VOTE), not(member(v(VOTED), %#)), or(not(isnum(%0)), lt(%0, 1), gt(%0, words(v(VOTE.ORDER)))))]=1,{@pemit %#=Acrophobia: Vote with a number from 1 to [words(v(VOTE.ORDER))].}
 &CMD.SCORE Acrophobia Game <acro>=$+acro/score:@pemit %#=Acrophobia scoreboard:%r[u(FN.BOARD)]
+&CMD.SCOREALL Acrophobia Game <acro>=$+acro/score/all:@switch [gt(words(v(LIFE.PLAYERS)), 0)]=1,{@pemit %#=Acrophobia ALL-TIME scoreboard (completed matches only):%r[u(FN.ALLBOARD)]},0,{@pemit %#=Acrophobia: No all-time scores yet -- nobody has finished a match.}
+&CMD.WIPE Acrophobia Game <acro>=$+acro/wipe:@switch [or(hasflag(%#, WIZARD), hasflag(%#, ROYALTY))]=1,{@dolist [v(LIFE.PLAYERS)]={&LIFE.PTS.[num(##)] me=0}; @dolist [v(LIFE.PLAYERS)]={&LIFE.WINS.[num(##)] me=0}; @dolist [v(LIFE.PLAYERS)]={&LIFE.GAMES.[num(##)] me=0}; &LIFE.PLAYERS me=; @pemit %#=Acrophobia: All-time scoreboard wiped.},0,{@pemit %#=Acrophobia: Staff only.}
 &CMD.STATUS Acrophobia Game <acro>=$+acro/status:@pemit %#=Acrophobia: State: [v(STATE)] - Round [v(ROUND)] of [v(CONFIG.ROUNDS)] - Players in: [words(v(PLAYERS))][if(strmatch(v(STATE), SUBMIT), %rCategory: [v(CATEGORY)] - Acronym: [v(ACRONYM)] - Submitted: [words(v(ORDER))]/[words(v(ROUND.PLAYERS))])][if(strmatch(v(STATE), VOTE), %rVoting open - Voted: [words(v(VOTED))]/[words(v(ROUND.PLAYERS))])]
 &CMD.HELP Acrophobia Game <acro>=$+acro/help:@pemit %#=[v(HELP.PLAYER)]
 &CMD.SHELP Acrophobia Game <acro>=$+acro/shelp:@switch [or(hasflag(%#, WIZARD), hasflag(%#, ROYALTY))]=1,{@pemit %#=[v(HELP.STAFF)]},0,{@pemit %#=[v(HELP.PLAYER)]}
@@ -105,10 +116,9 @@
 &TRG.TALLY Acrophobia Game <acro>=@switch [and(strmatch(v(STATE), VOTE), or(v(FORCE), gte(sub(secs(), v(PHASE.START)), sub(v(CONFIG.VOTE), 2))))]=1,{&FORCE me=0; @dolist [v(ORDER)]={&EARN.[num(##)] me=[u(FN.EARN, ##)]}; @dolist [v(ORDER)]={&SCORE.[num(##)] me=[add(u(FN.SCOREOF, ##), get(me/EARN.[num(##)]))]}; &STATE me=TALLY; &PHASE.START me=[secs()]; @trigger me/TRG.ANNOUNCE}
 &TRG.ANNOUNCE Acrophobia Game <acro>=&ANN.RESULTS me=[iter(lnum(1, words(v(VOTE.ORDER))), ##. "[get(me/SUB.[num(extract(v(VOTE.ORDER), ##, 1))])]" -- by [name(extract(v(VOTE.ORDER), ##, 1))] -- [u(FN.VOTESFOR, extract(v(VOTE.ORDER), ##, 1))] vote(s) +[get(me/EARN.[num(extract(v(VOTE.ORDER), ##, 1))])] pts, , %r)]; @dolist [v(PLAYERS)]=@pemit ##=--- Acrophobia: Round [v(ROUND)] results ---%r[v(ANN.RESULTS)]%rScoreboard:%r[u(FN.BOARD)]; @wait 6={@trigger me/TRG.NEXT}
 &TRG.NEXT Acrophobia Game <acro>=@switch [and(strmatch(v(STATE), TALLY), lt(v(ROUND), v(CONFIG.ROUNDS)))]=1,{@trigger me/TRG.STARTROUND}; @switch [and(strmatch(v(STATE), TALLY), gte(v(ROUND), v(CONFIG.ROUNDS)))]=1,{@trigger me/TRG.ENDGAME}
-&TRG.ENDGAME Acrophobia Game <acro>=&MAXSCORE me=[u(FN.MAXSCORE)]; &WINNERS me=[filter(me/FN.ISWINNER, v(PLAYERS))]; &STATE me=IDLE; @dolist [v(PLAYERS)]=@pemit ##==== Acrophobia: MATCH OVER ====%rFinal scoreboard:%r[u(FN.BOARD)]%rWinner(s): [iter(v(WINNERS), [name(##)], , )] with [v(MAXSCORE)] points. Thanks for playing -- +acro/start for another match.
-&HELP.PLAYER Acrophobia Game <acro>=ACROPHOBIA -- the acronym game.%r%rHow it works: the game shows a category and a random acronym. You secretly write a phrase whose words begin with the acronym's letters, in order, fitting the category. Then all answers are shown anonymously and shuffled, and everyone votes for the best one.%r%rCommands:%r  +acro/join          Join the game (spectate the current round if one is running)%r  +acro/leave         Leave the game%r  +acro/start         Start a match (needs 3+ players in)%r  +acro/submit <phrase>  Submit your answer for this round%r  +acro/vote <number> Vote for an answer (never your own)%r  +acro/score         Scoreboard%r  +acro/status        What the game is doing right now%r  +acro/stop          Stop the match (host or staff)%r  +acro/help          This text%r%rScoring: 1 point per vote your answer receives. +2 sweep bonus if every other voter picked your answer (needs at least 2 such votes). +1 speed bonus to the first valid answer submitted, if it gets at least 1 vote. An answer needs exactly one word per letter, each word starting with the next letter of the acronym. You may replace your answer until the submit window closes.
-&HELP.STAFF Acrophobia Game <acro>=ACROPHOBIA -- staff notes.%rThe game is one global object (Acrophobia Game <acro>) in the Master Room; all state lives on it (STATE, PLAYERS, ROUND.PLAYERS, ORDER, VOTED, VOTE.ORDER, SUB.<dbref>, VOTE.<dbref>, SCORE.<dbref>, EARN.<dbref>). Announcements are @pemit to joined players only -- the code never speaks to a channel.%rConfig (wizard/royalty): +acro/set rounds=<1-20> (default 5), +acro/set submit=<10-300> seconds (default 60), +acro/set vote=<10-300> seconds (default 30). +acro/stop ends a match (host or staff). +acro/reset clears all players and state (staff only).%rTimers: each phase stamps PHASE.START; a firing timer advances the game only if the phase has run its full time or FORCE was set by the all-in early advance, so stale timers from earlier rounds fizzle. If a match wedges, check STATE and PHASE.START with examine, then +acro/reset.%rInstall note for Billy's games: register this object in the Boot Fixups / registry attribute per MUX Standards section 4.6, owned by Code-BC.
-
+&TRG.ENDGAME Acrophobia Game <acro>=&MAXSCORE me=[u(FN.MAXSCORE)]; &WINNERS me=[filter(me/FN.ISWINNER, v(PLAYERS))]; @dolist [v(PLAYERS)]={&LIFE.PTS.[num(##)] me=[add(u(FN.LIFEGET, PTS, ##), u(FN.SCOREOF, ##))]}; @dolist [v(PLAYERS)]={&LIFE.GAMES.[num(##)] me=[add(u(FN.LIFEGET, GAMES, ##), 1)]}; @dolist [v(WINNERS)]={&LIFE.WINS.[num(##)] me=[add(u(FN.LIFEGET, WINS, ##), 1)]}; &LIFE.PLAYERS me=[setunion(v(LIFE.PLAYERS), v(PLAYERS))]; &STATE me=IDLE; @dolist [v(PLAYERS)]=@pemit ##==== Acrophobia: MATCH OVER ====%rFinal scoreboard:%r[u(FN.BOARD)]%rWinner(s): [iter(v(WINNERS), [name(##)], , )] with [v(MAXSCORE)] points. Thanks for playing -- +acro/start for another match. All-time board: +acro/score/all.
+&HELP.PLAYER Acrophobia Game <acro>=ACROPHOBIA -- the acronym game.%r%rHow it works: the game shows a category and a random acronym. You secretly write a phrase whose words begin with the acronym's letters, in order, fitting the category. Then all answers are shown anonymously and shuffled, and everyone votes for the best one.%r%rCommands:%r  +acro/join          Join the game (spectate the current round if one is running)%r  +acro/leave         Leave the game%r  +acro/start         Start a match (needs 3+ players in)%r  +acro/submit <phrase>  Submit your answer for this round%r  +acro/vote <number> Vote for an answer (never your own)%r  +acro/score         Scoreboard for the current match%r  +acro/score/all     All-time scoreboard (career points, wins, games)%r  +acro/status        What the game is doing right now%r  +acro/stop          Stop the match (host or staff)%r  +acro/help          This text%r%rThe all-time board counts COMPLETED matches only -- a match stopped early leaves no mark on it.%r%rScoring: 1 point per vote your answer receives. +2 sweep bonus if every other voter picked your answer (needs at least 2 such votes). +1 speed bonus to the first valid answer submitted, if it gets at least 1 vote. An answer needs exactly one word per letter, each word starting with the next letter of the acronym. You may replace your answer until the submit window closes.
+&HELP.STAFF Acrophobia Game <acro>=ACROPHOBIA -- staff notes.%rThe game is one global object (Acrophobia Game <acro>) in the Master Room; all state lives on it (STATE, PLAYERS, ROUND.PLAYERS, ORDER, VOTED, VOTE.ORDER, SUB.<dbref>, VOTE.<dbref>, SCORE.<dbref>, EARN.<dbref>). Announcements are @pemit to joined players only -- the code never speaks to a channel.%rConfig (wizard/royalty): +acro/set rounds=<1-20> (default 5), +acro/set submit=<10-300> seconds (default 60), +acro/set vote=<10-300> seconds (default 30). +acro/stop ends a match (host or staff). +acro/reset clears all players and state (staff only).%rAll-time stats: LIFE.PLAYERS lists everyone who has finished a match; LIFE.PTS.<dbref> / LIFE.WINS.<dbref> / LIFE.GAMES.<dbref> update at MATCH OVER, completed matches only (a stopped match records nothing). +acro/score/all shows the board sorted by career points. +acro/wipe zeroes all all-time stats (staff only).%rTimers: each phase stamps PHASE.START; a firing timer advances the game only if the phase has run its full time or FORCE was set by the all-in early advance, so stale timers from earlier rounds fizzle. If a match wedges, check STATE and PHASE.START with examine, then +acro/reset.%rInstall note for Billy's games: register this object in the Boot Fixups / registry attribute per MUX Standards section 4.6, owned by Code-BC.
 %% The @tel comes LAST, on purpose: every line above addresses the
 %% object by name, which only resolves while it is in the installer's
 %% inventory or room. Once it is in the Master Room the install is done.
@@ -125,17 +135,21 @@
 %%   +acro/start, set a fast game first with +acro/set rounds=2,
 %%   +acro/set submit=20, +acro/set vote=20; submit valid answers,
 %%   vote (self-votes are refused), and confirm the tally, the running
-%%   scoreboard and the MATCH OVER winner announcement. Expected
+%%   scoreboard and the MATCH OVER winner announcement. Then check
+%%   +acro/score/all: the match winner's career wins should read 1 and
+%%   every finisher's career points should equal their match total.
+%%   Play a second match and confirm the career numbers add. Expected
 %%   arithmetic is in the build FINDINGS (sweep + speed patterns).
 %%
 %% ========================================================================
 %% CREDITS
 %% ========================================================================
 %% Original softcode by Vael for Billy (Daemon213) / Daemon Studios,
-%% 2026-11-28. The game design is Acrophobia (Bezerk, 1996); the exact
-%% historical scoring numbers are not published, so the scoring here
-%% (1 pt per vote, +2 sweep, +1 speed) is a staff convention and is
-%% printed as such in the in-game help. No donor or repository code was
-%% used — a search of Daemon213/code_repository found no Acrophobia or
-%% party-game code to port.
+%% 2026-11-28 (v1.0); all-time scoreboard added 2026-11-29 (v1.1) at
+%% Billy's request. The game design is Acrophobia (Bezerk, 1996); the
+%% exact historical scoring numbers are not published, so the scoring
+%% here (1 pt per vote, +2 sweep, +1 speed) is a staff convention and
+%% is printed as such in the in-game help. No donor or repository code
+%% was used — a search of Daemon213/code_repository found no Acrophobia
+%% or party-game code to port.
 

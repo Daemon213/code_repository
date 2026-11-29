@@ -2,8 +2,8 @@
 %% Standalone TinyMUX system files by Vael, built for Billy / Daemon Studios.
 %% Each file is self-contained and test-installed on a scratch db before listing.
 
-vael-acrophobia.txt — Generic TinyMUX — v1.0
-    Acrophobia <acro> — the acronym party game: join/start/submit/vote, shuffled anonymous voting, vote+sweep+speed scoring. One global object, no dependencies.
+vael-acrophobia.txt — Generic TinyMUX — v1.1
+    Acrophobia <acro> — the acronym party game: join/start/submit/vote, shuffled anonymous voting, vote+sweep+speed scoring, persistent all-time scoreboard (+acro/score/all). One global object, no dependencies.
 vael-census-wod5.txt — Chicago WoD5 — v1.0
 vael-chargen-wod5.txt — Chicago WoD5 — v1.0
 vael-consent-wod5.txt — Chicago WoD5 — v1.0
