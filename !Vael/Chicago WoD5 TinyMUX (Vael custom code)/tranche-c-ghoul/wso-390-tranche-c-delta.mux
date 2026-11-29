@@ -1,0 +1,11 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Social <wso> (#390)
+@@ Tranche C (Mortal & Ghoul) - changed/new attributes only.
+@@ Apply on top of the base export of this object (social-core-tranche-a/wso-390-social.mux);
+@@ the full current object is also in that base file, refreshed from
+@@ checkpoint-tranched-final in this same export.
+@@ Source : diff of checkpoint-tranchec-final vs checkpoint-swaudit-final (offline unload, 2026-11-28).
+@@ ========================================================================
+&CMD.WILLPOWER WoD5 Social <wso>=$+willpower:@pemit %#=WILLPOWER [name(%#)]: [repeat(o,ifelse(get(%#/v.wpa),get(%#/v.wpa),0))][repeat(x,ifelse(get(%#/v.wps),get(%#/v.wps),0))][repeat(.,max(0,sub(add(get(%#/a.composure),get(%#/a.resolve)),add(ifelse(get(%#/v.wps),get(%#/v.wps),0),ifelse(get(%#/v.wpa),get(%#/v.wpa),0)))))] (Superficial [ifelse(get(%#/v.wps),get(%#/v.wps),0)] / Aggravated [ifelse(get(%#/v.wpa),get(%#/v.wpa),0)] of [add(get(%#/a.composure),get(%#/a.resolve))])%rLegal Willpower spends on this game: +reroll (re-roll failed dice on a test), frenzy resistance (Kindred), defiance of the blood bond (+defy, ghouls). Spends happen inside those commands - +willpower itself is display only, so Willpower can never be double-spent. Recover Superficial Willpower with +recover (book p. 127).
+&OBJ.HEADER WoD5 Social <wso>=SYSTEM: WoD5 Social <wso> | PURPOSE: all-player presence commands (COMMAND-SUITE-SPEC 1.1): +idle, +afk, +watch family, and the ACONNECT hook that pemits watchers when a watched player connects. +who/+where/+finger are live SGP commands and are NOT here. Writes (bio.afk, watch.list) route through Writer #20. | SPEC: COMMAND-SUITE-SPEC.md 1.1 | BUILT: Tranche A 2026-11-28 | COMMANDS: +idle +afk +afk/off +watch +watch/list +watch/clear +willpower (Tranche C 2026-11-28, COMMAND-SUITE-SPEC 3.1) | OWNER (Shape 1, 2026-11-28): Code-BC #312

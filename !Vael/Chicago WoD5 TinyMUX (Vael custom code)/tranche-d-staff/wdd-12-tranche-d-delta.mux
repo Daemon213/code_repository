@@ -1,0 +1,10 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA for object : WoD5 Data Dictionary <wdd> (#12)
+@@ Tranche D (Staff / game layer) - changed/new attributes only.
+@@ Apply on top of the base export of this object (wod5-engine/wdd-12-data-dictionary.mux);
+@@ the full current object is also in that base file, refreshed from
+@@ checkpoint-tranched-final in this same export.
+@@ Source : diff of checkpoint-tranched-final vs checkpoint-tranchec-final (offline unload, 2026-11-28).
+@@ ========================================================================
+&SET.FIELDS WoD5 Data Dictionary <wdd>=concept clan tribe auspice creed drive sire domitor domitorclan ghoulpower predator ageband status ambition desire cell pack template
