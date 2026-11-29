@@ -1,0 +1,12 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ Object : Zone Parent - OOC and CharGen <zp-ooc>
+@@ Source : "Chicago by Night" TinyMUX 2.12 (port 4203), dbref #28
+@@ Owner  : Grid-BC (#314)   Location: Master Room (#2)   Parent: none
+@@ Flags  : build record = INHERIT SAFE   (raw header flag words at export: f1=0x12000001 f2=0x00000000)
+@@ Export : 2026-11-28 refresh from checkpoint-rep1-final (post-REP-1). See README.md.
+@@ ========================================================================
+@create Zone Parent - OOC and CharGen <zp-ooc>
+@set Zone Parent - OOC and CharGen <zp-ooc>=INHERIT SAFE
+@tel Zone Parent - OOC and CharGen <zp-ooc>=#2
+&GRID.ZONE Zone Parent - OOC and CharGen <zp-ooc>=OOC and CharGen
