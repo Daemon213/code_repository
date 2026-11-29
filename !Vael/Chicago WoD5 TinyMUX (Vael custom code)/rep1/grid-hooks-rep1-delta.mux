@@ -1,0 +1,47 @@
+@@ ========================================================================
+@@ Chicago WoD5 TinyMUX - Vael custom code (ORIGINAL - written by Vael)
+@@ DELTA record : REP-1 grid hooks - door gates and camera flags
+@@ REP-1 - evaluation-lock FN.DOOR attrs on four gated exits, now
+@@ calling <wrep> #450 f.doorok (composed with the EXITS-1 <gdl>
+@@ toggles where those exist), and GRID.CAMERAS=1 flags on the 13
+@@ camera rooms swept by <wrep> tr.camloop. Exits and rooms are game
+@@ data and are not base-exported; this file is the complete record
+@@ of the code change. Source: diff of checkpoint-rep1-final vs
+@@ checkpoint-trancheef-final (offline unload, 2026-11-28).
+@@ Exit #157 (Succubus out-exit) also changed in this window: its
+@@ REP gate moved to the real entrance #156 and #157 was restored
+@@ to its EXITS-1 <gdl> toggle form - its current FN.DOOR is listed
+@@ below for completeness.
+@@ ========================================================================
+&FN.DOOR Succubus Club;succubus;enter=[u(#450/f.doorok,%#,#53)]
+&FN.DOOR Up;u=[cand(get(#409/door.vip), u(#450/f.doorok,%#,#54))]
+&FN.DOOR The Chantry;chantry;enter=[cand(get(#409/door.chantry), u(#450/f.doorok,%#,#68))]
+&FN.DOOR Resurrection Cemetery;resurrection=[u(#450/f.doorok,%#,#77)]
+&FN.DOOR Out;out;exit=[get(#409/door.chantry)]
+@@ ---- GRID.CAMERAS=1 set on these rooms in the same window ----
+@@ #25 Streeterville
+&GRID.CAMERAS Streeterville=1
+@@ #39 The Loop - State and Madison
+&GRID.CAMERAS The Loop - State and Madison=1
+@@ #40 Chicago Riverwalk
+&GRID.CAMERAS Chicago Riverwalk=1
+@@ #41 City Hall and Daley Plaza
+&GRID.CAMERAS City Hall and Daley Plaza=1
+@@ #45 Millennium Park
+&GRID.CAMERAS Millennium Park=1
+@@ #47 Navy Pier
+&GRID.CAMERAS Navy Pier=1
+@@ #48 Merchandise Mart and River North Approach
+&GRID.CAMERAS Merchandise Mart and River North Approach=1
+@@ #49 River North
+&GRID.CAMERAS River North=1
+@@ #50 Gold Coast - Rush Street
+&GRID.CAMERAS Gold Coast - Rush Street=1
+@@ #51 The Magnificent Mile
+&GRID.CAMERAS The Magnificent Mile=1
+@@ #173 River North - Gallery Row
+&GRID.CAMERAS River North - Gallery Row=1
+@@ #174 Old Town
+&GRID.CAMERAS Old Town=1
+@@ #176 South Loop - Printer's Row
+&GRID.CAMERAS South Loop - Printer's Row=1
