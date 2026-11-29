@@ -1,0 +1,362 @@
+%% ====================================================================
+%% SR4 CLINICS & NPC ENGINE — implant clinics and the automated NPCs who staff them
+%% File: vael-clinics-npc-sr4.txt    Version: 1.0 (2026-11-28)
+%% Author: Vael
+%% Built and proven on: Shadowrun: Seattle 2072 (TinyMUX 2.12.0.10, Shadowrun 4th Edition / SR4A)
+%%
+%% Two systems in one file, because on the source game they are one design: the Clinics global runs implant medicine — healing, cyberware/bioware installation and removal with book surgery thresholds and damage (Augmentation pp.127-128), Essence-hole accounting, SIN verification through the Money engine's callback chain, and payment through clinic floats — and the NPC parent engine gives every clinic its doctor: an automated character who greets arrivals, answers plain speech (+talk, +ask, and simply talking to them), keeps surgery hours by the game clock, and remembers callers. A clinic is a data child (tier, verify rating, dice pool, fees, float); a doctor is a data child of the NPC parent with the two ^listen attributes copied on (^listen does NOT inherit — the copies are load-bearing). Four source-game clinics and their doctors ship as the worked examples.
+%%
+%% Commands provided: +clinic, +clinic/me, +clinic/heal, +clinic/install, +clinic/remove, +clinic/cancel, +clinic/staff (staff tier); +talk, +ask (to any NPC child)
+%%
+%% Requirements: vael-sr4-engine-sr4.txt, vael-money-sin-sr4.txt (verification + payments) installed first; vael-weather-time-sr4.txt provides the clock the NPC hours read (install it before this package for correct open/closed behaviour). TinyMUX 2.12.
+%% ====================================================================
+%% ================================================================
+%% OBJECT LIST (source-game dbrefs, for reference only)
+%%
+%%   SR4 Clinics           (source #656)  the clinics global
+%%   SR4 Clinic            (source #658)  clinic data parent
+%%   SR4 NPC               (source #659)  the NPC engine parent
+%%   Cougar Mountain Hospital Clinic (source #660, corp tier,
+%%        verify 4, pool 14) + Dr. Halvorsen (source #661)
+%%   Renton Valley Clinic  (source #662, standard, verify 3,
+%%        pool 11) + Dr. Okafor (source #663)
+%%   Auburn General Clinic (source #664, standard, pool 10)
+%%        + Dr. Reyes (source #665)
+%%   The Underground Clinic (source #666, street tier, NO SIN
+%%        verification, pool 9) + Doc Sadie (source #667)
+%%
+%% The clinic/NPC children are data instances placed in clinic
+%% rooms on the source grid; placement is your game's own layout.
+%% Book data (surgery thresholds/damage, Augmentation pp.127-128)
+%% lives in the code as cited constants; clinic FEES and floats
+%% are STAFF CONVENTION values from the source game — change the
+%% CLINIC.* data rows to taste.
+%% ================================================================
+
+%% --------------------------------------------------------------------
+%% CREATION — run once, as a wizard. Objects are created and
+%% addressed BY NAME throughout this file. The server prints
+%% each new object's dbref ("X created as object #NNN") —
+%% WRITE THEM DOWN; the CONFIG section at the end needs them.
+%% --------------------------------------------------------------------
+@create SR4 Clinics=10
+@create SR4 Clinic=10
+@create SR4 NPC=10
+@tel SR4 Clinics=#2
+%% The two parents live with your game's templates (Master Room
+%% is fine; a storage room is tidier):
+@tel SR4 Clinic=#2
+@tel SR4 NPC=#2
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Clinics
+%% System: SR4-CLINICS
+%% Purpose: SR4 Clinics <smg-clinic> - CS-3 clinics: post-approval ware install/remove under Essence-hole rules + heal service. State machine on this global (CLINIC.PEND.<char>); payments double-sided via SR4 Money CLINICLEDGER token bridge (class clinic); SIN verification via SR4 Money callback (TR.CLINICDONE). Clinics are data children of SR4 Clinic; NPCs run on the NPC parent SR4 NPC. Owner spec: CITY-SYSTEMS-SPEC CS-3 / CS3-FINDINGS.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.CANCEL SR4 Clinics=$+clinic/cancel:@switch [hasattr(me,clinic.pend.[edit(num(%#),#,))]=1,{&CLINIC.PEND.[edit(num(%#),#,)] me =;@pemit %# = Procedure cancelled.},0,{@pemit %# = You have no procedure in progress.}
+&CMD.CLINIC SR4 Clinics=$+clinic:@trigger me/tr.info = %#
+&CMD.CLINICME SR4 Clinics=$+clinic/me:@trigger me/tr.me = %#
+&CMD.HEAL SR4 Clinics=$+clinic/heal:@trigger me/tr.heal = %#
+&CMD.INSTALL SR4 Clinics=$+clinic/install *=*:@trigger me/tr.install = %#, %0, %1
+&CMD.REMOVE SR4 Clinics=$+clinic/remove *:@trigger me/tr.remove = %#, %0
+&CMD.STAFF SR4 Clinics=$+clinic/staff:@switch [orflags(%#,Wz)]=0,{@pemit %# = Staff only.},1,{@trigger me/tr.staff = %#}
+&DIAG.LASTERROR SR4 Clinics=-
+&DIAG.LASTEVENT SR4 Clinics=installed
+&DIAG.LASTRUN SR4 Clinics=0
+&DIAG.RUNS SR4 Clinics=0
+&F.ATCLINIC SR4 Clinics=[first(iter(lcon(loc(%0)), ifelse(strmatch(parent(##), [get(me/ref.clinicparent)]), ##, )))]
+&F.ESSCOST SR4 Clinics=[setq(v,get(%0/sr.ware.%1))][round(mul(u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.%1.ess),extract(%qv,2,1)),get([get(me/ref.dict)]/grade.[extract(%qv,1,1)])),2)]
+&F.FINDSTICK SR4 Clinics=[first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(u([get(me/ref.setter)]/f.stickbal, ##), %1)), ##, )))]
+&F.FLOAT SR4 Clinics=[ifelse(hasattr(me, clinic.float.[edit(num(%0),#,)]), get(me/clinic.float.[edit(num(%0),#,)]), get(%0/clinic.float0))]
+&F.HOLE SR4 Clinics=[ifelse(hasattr(%0,sr.hole.%1), get(%0/sr.hole.%1), 0)]
+&F.SURGDMG SR4 Clinics=[switch(1,lte(%0,0.2),3 stun,lte(%0,0.5),3 phys,lte(%0,1),5 phys,7 phys)]
+&F.THRESH SR4 Clinics=[switch(%0,delta,20,beta,12,alpha,8,ifelse(strmatch(%1,bio),8,4))]
+&LISTEN.CLINICRESULT SR4 Clinics=^CLINICRESULT *:@trigger me/tr.cliniccont = [extract(%0,1,1,|)], [extract(%0,2,1,|)]
+&OBJ.HEADER SR4 Clinics=SR4 Clinics <smg-clinic> - CS-3 clinics: post-approval ware install/remove under Essence-hole rules + heal service. State machine on this global (CLINIC.PEND.<char>); payments double-sided via SR4 Money CLINICLEDGER token bridge (class clinic); SIN verification via SR4 Money callback (TR.CLINICDONE). Clinics are data children of SR4 Clinic; NPCs run on the NPC parent SR4 NPC. Owner spec: CITY-SYSTEMS-SPEC CS-3 / CS3-FINDINGS.md.
+&TR.CLINICCONT SR4 Clinics=think [setq(p,get(me/clinic.pend.[edit(num(%0),#,)]))];@switch [not(%qp)]=0,{@switch %1=PASS,{@pemit %0 = Your SIN checks out. The clinic proceeds.;@trigger me/tr.pay = %0},FAIL,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = The clinic checker flags your SIN. They will not operate - not today, not on that identity.},BURNED,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = That SIN is burned. The clinic wants nothing to do with it.},CRIMINAL,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = A criminal SIN. The clinic declines - and notes it has reporting obligations.},TIE,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = The checker stalls on your SIN - too many questions. The clinic will not proceed until that is sorted.},NOSIN,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = No SIN broadcasting from your commlink. This clinic verifies every patient - no SIN, no surgery.},{@pemit %0 = The clinic checker returns an unclear result (%1). Procedure cancelled.;&CLINIC.PEND.[edit(num(%0),#,)] me =}}
+&TR.CRITFX SR4 Clinics=@switch %1=install,{think [setq(h,round(add(u(me/f.hole,%0,%2),round(mul(%3,0.25),2)),2))];@trigger [get(me/ref.writer)]/tr.set = %0, sr.hole.%2, %qh;@trigger me/tr.refund = %0},remove,{&CLINIC.PEND.[edit(num(%0),#,)] me =}
+&TR.HEAL SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(c,u(me/f.atclinic,%0))];think [setq(p,ifelse(get(%0/sr.dmg.phys),get(%0/sr.dmg.phys),0))];think [setq(u,ifelse(get(%0/sr.dmg.stun),get(%0/sr.dmg.stun),0))];think [setq(z,1)];@switch [not(%qc)]=1,{@pemit %0 = You are not at a clinic.;think [setq(z,0)]};@switch [cand(eq(%qz,1),not(gt(add(%qp,%qu),0)))]=1,{@pemit %0 = You are not hurt. Save your nuyen.;think [setq(z,0)]};think [setq(k,ifelse(%qz,first(iter(lcon(%0), ifelse(cand(strmatch(parent(##), [get(me/ref.stickparent)]), gte(u([get(me/ref.setter)]/f.stickbal, ##), get(%qc/clinic.healrate))), ##, ))),))];think [setq(a,ifelse(%qk,min(add(%qp,%qu),div(u([get(me/ref.setter)]/f.stickbal,%qk),get(%qc/clinic.healrate))),0))];think [setq(h,min(%qp,%qa))];think [setq(i,min(%qu,sub(%qa,%qh)))];think [setq(t,mul(add(%qh,%qi),get(%qc/clinic.healrate)))];@switch [cand(eq(%qz,1),eq(%qa,0))]=1,{@pemit %0 = No credstick you carry covers even one box at [get(%qc/clinic.healrate)] nuyen.;think [setq(z,0)]};@switch [eq(%qz,1)]=1,{@pemit [get(me/ref.money)] = CLINICLEDGER %qk|[strcat(get(%qk/item.ledger), %b, secs(), :, -%qt, :, sub(u([get(me/ref.setter)]/f.stickbal,%qk),%qt), :, clinic)];&CLINIC.FLOAT.[edit(num(%qc),#,)] me = [add(u(me/f.float,%qc),%qt)];@switch [gt(%qh,0)]=1,{@trigger [get(me/ref.tracks)]/tr.apply = %0, phys, [sub(0,%qh)]};@switch [gt(%qi,0)]=1,{@trigger [get(me/ref.tracks)]/tr.apply = %0, stun, [sub(0,%qi)]};@pemit %0 = [get(%qc/clinic.name)] patches you up: [add(%qh,%qi)] boxes treated ([%qh] Physical, [%qi] Stun) for %qt nuyen.}
+&TR.HOLEADD SR4 Clinics=@trigger [get(me/ref.writer)]/tr.set = %0, sr.hole.%1, [round(add(u(me/f.hole,%0,%1),%2),2)]
+&TR.HOLEFILL SR4 Clinics=think [setq(h,u(me/f.hole,%0,%1))];think [setq(n,round(sub(%qh,min(%2,%qh)),2))];@switch [gt(%qh,0)]=1,{@switch [gt(%qn,0)]=1,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.hole.%1, %qn},0,{@trigger [get(me/ref.writer)]/tr.wipe = %0, sr.hole.%1}}
+&TR.INFO SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(c,u(me/f.atclinic,%0))];@switch [not(%qc)]=1,{@pemit %0 = You are not at a clinic. Seattle clinics: [iter(children([get(me/ref.clinicparent)]), [name(##)] ([name(loc(##))]), , %b-%b)].},0,{@pemit %0 = [get(%qc/clinic.name)] - [get(%qc/clinic.tier)] tier. Grades fitted: [get(%qc/clinic.grades)]. [ifelse(gt(get(%qc/clinic.verify),0),SIN verification: rating [get(%qc/clinic.verify)] - have your SIN broadcasting.,No SIN verification here.)];@pemit %0 = Surgical fee: [get(%qc/clinic.fee)] percent of the ware price, on top. Healing: [get(%qc/clinic.healrate)] nuyen per box. Removal fee: [get(%qc/clinic.removefee)] nuyen.;@pemit %0 = +clinic/me (your ware, holes, Essence) - +clinic/install <ware>[/<grade>]=<rating> - +clinic/remove <ware> - +clinic/heal - +clinic/cancel.}
+&TR.INSTALL SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(k,lcstr(extract(%1,1,1,/)))];think [setq(g,ifelse(strmatch(%1,*/*),lcstr(extract(%1,2,1,/)),standard))];think [setq(c,u(me/f.atclinic,%0))];think [setq(b,switch(1,[not(strmatch(get(%0/sr.status),approved))],1,[hasattr(me,clinic.pend.[edit(num(%0),#,))],2,[not(%qc)],3,[not(member(get([get(me/ref.dict)]/lists.ware),%qk))],4,[not(member(get(%qc/clinic.grades),%qg))],5,[hasattr(%0,sr.ware.%qk)],6,[not(cand(isnum(%2),gte(%2,ifelse(gt(get([get(me/ref.dict)]/ware.%qk.max),0),1,0)),lte(%2,get([get(me/ref.dict)]/ware.%qk.max))))],7,[cand(gt(match(get([get(me/ref.dict)]/ware.%qk.fx),ip:*),0),gt(u([get(me/ref.setter)]/f.fxsum,%0,ip),0))],8,[lte(u([get(me/ref.setter)]/f.essx,%0,%qk,%qg,%2,none),0)],9,10))];think [setq(k,lcstr(extract(%1,1,1,/)))][setq(g,ifelse(strmatch(%1,*/*),lcstr(extract(%1,2,1,/)),standard))][setq(c,u(me/f.atclinic,%0))];@switch %qb=1,{@pemit %0 = Clinics treat approved characters.},2,{@pemit %0 = You already have a procedure in progress here (+clinic/cancel to abandon it).},3,{@pemit %0 = You are not at a clinic.},4,{@pemit %0 = Unknown ware: %qk.},5,{@pemit %0 = [get(%qc/clinic.name)] does not fit [capstr(%qg)] grade.},6,{@pemit %0 = %qk is already installed.},7,{@pemit %0 = Bad rating for %qk (max [get([get(me/ref.dict)]/ware.%qk.max)]).},8,{@pemit %0 = Initiative-pass conflict: that cannot combine with the Initiative enhancement you already run.},9,{@pemit %0 = Your Essence cannot carry that - the fitting would take you to 0 or below.},10,{think [setq(p,mul(u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.%qk.cost),%2),get([get(me/ref.dict)]/grade.%qg.cost)))];think [setq(a,u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.%qk.avail),%2))];think [setq(s,ifelse(gt(%qa,0),gte(extract(u([get(me/ref.roller)]/f.rollres,u([get(me/ref.money)]/f.negpool,%0),0),2,1,|),%qa),1))];@switch [not(%qs)]=1,{@pemit %0 = The clinic cannot source %qk right now (Availability %qa). Try again another day.},0,{think [setq(g,ifelse(strmatch(%1,*/*),lcstr(extract(%1,2,1,/)),standard))];&CLINIC.PEND.[edit(num(%0),#,)] me = %qc install %qk %qg %2 [add(%qp,div(mul(%qp,get(%qc/clinic.fee)),100))] %qp [u([get(me/ref.setter)]/f.ess,%0)];think [setq(c,extract(get(me/clinic.pend.[edit(num(%0),#,)]),1,1))][setq(k,extract(get(me/clinic.pend.[edit(num(%0),#,)]),3,1))][setq(p,extract(get(me/clinic.pend.[edit(num(%0),#,)]),7,1))];@pemit %0 = [get(%qc/clinic.name)] can fit [capstr(%qk)] ([%qg], rating %2) - [add(%qp,div(mul(%qp,get(%qc/clinic.fee)),100))] nuyen all-in (ware %qp + [get(%qc/clinic.fee)] percent surgical fee).;@switch [gt(get(%qc/clinic.verify),0)]=1,{@pemit %0 = First, your SIN goes through the clinic checker...;@pemit [get(me/ref.money)] = CLINICVERIFY %0|[get(%qc/clinic.verify)]|%qc},0,{@trigger me/tr.pay = %0}}}
+&TR.ME SR4 Clinics=think [setq(w,iter(lattr(%0/sr.ware.*), [setq(k,lcstr(edit(##,SR.WARE.,)))]%qk: [get(%0/##)] (Essence [u(me/f.esscost,%0,%qk)]), , %b-%b))];@pemit %0 = Your augmentation: [ifelse(words(%qw), %qw, none installed.)];@pemit %0 = Essence: [u([get(me/ref.setter)]/f.ess, %0)] - Essence holes: cyber [u(me/f.hole,%0,cyber)] / bio [u(me/f.hole,%0,bio)] (a hole refills only with ware of the same type).;@pemit %0 = Damage: Physical [ifelse(get(%0/sr.dmg.phys),get(%0/sr.dmg.phys),0)] / Stun [ifelse(get(%0/sr.dmg.stun),get(%0/sr.dmg.stun),0)].
+&TR.PAY SR4 Clinics=think [setq(p,get(me/clinic.pend.[edit(num(%0),#,)]))];think [setq(c,extract(%qp,1,1))];think [setq(t,extract(%qp,6,1))];think [setq(s,u(me/f.findstick,%0,%qt))];@switch [not(%qs)]=1,{&CLINIC.PEND.[edit(num(%0),#,)] me =;@pemit %0 = No credstick you carry covers %qt nuyen. Procedure cancelled - nothing charged.},0,{@pemit [get(me/ref.money)] = CLINICLEDGER %qs|[strcat(get(%qs/item.ledger), %b, secs(), :, -%qt, :, sub(u([get(me/ref.setter)]/f.stickbal,%qs),%qt), :, clinic)];&CLINIC.FLOAT.[edit(num(%qc),#,)] me = [add(u(me/f.float,%qc),%qt)];&CLINIC.PEND.[edit(num(%0),#,)] me = %qp %qs;@pemit %0 = %qt nuyen taken from your credstick. The team preps you for surgery...;@trigger me/tr.surgery = %0}
+&TR.REFUND SR4 Clinics=think [setq(p,get(me/clinic.pend.[edit(num(%0),#,)]))];think [setq(j,extract(%qp,7,1))];think [setq(s,extract(%qp,9,1))];think [setq(c,extract(%qp,1,1))];@pemit [get(me/ref.money)] = CLINICLEDGER %qs|[strcat(get(%qs/item.ledger), %b, secs(), :, %qj, :, add(u([get(me/ref.setter)]/f.stickbal,%qs),%qj), :, clinic)];&CLINIC.FLOAT.[edit(num(%qc),#,)] me = [sub(u(me/f.float,%qc),%qj)];@pemit %0 = %qj nuyen (the ware cost) is credited back to your stick.;&CLINIC.PEND.[edit(num(%0),#,)] me =
+&TR.REMOVE SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(k,lcstr(%1))];think [setq(c,u(me/f.atclinic,%0))];think [setq(b,switch(1,[not(strmatch(get(%0/sr.status),approved))],1,[hasattr(me,clinic.pend.[edit(num(%0),#,))],2,[not(%qc)],3,[not(hasattr(%0,sr.ware.%qk))],4,5))];@switch %qb=1,{@pemit %0 = Clinics treat approved characters.},2,{@pemit %0 = You already have a procedure in progress here (+clinic/cancel to abandon it).},3,{@pemit %0 = You are not at a clinic.},4,{@pemit %0 = %qk is not installed.},5,{@pemit %0 = Removal of [capstr(%qk)] at [get(%qc/clinic.name)]: [get(%qc/clinic.removefee)] nuyen. Essence does not come back - it leaves a hole.;&CLINIC.PEND.[edit(num(%0),#,)] me = %qc remove %qk x x [get(%qc/clinic.removefee)] 0 [u([get(me/ref.setter)]/f.ess,%0)];@trigger me/tr.pay = %0}
+&TR.STAFF SR4 Clinics=think [setq(l,iter(children([get(me/ref.clinicparent)]), strcat(name(##), at [name(loc(##))] - float [u(me/f.float,##)] - verify [get(##/clinic.verify)] - pool [get(##/clinic.pool)]), , %r))];think [setq(n,iter(lattr(me/clinic.pend.*), strcat(##, = [get(me/##)]), , %r))];@pemit %0 = CLINICS (staff):%r%ql;@pemit %0 = [ifelse(words(%qn), Pending:%r%qn, No pending procedures.)];@pemit %0 = Diag: lastrun [get(me/diag.lastrun)] runs [get(me/diag.runs)] lasterror [get(me/diag.lasterror)].
+&TR.SURGERY SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(q,get(me/clinic.pend.[edit(num(%0),#,)]))];think [setq(m,extract(%qq,2,1))];think [setq(u,extract(%qq,3,1))];think [setq(w,ifelse(strmatch(%qm,install),extract(%qq,4,1),extract(get(%0/sr.ware.%qu),1,1)))];think [setq(r,ifelse(strmatch(%qm,install),extract(%qq,5,1),extract(get(%0/sr.ware.%qu),2,1)))];think [setq(j,ifelse(strmatch(%qm,install),round(mul(u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.%qu.ess),%qr),get([get(me/ref.dict)]/grade.%qw)),2),u(me/f.esscost,%0,%qu)))];think [setq(t,get([get(me/ref.dict)]/ware.%qu.type))];think [setq(l,u(me/f.thresh,%qw,%qt))];think [setq(f,get(extract(%qq,1,1)/clinic.pool))];think [setq(a,0)][setq(n,0)][setq(x,0)][setq(1,0)];think [iter(lnum(1,%qf),ifelse(%q1,,[setq(v,u([get(me/ref.roller)]/f.rollres,sub(%qf,sub(##,1)),0))][setq(a,add(%qa,extract(%qv,2,1,|)))][ifelse(extract(%qv,5,1,|),setq(x,1),ifelse(extract(%qv,4,1,|),setq(n,add(%qn,die(1,6))),))][ifelse(gte(%qa,%ql),setq(1,1),)]))];think [setq(r,sub(%qa,%qn))];think [setq(f,u(me/f.surgdmg,%qj))];think [setq(a,max(0,sub(ifelse(%qx,mul(extract(%qf,1,1),2),extract(%qf,1,1)),extract(u([get(me/ref.roller)]/f.rollres,u([get(me/ref.setter)]/f.pool,%0,body),0),2,1,|))))];@switch [gt(%qa,0)]=1,{@trigger [get(me/ref.tracks)]/tr.apply = %0, [extract(%qf,2,1)], %qa};think [setq(f,ifelse(gt(%qa,0),strcat(%qa,%b,ifelse(strmatch(extract(%qf,2,1),phys),Physical,Stun)),none - fully resisted))];think [setq(z,ifelse(strmatch(%qm,install),u([get(me/ref.setter)]/f.essx,%0,%qu,%qw,extract(%qq,5,1),none),u([get(me/ref.setter)]/f.essx,%0,none,standard,0,%qu)))];think [setq(o,ifelse(%qx,crit,ifelse(gte(%qr,%ql),ok,fail)))];@switch %qo=crit,{@pemit %0 = Something goes badly wrong on the table (damage taken: %qf). [ifelse(strmatch(%qm,install),The implant is a write-off and the trauma leaves an Essence hole.,The ware stays in - they close you up and stop.)];@trigger me/tr.critfx = %0, %qm, %qt, %qj},ok,{@trigger me/tr.surgok = %0, %qr, %ql, %qf, %qz},fail,{@trigger me/tr.surgfail = %0, %qr, %ql, %qf}
+&TR.SURGFAIL SR4 Clinics=think [setq(q,get(me/clinic.pend.[edit(num(%0),#,)]))];think [setq(m,extract(%qq,2,1))];think [setq(u,extract(%qq,3,1))];@switch %qm=install,{@trigger me/tr.refund = %0;@pemit %0 = The surgery does not take ([%1] hits against threshold [%2]) - the implant is not fitted. Damage taken: %3. The ware cost is refunded - the surgical fee is not.},remove,{@pemit %0 = The surgery does not take ([%1] hits against threshold [%2]) - [capstr(%qu)] stays in. Damage taken: %3.;&CLINIC.PEND.[edit(num(%0),#,)] me =}
+&TR.SURGOK SR4 Clinics=&DIAG.LASTRUN me = [secs()];think [setq(q,get(me/clinic.pend.[edit(num(%0),#,)]))];think [setq(m,extract(%qq,2,1))];think [setq(u,extract(%qq,3,1))];think [setq(j,ifelse(strmatch(%qm,install),round(mul(u([get(me/ref.setter)]/f.wareval,get([get(me/ref.dict)]/ware.%qu.ess),extract(%qq,5,1)),get([get(me/ref.dict)]/grade.[extract(%qq,4,1)])),2),u(me/f.esscost,%0,%qu)))];think [setq(t,get([get(me/ref.dict)]/ware.%qu.type))];@switch %qm=install,{@trigger [get(me/ref.writer)]/tr.set = %0, sr.ware.%qu, [extract(%qq,4,1)] [extract(%qq,5,1)];@trigger me/tr.holefill = %0, %qt, %qj;@pemit %0 = Surgery holds ([%1] hits against threshold [%2]). [capstr(%qu)] fitted ([extract(%qq,4,1)], rating [extract(%qq,5,1)]). Damage taken: %3. Essence: [extract(%qq,8,1)] -> %4.},remove,{@trigger [get(me/ref.writer)]/tr.wipe = %0, sr.ware.%qu;@trigger me/tr.holeadd = %0, %qt, %qj;@pemit %0 = Surgery holds ([%1] hits against threshold [%2]). [capstr(%qu)] removed. Damage taken: %3. The Essence does not return - it stays as a [%qt] hole.};&CLINIC.PEND.[edit(num(%0),#,)] me =
+@set SR4 Clinics=INHERIT
+@set SR4 Clinics=MONITOR
+%% NOTE: the live Clinics global also carries three debug triggers
+%% (TR.PROBE / TR.SURGDBG / TR.ZZPING) that pemit a staff bot, and
+%% CLINIC.FLOAT.<dbref> runtime float state. Neither is system
+%% code; both are deliberately not shipped. The DIAG.* stamps ship
+%% at initial values (vael-diag.txt documents the convention).
+
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 Clinic
+%% System: SR4-CLINICS
+%% Purpose: SR4 Clinic <parent> - data-only clinic premises (CS-3). Behaviour lives on the SR4 Clinics global; children carry CLINIC.* data only. Owner spec: CITY-SYSTEMS-SPEC CS-3 / CS3-FINDINGS.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&DESC SR4 Clinic=Clinic premises. The working clinic data object is here; the staff and services are in the room.
+&OBJ.HEADER SR4 Clinic=SR4 Clinic <parent> - data-only clinic premises (CS-3). Behaviour lives on the SR4 Clinics global; children carry CLINIC.* data only. Owner spec: CITY-SYSTEMS-SPEC CS-3 / CS3-FINDINGS.md.
+%% --------------------------------------------------------------------
+%% OBJECT: SR4 NPC
+%% System: SR4-CLINICS
+%% Purpose: SR4 NPC <parent> - the automated NPC engine (CS-3): +talk/+ask explicit route, plain-speech ^listen (say/pose traffic, OOC excluded by construction), entry greeting via room AENTER token bridge, shift state on the Keran clock (Keran's Time Functions system-hour), per-customer memory. Children carry NPC.* role data. Owner spec: CITY-SYSTEMS-SPEC / CS3-FINDINGS.md.
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CMD.ASK SR4 NPC=$+ask *=*:@switch [cand(u(me/f.open),or(strmatch(lcstr(name(me)),*[lcstr(%0)]*),member(get(me/npc.words),lcstr(%0))))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%1)]}
+&CMD.TALK SR4 NPC=$+talk *=*:@switch [cand(u(me/f.open),or(strmatch(lcstr(name(me)),*[lcstr(%0)]*),member(get(me/npc.words),lcstr(%0))))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%1)]}
+&DIAG.LASTERROR SR4 NPC=-
+&DIAG.LASTEVENT SR4 NPC=installed
+&DIAG.LASTRUN SR4 NPC=0
+&DIAG.RUNS SR4 NPC=0
+&F.OPEN SR4 NPC=[setq(h,u([get(me/ref.timefunctions)]/system-hour))][switch(get(%!/npc.hours),0-24,1,cand(gte(%qh,extract(get(%!/npc.hours),1,1,-)),lt(%qh,extract(get(%!/npc.hours),2,1,-))),1,0)]
+&F.TOPIC SR4 NPC=[setq(t,lcstr(%0))][switch(1,strmatch(%qt,*heal*),heal,strmatch(%qt,*hurt*),heal,strmatch(%qt,*pain*),heal,strmatch(%qt,*wound*),heal,strmatch(%qt,*install*),install,strmatch(%qt,*implant*),install,strmatch(%qt,*upgrade*),install,strmatch(%qt,*chrome*),install,strmatch(%qt,*remove*),remove,strmatch(%qt,*take out*),remove,strmatch(%qt,*price*),price,strmatch(%qt,*cost*),price,strmatch(%qt,*fee*),price,strmatch(%qt,*much*),price,strmatch(%qt,*open*),hours,strmatch(%qt,*hour*),hours,strmatch(%qt,*when*),hours,strmatch(%qt,*close*),hours,strmatch(%qt,*sin*),sin,strmatch(%qt,*check*),sin,strmatch(%qt,*hello*),greet,strmatch(%qt,*hey*),greet,strmatch(%qt,*name*),name,strmatch(%qt,*who are*),name,default)]
+&LISTEN.GREET SR4 NPC=^NPCGREET *:@switch [cand(strmatch(type(extract(%0,1,1)),PLAYER),u(me/f.open))]=1,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"}
+&LISTEN.SPEECH SR4 NPC=^*:@switch [cand(strmatch(type(%#),PLAYER),not(strmatch(%#,me)),not(strmatch(%0,<OOC>*)),u(me/f.open),gt(secs(),add(ifelse(get(me/npc.mem.[edit(num(%#),#,)]),get(me/npc.mem.[edit(num(%#),#,)]),0),8)),gt(words(iter(get(me/npc.words), ifelse(strmatch(lcstr(%0), *##*), 1, ))), 0))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%0)]}
+&OBJ.HEADER SR4 NPC=SR4 NPC <parent> - the automated NPC engine (CS-3): +talk/+ask explicit route, plain-speech ^listen (say/pose traffic, OOC excluded by construction), entry greeting via room AENTER token bridge, shift state on the Keran clock (Keran's Time Functions system-hour), per-customer memory. Children carry NPC.* role data. Owner spec: CITY-SYSTEMS-SPEC / CS3-FINDINGS.md.
+&TR.ANSWER SR4 NPC=&DIAG.LASTRUN me = [secs()];&DIAG.RUNS me = [add(get(me/diag.runs),1)];&NPC.MEM.[edit(num(%0),#,)] me = [secs()];think [setq(c,get(me/npc.clinic))];@switch %1=price,{@remit [loc(me)] = [name(me)] says, "[ifelse(%qc,This is [get(%qc/clinic.name)]. Fitting runs the ware price plus a [get(%qc/clinic.fee)] percent surgical fee. Healing is [get(%qc/clinic.healrate)] a box.,I can quote you at the desk - ask me there.)]"},heal,{@remit [loc(me)] = [name(me)] says, "[ifelse(%qc,We patch you up here - [get(%qc/clinic.healrate)] nuyen a box\, phys and stun. +clinic/heal when you are ready.,The clinic here can patch you up.)]"},install,{@remit [loc(me)] = [name(me)] says, "[ifelse(%qc,We fit [edit(get(%qc/clinic.grades),%b,/,)] ware here. +clinic/install <ware>[/<grade>]=<rating> and we will talk you through it.,Fitting is handled at the clinic desk.)]"},remove,{@remit [loc(me)] = [name(me)] says, "Removal is surgery too - Essence does not come back, it leaves a hole the same ware type can refill. +clinic/remove <ware>."},hours,{@remit [loc(me)] = [name(me)] says, "We keep [get(me/npc.hours)] hours - and emergencies do not check the clock."},sin,{@remit [loc(me)] = [name(me)] says, "[ifelse(cand(%qc,gt(get(%qc/clinic.verify),0)),We verify SINs here - house rules\, rating [get(%qc/clinic.verify)] checker. Have yours broadcasting.,Nobody here asks about SINs.)]"},greet,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"},name,{@remit [loc(me)] = [name(me)] says, "[name(me)], [get(me/npc.role)]. What do you need?"},{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.default),get(me/npc.lines.default),Ask me about healing\, fitting\, removal\, or prices.)]"}
+@set SR4 NPC=PARENT_OK
+%% --------------------------------------------------------------------
+%% EXAMPLE CLINICS + DOCTORS — create, parent, set data.
+%% --------------------------------------------------------------------
+@create Cougar Mountain Hospital Clinic=10
+@parent Cougar Mountain Hospital Clinic=#<DBREF:SR4 Clinic>
+@create Dr. Halvorsen=10
+@parent Dr. Halvorsen=#<DBREF:SR4 NPC>
+@create Renton Valley Clinic=10
+@parent Renton Valley Clinic=#<DBREF:SR4 Clinic>
+@create Dr. Okafor=10
+@parent Dr. Okafor=#<DBREF:SR4 NPC>
+@create Auburn General Clinic=10
+@parent Auburn General Clinic=#<DBREF:SR4 Clinic>
+@create Dr. Reyes=10
+@parent Dr. Reyes=#<DBREF:SR4 NPC>
+@create The Underground Clinic=10
+@parent The Underground Clinic=#<DBREF:SR4 Clinic>
+@create Doc Sadie=10
+@parent Doc Sadie=#<DBREF:SR4 NPC>
+
+%% --------------------------------------------------------------------
+%% OBJECT: Cougar Mountain Hospital Clinic
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CLINIC.FEE Cougar Mountain Hospital Clinic=30
+&CLINIC.FLOAT0 Cougar Mountain Hospital Clinic=100000
+&CLINIC.GRADES Cougar Mountain Hospital Clinic=standard alpha beta delta
+&CLINIC.HEALRATE Cougar Mountain Hospital Clinic=100
+&CLINIC.NAME Cougar Mountain Hospital Clinic=Cougar Mountain Hospital Clinic
+&CLINIC.POOL Cougar Mountain Hospital Clinic=14
+&CLINIC.REMOVEFEE Cougar Mountain Hospital Clinic=500
+&CLINIC.TIER Cougar Mountain Hospital Clinic=corp
+&CLINIC.VERIFY Cougar Mountain Hospital Clinic=4
+%% --------------------------------------------------------------------
+%% OBJECT: Dr. Halvorsen
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.GREET Dr. Halvorsen=^NPCGREET *:@switch [cand(strmatch(type(extract(%0,1,1)),PLAYER),u(me/f.open))]=1,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"}
+&LISTEN.SPEECH Dr. Halvorsen=^*:@switch [cand(strmatch(type(%#),PLAYER),not(strmatch(%#,me)),not(strmatch(%0,<OOC>*)),u(me/f.open),gt(secs(),add(ifelse(get(me/npc.mem.[edit(num(%#),#,)]),get(me/npc.mem.[edit(num(%#),#,)]),0),8)),gt(words(iter(get(me/npc.words), ifelse(strmatch(lcstr(%0), *##*), 1, ))), 0))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%0)]}
+&NPC.CLINIC Dr. Halvorsen=#<DBREF:Cougar Mountain Hospital Clinic>
+&NPC.HOURS Dr. Halvorsen=0-24
+&NPC.LINES.DEFAULT Dr. Halvorsen=Ask me about healing, fitting, removal, or prices.
+&NPC.LINES.GREET Dr. Halvorsen=Help you? Mind the floor - it was clean this morning.
+&NPC.ROLE Dr. Halvorsen=attending surgeon, Cougar Mountain
+&NPC.WORDS Dr. Halvorsen=halvorsen doctor doc surgeon attending
+@set Dr. Halvorsen=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: Renton Valley Clinic
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CLINIC.FEE Renton Valley Clinic=20
+&CLINIC.FLOAT0 Renton Valley Clinic=40000
+&CLINIC.GRADES Renton Valley Clinic=standard alpha beta
+&CLINIC.HEALRATE Renton Valley Clinic=60
+&CLINIC.NAME Renton Valley Clinic=Renton Valley Clinic
+&CLINIC.POOL Renton Valley Clinic=11
+&CLINIC.REMOVEFEE Renton Valley Clinic=300
+&CLINIC.TIER Renton Valley Clinic=standard
+&CLINIC.VERIFY Renton Valley Clinic=3
+%% --------------------------------------------------------------------
+%% OBJECT: Dr. Okafor
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.GREET Dr. Okafor=^NPCGREET *:@switch [cand(strmatch(type(extract(%0,1,1)),PLAYER),u(me/f.open))]=1,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"}
+&LISTEN.SPEECH Dr. Okafor=^*:@switch [cand(strmatch(type(%#),PLAYER),not(strmatch(%#,me)),not(strmatch(%0,<OOC>*)),u(me/f.open),gt(secs(),add(ifelse(get(me/npc.mem.[edit(num(%#),#,)]),get(me/npc.mem.[edit(num(%#),#,)]),0),8)),gt(words(iter(get(me/npc.words), ifelse(strmatch(lcstr(%0), *##*), 1, ))), 0))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%0)]}
+&NPC.CLINIC Dr. Okafor=#<DBREF:Renton Valley Clinic>
+&NPC.HOURS Dr. Okafor=0-24
+&NPC.LINES.DEFAULT Dr. Okafor=Ask me about healing, fitting, removal, or prices.
+&NPC.LINES.GREET Dr. Okafor=Help you? Mind the floor - it was clean this morning.
+&NPC.ROLE Dr. Okafor=clinic surgeon, Renton Valley
+&NPC.WORDS Dr. Okafor=okafor doctor doc surgeon
+@set Dr. Okafor=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: Auburn General Clinic
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CLINIC.FEE Auburn General Clinic=20
+&CLINIC.FLOAT0 Auburn General Clinic=40000
+&CLINIC.GRADES Auburn General Clinic=standard alpha beta
+&CLINIC.HEALRATE Auburn General Clinic=60
+&CLINIC.NAME Auburn General Clinic=Auburn General Clinic
+&CLINIC.POOL Auburn General Clinic=10
+&CLINIC.REMOVEFEE Auburn General Clinic=300
+&CLINIC.TIER Auburn General Clinic=standard
+&CLINIC.VERIFY Auburn General Clinic=3
+%% --------------------------------------------------------------------
+%% OBJECT: Dr. Reyes
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.GREET Dr. Reyes=^NPCGREET *:@switch [cand(strmatch(type(extract(%0,1,1)),PLAYER),u(me/f.open))]=1,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"}
+&LISTEN.SPEECH Dr. Reyes=^*:@switch [cand(strmatch(type(%#),PLAYER),not(strmatch(%#,me)),not(strmatch(%0,<OOC>*)),u(me/f.open),gt(secs(),add(ifelse(get(me/npc.mem.[edit(num(%#),#,)]),get(me/npc.mem.[edit(num(%#),#,)]),0),8)),gt(words(iter(get(me/npc.words), ifelse(strmatch(lcstr(%0), *##*), 1, ))), 0))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%0)]}
+&NPC.CLINIC Dr. Reyes=#<DBREF:Auburn General Clinic>
+&NPC.HOURS Dr. Reyes=0-24
+&NPC.LINES.DEFAULT Dr. Reyes=Ask me about healing, fitting, removal, or prices.
+&NPC.LINES.GREET Dr. Reyes=Help you? Mind the floor - it was clean this morning.
+&NPC.ROLE Dr. Reyes=clinic surgeon, Auburn General
+&NPC.WORDS Dr. Reyes=reyes doctor doc surgeon
+@set Dr. Reyes=MONITOR
+%% --------------------------------------------------------------------
+%% OBJECT: The Underground Clinic
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&CLINIC.FEE The Underground Clinic=10
+&CLINIC.FLOAT0 The Underground Clinic=15000
+&CLINIC.GRADES The Underground Clinic=standard alpha
+&CLINIC.HEALRATE The Underground Clinic=30
+&CLINIC.NAME The Underground Clinic=The Underground Clinic
+&CLINIC.POOL The Underground Clinic=9
+&CLINIC.REMOVEFEE The Underground Clinic=150
+&CLINIC.TIER The Underground Clinic=street
+&CLINIC.VERIFY The Underground Clinic=0
+%% --------------------------------------------------------------------
+%% OBJECT: Doc Sadie
+%% System: SR4-CLINICS
+%% Version: 1.0
+%% --------------------------------------------------------------------
+&LISTEN.GREET Doc Sadie=^NPCGREET *:@switch [cand(strmatch(type(extract(%0,1,1)),PLAYER),u(me/f.open))]=1,{@remit [loc(me)] = [name(me)] says, "[ifelse(hasattr(me,npc.lines.greet),get(me/npc.lines.greet),Help you?)]"}
+&LISTEN.SPEECH Doc Sadie=^*:@switch [cand(strmatch(type(%#),PLAYER),not(strmatch(%#,me)),not(strmatch(%0,<OOC>*)),u(me/f.open),gt(secs(),add(ifelse(get(me/npc.mem.[edit(num(%#),#,)]),get(me/npc.mem.[edit(num(%#),#,)]),0),8)),gt(words(iter(get(me/npc.words), ifelse(strmatch(lcstr(%0), *##*), 1, ))), 0))]=1,{@trigger me/tr.answer = %#, [u(me/f.topic,%0)]}
+&NPC.CLINIC Doc Sadie=#<DBREF:The Underground Clinic>
+&NPC.HOURS Doc Sadie=0-24
+&NPC.LINES.DEFAULT Doc Sadie=Ask me about healing, fitting, removal, or prices.
+&NPC.LINES.GREET Doc Sadie=Help you? Mind the floor - it was clean this morning.
+&NPC.ROLE Doc Sadie=street doc, the Underground Clinic
+&NPC.WORDS Doc Sadie=sadie doc doctor sawbones
+@set Doc Sadie=MONITOR
+%% (NPC.MEM.<dbref> per-player memory and DIAG counters on the source
+%% doctors are runtime state and are not shipped.)
+
+%% ====================================================================
+%% CONFIG — clinics/NPC wiring
+%% ====================================================================
+%% Clinics global cross-references:
+
+&REF.CLINICPARENT SR4 Clinics=#<DBREF:SR4 Clinic>
+&REF.DICT SR4 Clinics=#<DBREF:SR4 Data Dictionary>
+&REF.MONEY SR4 Clinics=#<DBREF:SR4 Money>
+&REF.ROLLER SR4 Clinics=#<DBREF:SR4 Roller>
+&REF.SETTER SR4 Clinics=#<DBREF:SR4 Stat Setter>
+&REF.STICKPARENT SR4 Clinics=#<DBREF:Certified Credstick>
+&REF.TRACKS SR4 Clinics=#<DBREF:SR4 Tracks>
+&REF.WRITER SR4 Clinics=#<DBREF:SR4 Writer>
+
+%% NPC parent's clock (NPC open hours):
+&REF.TIMEFUNCTIONS SR4 NPC=#<DBREF:Keran's Time Functions>
+
+%% Money's clinic-ledger listener (promised as a forward
+%% reference in vael-money-sin-sr4.txt) goes live:
+&REF.CLINICS SR4 Money <smo>=#<DBREF:SR4 Clinics>
+
+%% Registry lines (Boot Fixups):
+&REGISTRY.CLINICS SR4 Boot Fixups <sbf>=CS-3 clinics on SR4 Clinics: +clinic family; clinic data children of SR4 Clinic; SIN verify via SR4 Money's callback chain; payments via clinic floats (CLINIC.FLOAT.* on the global). Book thresholds Augmentation pp.127-128; fees are staff convention.
+&REGISTRY.NPC SR4 Boot Fixups <sbf>=Automated NPC parent SR4 NPC: +talk/+ask, plain-speech listener (three-prefix rule), greet listener, clock-driven hours, per-player memory. Children carry COPIES of the ^listen attributes (they do not inherit). Clinics' doctors are the worked example.
+
+%% ====================================================================
+%% HELP TEXT — player tier to text/plushelp.txt, staff tier to
+%% text/staffhelp.txt, then reload the help index.
+%% ====================================================================
+
+& +clinic
+------------------------------------------------------------------------------
+Clinics fit, remove and repair augmentation after CharGen - the +ware
+command is CharGen-only once you are approved.
+
++clinic                     (about the clinic where you stand)
++clinic/me                  (your installed ware, Essence and holes)
++clinic/install <ware>[/<grade>]=<rating>
+                            (fit ware: book surgery, Essence-hole rules;
+                             legal clinics verify your presented SIN first;
+                             you pay ware price + the clinic's surgical fee)
++clinic/remove <ware>       (surgical removal - Essence does NOT come
+                             back; it stays as a hole only same-type ware
+                             can refill)
++clinic/heal                (treat Physical/Stun damage, per-box rate)
++clinic/cancel              (abandon a procedure in progress)
+
+Surgery is an Implant Surgery extended test (Augmentation pp.127-128):
+it always risks surgery damage, and a critical glitch is worse. Fees
+marked as percentages/rates at each clinic are staff convention; the
+surgery and Essence math is the book's.
+------------------------------------------------------------------------------
+
+%% --- staff tier ---
+& +clinic
+------------------------------------------------------------------------------
+STAFF - CLINICS (CS-3)
+
++clinic/staff               floats, pending procedures, diag stamps for
+                            every clinic (wizard-tier view).
+Adjudication notes:
+- Verification outcomes come from the CS-1 chain unchanged: FAIL/BURNED/
+  CRIMINAL/TIE/NOSIN all refuse surgery at verifying clinics; the
+  Underground Clinic (street tier) never verifies.
+- Surgery failure refunds the ware cost, never the surgical fee;
+  critical glitch: doubled surgery damage, no install, and 25 percent
+  of the item's Essence cost is lost as a same-type hole (installs).
+- Essence holes are type-specific (Augmentation p.128) and stored as
+  sr.hole.cyber / sr.hole.bio; F.ESSX on #26 reads them for approved
+  characters only - CharGen add/remove still reverts exactly.
+- Payments are double-sided, ledger class 'clinic', via the #622
+  CLINICLEDGER token bridge; floats live on the Clinics global (#656)
+  as CLINIC.FLOAT.<clinic>.
+------------------------------------------------------------------------------
+%% ================================================================
+%% VERIFICATION — as a wizard, with a throwaway character:
+%% 1. Place a clinic child and its doctor in a room with the
+%%    character (teleport all three together). Enter with the
+%%    character: expect the doctor's greet line.
+%% 2. Talk to the doctor:
+%%      @force TestRunner=+talk Halvorsen=prices
+%%      (the form is +talk <name>=<topic>; or simply say a line
+%%      containing the doctor's name words)
+%%    Expect: an answer in kind (speech prefix answered in kind).
+%% 3. Clinic flow: hurt the character first (+hurt 3P from the
+%%    engine), then:
+%%      @force TestRunner=+clinic
+%%      @force TestRunner=+clinic/heal
+%%    Expect: SIN verification runs through Money (street clinic:
+%%    skipped by design), the fee moves through the clinic float,
+%%    and the damage track heals at the clinic's rate.
+%% ================================================================
+
+%% ================================================================
+%% CREDITS
+%% Original code by Vael, written for Billy's Shadowrun: Seattle
+%% 2072 and packaged for his code repository. Surgery data from
+%% Augmentation (Shadowrun) pp.127-128, cited in code. Shadowrun
+%% is a trademark of The Topps Company / Catalyst Game Labs —
+%% fan work for a private game.
+%% ================================================================
