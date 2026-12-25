@@ -1,0 +1,16 @@
+{
+ "versionCode": 2,
+ "versionName": "0.0.2",
+ "sha256": "4619d48d5493aa63a59d41b005accfafd09c77015006065f15e997c1ddd86045",
+ "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
+ "apkFile": "Pulse-v0-0-2.apk",
+ "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
+ "apkParts": [
+  "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
+  "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.01",
+  "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.02",
+  "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
+  "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
+ ],
+ "notes": "Pulse 0.0.2 \u2014 living counters that count every second, the pendant heart, holiday wallpapers with Freyja and Kat's bear, splash screen, fixed one-screen layout, quiet hours by time picker, custom wallpaper, and full phone-to-phone transfer. Your pairing, Keepsakes, notebooks and album stay exactly as they are."
+}
