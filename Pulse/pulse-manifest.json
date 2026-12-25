@@ -1,9 +1,9 @@
 {
- "versionCode": 8,
- "versionName": "0.0.8",
- "sha256": "5dcd322bc47a1a9c3a6afba8c37429b5e96c6b93fff9aed3af32f25f15577a94",
+ "versionCode": 9,
+ "versionName": "0.0.9",
+ "sha256": "05b162231893e6c4f43471a536c4e03299f5a7332b01c86eff541f737344638d",
  "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
- "apkFile": "Pulse-v0-0-8.apk",
+ "apkFile": "Pulse-v0-0-9.apk",
  "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
  "apkParts": [
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
@@ -12,5 +12,5 @@
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
  ],
- "notes": "Pulse 0.0.8 \u2014 the home heart is now the same detailed gothic pendant heart as the app icon, bigger, beating lub-dub. NSFW is its own separate toggle in Draw, Note, Photo and Voice. Plus wallpaper full screen edge to edge, raised 3D buttons, longer splash (tap to skip), HD heartbeat sounds with soft romantic goth background music, smoother screen transitions, and higher-quality voice messages. Everything you have stays exactly as it is."
+ "notes": "Pulse 0.0.9 \u2014 end any game early (End Game inside, or long-press in In Play; asks first, ends on both phones, rematch offered). Voice playback now shows Pause, progress and elapsed/total, resetting clearly at the end. Icons sit beside their words, centered. No more empty bars or dead space: photos blur-extend to fill their frames, Settings tabs and album tags fit whole, album dates use a friendly picker, and Kat chooses her own wallpaper. Everything you have stays exactly as it is."
 }
