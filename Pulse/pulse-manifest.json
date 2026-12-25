@@ -1,9 +1,9 @@
 {
- "versionCode": 4,
- "versionName": "0.0.4",
- "sha256": "2e1c9e7e9419a8ff704172ea5f307c8186bc5d4121d8380fa0f097c172c586dc",
+ "versionCode": 5,
+ "versionName": "0.0.5",
+ "sha256": "43df171af80b12a181435bb887b475d8ae0eb520b5b0047942849adc5f11075d",
  "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
- "apkFile": "Pulse-v0-0-4.apk",
+ "apkFile": "Pulse-v0-0-5.apk",
  "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
  "apkParts": [
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
@@ -12,5 +12,5 @@
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
  ],
- "notes": "Pulse 0.0.4 \u2014 fixes from your screenshots: the Black Heart toggle is labelled in every composer, album photos fill their tiles with no empty bars, titles capitalised properly, home screen fits with Games in reach, counters no longer clipped, and Medium no longer wraps. Pairing, Keepsakes, notebooks and album stay exactly as they are."
+ "notes": "Pulse 0.0.5 \u2014 the Black Heart now burns: final-art flaming black heart icon in every composer and over private Keepsakes and album photos, labelled in composers only, nothing on your lock screen. Plus final-art quality pass across every visual surface. Pairing, Keepsakes, notebooks and album stay exactly as they are."
 }
