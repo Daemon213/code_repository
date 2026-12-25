@@ -1,9 +1,9 @@
 {
- "versionCode": 3,
- "versionName": "0.0.3",
- "sha256": "66b9277e9961a6ad9c4981c1707bd0dfd428189b7d323e9ce3440984b2754522",
+ "versionCode": 4,
+ "versionName": "0.0.4",
+ "sha256": "2e1c9e7e9419a8ff704172ea5f307c8186bc5d4121d8380fa0f097c172c586dc",
  "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
- "apkFile": "Pulse-v0-0-3.apk",
+ "apkFile": "Pulse-v0-0-4.apk",
  "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
  "apkParts": [
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
@@ -12,5 +12,5 @@
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
  ],
- "notes": "Pulse 0.0.3 \u2014 draw in any colour you can imagine (full colour wheel, hex codes, recent colours, eyedropper), and Games: play Tic-Tac-Toe, Dots and Boxes, Hangman and Connect Four together, one turn at a time, whenever suits you. No timers \u2014 and a little surprise in Games. Your pairing, Keepsakes, notebooks and album stay exactly as they are."
+ "notes": "Pulse 0.0.4 \u2014 fixes from your screenshots: the Black Heart toggle is labelled in every composer, album photos fill their tiles with no empty bars, titles capitalised properly, home screen fits with Games in reach, counters no longer clipped, and Medium no longer wraps. Pairing, Keepsakes, notebooks and album stay exactly as they are."
 }
