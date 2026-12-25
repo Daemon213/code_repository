@@ -1,9 +1,9 @@
 {
- "versionCode": 6,
- "versionName": "0.0.6",
- "sha256": "78f5cbbb2a13f8a8264c57ddea0ae8852407c13d5ab7f9e08ce6cccf2a7a1902",
+ "versionCode": 8,
+ "versionName": "0.0.8",
+ "sha256": "5dcd322bc47a1a9c3a6afba8c37429b5e96c6b93fff9aed3af32f25f15577a94",
  "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
- "apkFile": "Pulse-v0-0-6.apk",
+ "apkFile": "Pulse-v0-0-8.apk",
  "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
  "apkParts": [
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
@@ -12,5 +12,5 @@
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
  ],
- "notes": "Pulse 0.0.6 \u2014 Settings is now the silver gear in the upper-right corner of home, always visible. Games sits on home where you can see it, everything fits one screen, and the living counters tick every second with the full time always in view. Pairing, Keepsakes, notebooks and album stay exactly as they are."
+ "notes": "Pulse 0.0.8 \u2014 the home heart is now the same detailed gothic pendant heart as the app icon, bigger, beating lub-dub. NSFW is its own separate toggle in Draw, Note, Photo and Voice. Plus wallpaper full screen edge to edge, raised 3D buttons, longer splash (tap to skip), HD heartbeat sounds with soft romantic goth background music, smoother screen transitions, and higher-quality voice messages. Everything you have stays exactly as it is."
 }
