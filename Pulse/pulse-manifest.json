@@ -1,9 +1,9 @@
 {
- "versionCode": 5,
- "versionName": "0.0.5",
- "sha256": "43df171af80b12a181435bb887b475d8ae0eb520b5b0047942849adc5f11075d",
+ "versionCode": 6,
+ "versionName": "0.0.6",
+ "sha256": "78f5cbbb2a13f8a8264c57ddea0ae8852407c13d5ab7f9e08ce6cccf2a7a1902",
  "signerSha256": "ab41747b241d1210cfc4d844c825c26ddfdcb796395f04af8edb3bafe8dea762",
- "apkFile": "Pulse-v0-0-5.apk",
+ "apkFile": "Pulse-v0-0-6.apk",
  "apkUrl": "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
  "apkParts": [
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.00",
@@ -12,5 +12,5 @@
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.03",
   "https://raw.githubusercontent.com/Daemon213/code_repository/main/Pulse/Pulse-latest.apk.b64.04"
  ],
- "notes": "Pulse 0.0.5 \u2014 the Black Heart now burns: final-art flaming black heart icon in every composer and over private Keepsakes and album photos, labelled in composers only, nothing on your lock screen. Plus final-art quality pass across every visual surface. Pairing, Keepsakes, notebooks and album stay exactly as they are."
+ "notes": "Pulse 0.0.6 \u2014 Settings is now the silver gear in the upper-right corner of home, always visible. Games sits on home where you can see it, everything fits one screen, and the living counters tick every second with the full time always in view. Pairing, Keepsakes, notebooks and album stay exactly as they are."
 }
